@@ -16,4 +16,4 @@ UserSettings/
 *.user
 *.userprefs
 
-Packages/
+Packages/.plastic/
