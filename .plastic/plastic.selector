@@ -1,0 +1,4 @@
+repository "TD1@tj_ourtd_1@cloud.cn"
+  path "/"
+    br "/main"
+    co "/main"
