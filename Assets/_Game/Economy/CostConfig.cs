@@ -26,7 +26,6 @@ namespace TowerDefense.Economy
         public int bossEnemyReward = 150;
 
         [Header("Wave Bonuses")]
-        [System.Obsolete("Not yet implemented — reserved for future wave-completion gold bonus.")]
         public int waveCompletionBonus = 50;
         public int levelCompletionBonus = 200;
 
