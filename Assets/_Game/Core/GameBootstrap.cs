@@ -84,8 +84,9 @@ namespace TowerDefense.Core
             }
 
             // Add PhysicsRaycaster to main camera for 3D UI interaction support
-            if (Camera.main != null && Camera.main.GetComponent<PhysicsRaycaster>() == null)
-                Camera.main.gameObject.AddComponent<PhysicsRaycaster>();
+            var mainCam = UnityEngine.Camera.main;
+            if (mainCam != null && mainCam.GetComponent<PhysicsRaycaster>() == null)
+                mainCam.gameObject.AddComponent<PhysicsRaycaster>();
         }
 
         private void Start()
