@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using TowerDefense.Core;
 using TowerDefense.Economy;
+using TowerDefense.Level;
 using TowerDefense.Tower;
 
 namespace TowerDefense.UI
@@ -124,7 +125,8 @@ namespace TowerDefense.UI
             {
                 towerUpgrade.Upgrade();
                 ShowTowerInfo();
-                Tutorial.TutorialManager.Instance?.OnActionCompleted(Tutorial.TutorialTriggerType.OnTowerUpgraded);
+                if (Tutorial.TutorialManager.Instance != null)
+                    Tutorial.TutorialManager.Instance.OnActionCompleted(TowerDefense.Level.TutorialTriggerType.OnTowerUpgraded);
             }
             else
             {
