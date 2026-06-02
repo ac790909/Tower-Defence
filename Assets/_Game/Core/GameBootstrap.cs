@@ -82,6 +82,10 @@ namespace TowerDefense.Core
                 es.AddComponent<StandaloneInputModule>();
                 DontDestroyOnLoad(es);
             }
+
+            // Add PhysicsRaycaster to main camera for 3D UI interaction support
+            if (Camera.main != null && Camera.main.GetComponent<PhysicsRaycaster>() == null)
+                Camera.main.gameObject.AddComponent<PhysicsRaycaster>();
         }
 
         private void Start()

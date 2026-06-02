@@ -73,6 +73,8 @@ namespace TowerDefense.Tower
             }
         }
 
+        // TODO: Consider migrating to IPointerClickHandler for event-system-based input.
+        // PhysicsRaycaster is now added to the main camera in GameBootstrap to enable this.
         private void OnMouseDown()
         {
             if (!isPlaced) return;

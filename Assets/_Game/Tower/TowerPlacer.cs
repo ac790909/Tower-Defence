@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using TowerDefense.Core;
+using TowerDefense.Input;
 using TowerDefense.UI;
 using TowerDefense.Level;
 
@@ -69,7 +70,7 @@ namespace TowerDefense.Tower
             HandleKeyboardShortcuts();
 
             // Block clicks on UI elements
-            bool pointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool pointerOverUI = InputService.IsPointerOverUI();
 
             if (!IsPlacing || previewTower == null)
             {
@@ -102,6 +103,10 @@ namespace TowerDefense.Tower
         }
 
         /// <summary>Handle keyboard shortcuts for build menu, tower selection, wave control.</summary>
+        /// <remarks>
+        /// TODO: Migrate game-wide shortcuts (Space, Tab, B) to InputService or a dedicated InputHandler.
+        /// TowerPlacer should only own Escape (cancel placement) and 1-4 (tower quick-select).
+        /// </remarks>
         private void HandleKeyboardShortcuts()
         {
             if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Paused)
@@ -113,12 +118,14 @@ namespace TowerDefense.Tower
                 return;
             }
 
+            // TODO: Move wave-start shortcut to InputService / GameManager
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 LevelManager.Instance?.StartNextWave();
                 return;
             }
 
+            // TODO: Move speed-toggle shortcut to InputService / GameManager
             if (Input.GetKeyDown(KeyCode.Tab))
             {
                 if (GameManager.Instance != null)
@@ -126,6 +133,7 @@ namespace TowerDefense.Tower
                 return;
             }
 
+            // TODO: Move build-menu shortcut to InputService / GameManager
             if (Input.GetKeyDown(KeyCode.B))
             {
                 var panel = Object.FindObjectOfType<BuildMenuPanel>(true);

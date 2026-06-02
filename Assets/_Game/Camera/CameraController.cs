@@ -23,10 +23,6 @@ namespace TowerDefense.Camera
         [Header("Edge Scrolling")]
         [SerializeField] private bool edgeScrolling = true;
 
-        [Header("Touch/Mobile")]
-        [SerializeField] private float touchDragSpeed = 0.5f;
-        [SerializeField] private float pinchZoomSpeed = 0.1f;
-
         private Vector3 dragOrigin;
         private bool isDragging = false;
         private bool isFocusing = false;
@@ -34,7 +30,6 @@ namespace TowerDefense.Camera
         private void Update()
         {
             HandleMouseInput();
-            HandleTouchInput();
             HandleKeyboardInput();
         }
 
@@ -96,41 +91,6 @@ namespace TowerDefense.Camera
                     transform.Translate(move, Space.World);
                     ClampPosition();
                 }
-            }
-        }
-
-        private void HandleTouchInput()
-        {
-            if (Input.touchCount == 1)
-            {
-                Touch touch = Input.GetTouch(0);
-                if (touch.phase == TouchPhase.Began)
-                {
-                    dragOrigin = touch.position;
-                }
-                if (touch.phase == TouchPhase.Moved)
-                {
-                    Vector2 delta = touch.position - (Vector2)dragOrigin;
-                    Vector3 move = new Vector3(-delta.x * touchDragSpeed * 0.01f, 0, -delta.y * touchDragSpeed * 0.01f);
-                    transform.Translate(move, Space.World);
-                    dragOrigin = touch.position;
-                    ClampPosition();
-                }
-            }
-
-            if (Input.touchCount == 2)
-            {
-                Touch touch0 = Input.GetTouch(0);
-                Touch touch1 = Input.GetTouch(1);
-
-                float prevMagnitude = (touch0.position - touch0.deltaPosition - (touch1.position - touch1.deltaPosition)).magnitude;
-                float currentMagnitude = (touch0.position - touch1.position).magnitude;
-                float difference = currentMagnitude - prevMagnitude;
-
-                Vector3 position = transform.position;
-                position.y += difference * pinchZoomSpeed;
-                position.y = Mathf.Clamp(position.y, minY, maxY);
-                transform.position = position;
             }
         }
 
