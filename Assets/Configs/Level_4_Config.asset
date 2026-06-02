@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88318f048b842f24881fb6973f2bf3c2, type: 3}
+  m_Name: Level_4_Config
+  m_EditorClassIdentifier: 
+  levelName: Snow Mountain
+  levelIndex: 1
+  sceneName: Level_4
+  description: Winding + Boss
+  previewImage: {fileID: 0}
+  startGold: 350
+  baseLives: 20
+  requiredStarsToUnlock: 0
+  previousLevelIndex: 2
+  availableTowerTypes:
+  - Arrow
+  - Cannon
+  - Magic
+  - Sniper
+  waves:
+  - {fileID: 11400000, guid: bee67e05947449a478ff75f54abd023b, type: 2}
+  - {fileID: 11400000, guid: b6bd605561816f94e88e73ad71c183c2, type: 2}
+  - {fileID: 11400000, guid: 24c85e51d1cb0ce4a9c80eebac67e224, type: 2}
+  - {fileID: 11400000, guid: 96bf7b500a3047d46866064709489e30, type: 2}
+  - {fileID: 11400000, guid: d469e4a1f73a62f499695107fa0f1562, type: 2}
+  - {fileID: 11400000, guid: bb393c1c7ec13434a8bc1bc0c76a979d, type: 2}
+  - {fileID: 11400000, guid: 5eb40795fb3e4474f99a0f82d5d64257, type: 2}
+  - {fileID: 11400000, guid: e55f3a083bc14f44984f4c27b6d64aca, type: 2}
+  hasTutorial: 0
+  tutorialSteps: []
+  starsOneLivesRemaining: 1
+  starsTwoLivesRemaining: 10
+  starsThreeLivesRemaining: 15

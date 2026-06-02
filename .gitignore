@@ -1,0 +1,37 @@
+﻿# Unity Project - Tower Defense
+# Standard Unity .gitignore
+
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Mm]emoryCaptures/
+
+# Asset meta files should be ignored, but feel free to remove if desired
+/[Aa]ssets/*.meta
+
+# Unity generated
+/[Uu]ser[Ss]ettings/
+
+# Visual Studio
+*.csproj
+*.sln
+*.suo
+*.user
+*.userosscache
+*.userprefs
+.vs/
+
+# Rider
+.idea/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# JetBrains Rider
+*.sln.DotSettings.user
