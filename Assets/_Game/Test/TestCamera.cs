@@ -127,12 +127,10 @@ namespace TowerDefense.Test
             yield return StartCoroutine(TestMiddleMouseDrag());
 
             // ─── Phase 4: Scroll Zoom ───
-            testPhase = 4;
             Log(testPhases[3]);
             yield return StartCoroutine(TestScrollZoom());
 
             // ─── Phase 5: ClampPosition ───
-            testPhase = 5;
             Log(testPhases[4]);
             yield return StartCoroutine(TestClampPosition());
 
