@@ -39,7 +39,6 @@ namespace TowerDefense.Test
 
         // Phase tracking for multi-step tests
         private bool isTestRunning = false;
-        private int testPhase = 0;
         private string[] testPhases;
         private Coroutine testRoutine;
 
@@ -99,7 +98,6 @@ namespace TowerDefense.Test
 
             Log("=== Camera Test Started (F7) ===");
             isTestRunning = true;
-            testPhase = 0;
             cameraStartPos = camCtrl.transform.position;
 
             testPhases = new string[]
@@ -117,17 +115,14 @@ namespace TowerDefense.Test
         private IEnumerator RunTestSequence()
         {
             // ─── Phase 1: FocusOnPosition ───
-            testPhase = 1;
             Log(testPhases[0]);
             yield return StartCoroutine(TestFocusOnPosition());
 
             // ─── Phase 2: Keyboard Pan ───
-            testPhase = 2;
             Log(testPhases[1]);
             yield return StartCoroutine(TestKeyboardPan());
 
             // ─── Phase 3: Middle Mouse Drag ───
-            testPhase = 3;
             Log(testPhases[2]);
             yield return StartCoroutine(TestMiddleMouseDrag());
 

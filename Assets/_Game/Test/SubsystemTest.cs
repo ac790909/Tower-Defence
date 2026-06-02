@@ -5,6 +5,7 @@ using TowerDefense.Core;
 using TowerDefense.Economy;
 using TowerDefense.Enemy;
 using TowerDefense.Tower;
+using TowerDefense.Camera;
 using TowerDefense.Projectile;
 using TowerDefense.Level;
 using TowerDefense.Audio;
