@@ -113,6 +113,13 @@ namespace TowerDefense.Tower
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                // Close build menu if open
+                var buildPanel = Object.FindObjectOfType<BuildMenuPanel>(true);
+                if (buildPanel != null && buildPanel.IsOpen())
+                {
+                    buildPanel.Hide();
+                    return;
+                }
                 if (IsPlacing) CancelPlacement();
                 return;
             }
@@ -132,14 +139,21 @@ namespace TowerDefense.Tower
                 return;
             }
 
-            // TODO: Move build-menu shortcut to InputService / GameManager
+            // Toggle build menu on B
             if (Input.GetKeyDown(KeyCode.B))
             {
                 var panel = Object.FindObjectOfType<BuildMenuPanel>(true);
                 if (panel != null)
                 {
-                    if (IsPlacing) CancelPlacement();
-                    panel.Show();
+                    if (panel.IsOpen())
+                    {
+                        panel.Hide();
+                    }
+                    else
+                    {
+                        if (IsPlacing) CancelPlacement();
+                        panel.Show();
+                    }
                 }
                 return;
             }

@@ -115,6 +115,11 @@ namespace TowerDefense.UI
             Tutorial.TutorialManager.Instance?.OnBuildMenuOpened();
         }
 
+        public bool IsOpen()
+        {
+            return panelRoot != null && panelRoot.activeSelf;
+        }
+
         public void Hide()
         {
             panelRoot.SetActive(false);
