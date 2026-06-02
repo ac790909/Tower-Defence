@@ -146,19 +146,19 @@ namespace TowerDefense.UI
             int cost = GetTowerCost(index);
             if (!EconomyManager.Instance.CanAfford(cost)) return;
 
-            ShowTowerPreview(option);
+            ShowTowerPreview(option, index);
             towerPlacer?.StartPlacement(option.towerType);
             Hide();
         }
 
-        private void ShowTowerPreview(TowerOption option)
+        private void ShowTowerPreview(TowerOption option, int index)
         {
             if (towerNameText != null)
                 towerNameText.text = option.towerName;
             if (towerDescriptionText != null)
                 towerDescriptionText.text = option.description;
             if (towerCostText != null)
-                towerCostText.text = $"Cost: {option.cost}G";
+                towerCostText.text = $"Cost: {GetTowerCost(index)}G";
             if (towerIconImage != null && option.icon != null)
                 towerIconImage.sprite = option.icon;
         }

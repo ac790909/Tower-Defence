@@ -28,6 +28,7 @@ namespace TowerDefense.Economy
         [Header("Wave Bonuses")]
         [System.Obsolete("Not yet implemented — reserved for future wave-completion gold bonus.")]
         public int waveCompletionBonus = 50;
+        [System.Obsolete("Not yet implemented — reserved for future level-completion gold bonus.")]
         public int levelCompletionBonus = 200;
 
         public int GetTowerCost(string towerType)

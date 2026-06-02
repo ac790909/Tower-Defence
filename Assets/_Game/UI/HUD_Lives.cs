@@ -14,7 +14,8 @@ namespace TowerDefense.UI
         {
             if (livesText == null)
                 livesText = GetComponent<TextMeshProUGUI>();
-            livesText.text = "Lives: 20";
+            if (livesText != null)
+                livesText.text = "Lives: 20";
         }
 
         private void Start()

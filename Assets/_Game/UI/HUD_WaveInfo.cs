@@ -14,7 +14,8 @@ namespace TowerDefense.UI
         {
             if (waveText == null)
                 waveText = GetComponent<TextMeshProUGUI>();
-            waveText.text = "Wave 0/0";
+            if (waveText != null)
+                waveText.text = "Wave 0/0";
         }
 
         private void Start()

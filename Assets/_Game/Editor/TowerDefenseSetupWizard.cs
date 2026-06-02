@@ -49,16 +49,17 @@ public class TowerDefenseSetupWizard : EditorWindow
     private void QuickSetup()
     {
         GUILayout.Label("One-Click Setup", EditorStyles.boldLabel); GUILayout.Space(5);
-        if (GUILayout.Button("1. Create All Config Assets", GUILayout.Height(28))) ConfigGen.CreateAll();
-        if (GUILayout.Button("2. Create All Scenes + HUD", GUILayout.Height(28))) SceneGen.CreateAll();
-        if (GUILayout.Button("3. Create All Prefabs (linked)", GUILayout.Height(28))) { PrefabGen.All(); PrefabGen.LinkTowerConfigs(); }
+        if (GUILayout.Button("1. Create All Prefabs (linked)", GUILayout.Height(28))) { PrefabGen.All(); PrefabGen.LinkTowerConfigs(); }
+        if (GUILayout.Button("2. Create All Config Assets", GUILayout.Height(28))) { ConfigGen.CreateAll(); ConfigGen.LinkEnemyPrefabs(); }
+        if (GUILayout.Button("3. Create All Scenes + HUD", GUILayout.Height(28))) SceneGen.CreateAll();
         GUILayout.Space(8);
         EditorGUI.DrawRect(EditorGUILayout.GetControlRect(false, 2), Color.gray); GUILayout.Space(5);
         GUI.color = Color.green;
         if (GUILayout.Button("⚡ FULL AUTO SETUP (Steps 1+2+3)", GUILayout.Height(45)))
         {
-            ConfigGen.CreateAll(); SceneGen.CreateAll();
             PrefabGen.All(); PrefabGen.LinkTowerConfigs();
+            ConfigGen.CreateAll(); ConfigGen.LinkEnemyPrefabs();
+            SceneGen.CreateAll();
             AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
             Debug.Log("=== Full Setup Complete! ===");
             EditorUtility.DisplayDialog("Done", "Everything created!\nOpen Assets/Scenes/MainMenu to test.", "OK");

@@ -69,6 +69,8 @@ namespace TowerDefense.Projectile
             }
             obj.SetActive(false);
             obj.transform.position = Vector3.zero;
+            obj.transform.rotation = Quaternion.identity;
+            obj.transform.localScale = Vector3.one;
             pool[key].Enqueue(obj);
         }
     }

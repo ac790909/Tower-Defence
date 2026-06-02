@@ -21,6 +21,8 @@ namespace TowerDefense.Tower
 
         private GameObject previewTower;
         private bool isValidPlacement = false;
+        private MaterialPropertyBlock previewPropertyBlock;
+        private static readonly int ColorProperty = Shader.PropertyToID("_Color");
         private Level.LevelManager levelManager;
         private UnityEngine.Camera cam;
 
@@ -47,7 +49,9 @@ namespace TowerDefense.Tower
             Collider col = previewTower.GetComponent<Collider>();
             if (col != null) col.enabled = false;
 
-            SetPreviewMaterials(validPlacementMaterial);
+            previewTower.SetActive(false);
+            previewPropertyBlock = new MaterialPropertyBlock();
+            ApplyPreviewTint(Color.green);
             IsPlacing = true;
         }
 
@@ -179,10 +183,13 @@ namespace TowerDefense.Tower
                     : hit.point;
                 snappedPos.y = hit.point.y;
 
+                if (!previewTower.activeSelf)
+                    previewTower.SetActive(true);
+
                 previewTower.transform.position = snappedPos;
 
                 isValidPlacement = IsValidPlacement(snappedPos);
-                SetPreviewMaterials(isValidPlacement ? validPlacementMaterial : invalidPlacementMaterial);
+                ApplyPreviewTint(isValidPlacement ? Color.green : Color.red);
             }
         }
 
@@ -191,20 +198,30 @@ namespace TowerDefense.Tower
             if (levelManager != null && !levelManager.IsInBuildArea(position))
                 return false;
 
-            Collider[] colliders = Physics.OverlapSphere(position, 1f, obstacleLayer);
+            float radius = 1f;
+            if (previewTower != null)
+            {
+                var tb = previewTower.GetComponent<TowerBase>();
+                if (tb != null && tb.Config != null)
+                {
+                    var stats = tb.Config.GetStats(1);
+                    if (stats != null)
+                        radius = stats.modelScale;
+                }
+            }
+
+            Collider[] colliders = Physics.OverlapSphere(position, radius, obstacleLayer);
             return colliders.Length == 0;
         }
 
-        private void SetPreviewMaterials(Material mat)
+        private void ApplyPreviewTint(Color color)
         {
-            if (previewTower == null) return;
+            if (previewTower == null || previewPropertyBlock == null) return;
             var renderers = previewTower.GetComponentsInChildren<Renderer>();
             foreach (var r in renderers)
             {
-                var materials = r.materials;
-                for (int i = 0; i < materials.Length; i++)
-                    materials[i] = mat;
-                r.materials = materials;
+                previewPropertyBlock.SetColor(ColorProperty, color);
+                r.SetPropertyBlock(previewPropertyBlock);
             }
         }
 

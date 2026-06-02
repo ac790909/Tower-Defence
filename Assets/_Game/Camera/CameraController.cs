@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace TowerDefense.Camera
 {
@@ -26,16 +27,9 @@ namespace TowerDefense.Camera
         [SerializeField] private float touchDragSpeed = 0.5f;
         [SerializeField] private float pinchZoomSpeed = 0.1f;
 
-        private UnityEngine.Camera cam;
         private Vector3 dragOrigin;
         private bool isDragging = false;
-
-        private void Start()
-        {
-            cam = GetComponent<UnityEngine.Camera>();
-            if (cam == null)
-                cam = UnityEngine.Camera.main;
-        }
+        private bool isFocusing = false;
 
         private void Update()
         {
@@ -46,14 +40,20 @@ namespace TowerDefense.Camera
 
         private void HandleMouseInput()
         {
-            // Pan with middle mouse or right-click drag
-            if (Input.GetMouseButtonDown(2) || Input.GetMouseButtonDown(1))
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            if (isFocusing)
+                return;
+
+            // Pan with middle mouse only (right click reserved for TowerPlacer)
+            if (Input.GetMouseButtonDown(2))
             {
                 dragOrigin = Input.mousePosition;
                 isDragging = true;
             }
 
-            if (isDragging && (Input.GetMouseButton(2) || Input.GetMouseButton(1)))
+            if (isDragging && Input.GetMouseButton(2))
             {
                 Vector3 delta = Input.mousePosition - dragOrigin;
                 Vector3 move = new Vector3(-delta.x * panSpeed * 0.01f, 0, -delta.y * panSpeed * 0.01f);
@@ -62,7 +62,7 @@ namespace TowerDefense.Camera
                 ClampPosition();
             }
 
-            if (!Input.GetMouseButton(2) && !Input.GetMouseButton(1))
+            if (!Input.GetMouseButton(2))
                 isDragging = false;
 
             // Scroll wheel zoom
@@ -73,10 +73,11 @@ namespace TowerDefense.Camera
                 position.y -= scroll * zoomSpeed * 10f;
                 position.y = Mathf.Clamp(position.y, minY, maxY);
                 transform.position = position;
+                ClampPosition();
             }
 
             // Edge scrolling
-            if (edgeScrolling)
+            if (edgeScrolling && !isDragging)
             {
                 Vector3 move = Vector3.zero;
                 Vector2 mousePos = Input.mousePosition;
@@ -124,7 +125,7 @@ namespace TowerDefense.Camera
 
                 float prevMagnitude = (touch0.position - touch0.deltaPosition - (touch1.position - touch1.deltaPosition)).magnitude;
                 float currentMagnitude = (touch0.position - touch1.position).magnitude;
-                float difference = prevMagnitude - currentMagnitude;
+                float difference = currentMagnitude - prevMagnitude;
 
                 Vector3 position = transform.position;
                 position.y += difference * pinchZoomSpeed;
@@ -135,6 +136,9 @@ namespace TowerDefense.Camera
 
         private void HandleKeyboardInput()
         {
+            if (isFocusing)
+                return;
+
             Vector3 move = Vector3.zero;
             if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) move.z += 1;
             if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) move.z -= 1;
@@ -164,13 +168,16 @@ namespace TowerDefense.Camera
 
         public void FocusOnPosition(Vector3 position, float duration = 0.5f)
         {
+            StopCoroutine(nameof(SmoothMoveTo));
             StartCoroutine(SmoothMoveTo(position, duration));
         }
 
         private System.Collections.IEnumerator SmoothMoveTo(Vector3 target, float duration)
         {
+            isFocusing = true;
             Vector3 start = transform.position;
-            Vector3 end = new Vector3(target.x, transform.position.y, target.z - 10f);
+            Vector3 end = target + (-transform.forward * 10f);
+            end.y = transform.position.y;
             float elapsed = 0f;
 
             while (elapsed < duration)
@@ -180,6 +187,8 @@ namespace TowerDefense.Camera
                 yield return null;
             }
             transform.position = end;
+            ClampPosition();
+            isFocusing = false;
         }
     }
 }

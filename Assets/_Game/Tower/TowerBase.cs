@@ -100,6 +100,13 @@ namespace TowerDefense.Tower
             {
                 currentModel = Instantiate(towerConfig.modelPrefab, transform.position, transform.rotation, transform);
                 currentModel.transform.localScale = Vector3.one * currentStats.modelScale;
+
+                if (currentStats.levelMaterial != null)
+                {
+                    var modelRenderers = currentModel.GetComponentsInChildren<Renderer>();
+                    foreach (var mr in modelRenderers)
+                        mr.sharedMaterial = currentStats.levelMaterial;
+                }
             }
 
             if (rangeIndicator != null)

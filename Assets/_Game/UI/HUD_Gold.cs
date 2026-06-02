@@ -18,7 +18,8 @@ namespace TowerDefense.UI
         {
             if (goldText == null)
                 goldText = GetComponent<TextMeshProUGUI>();
-            goldText.text = "Gold: 0";
+            if (goldText != null)
+                goldText.text = "Gold: 0";
         }
 
         private void Start()

@@ -23,7 +23,7 @@ namespace TowerDefense.Tower
             if (towerBase == null)
                 towerBase = GetComponent<TowerBase>();
 
-            var stats = towerBase?.GetCurrentStats();
+            stats = towerBase?.GetCurrentStats();
             if (stats != null)
                 fireCooldown = 1f / stats.fireRate;
         }

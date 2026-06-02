@@ -48,11 +48,11 @@ namespace TowerDefense.Level
                 return;
             }
             Instance = this;
+            aliveEnemyCount = 0;
         }
 
         private void OnEnable()
         {
-            aliveEnemyCount = 0;
             EventBus.Subscribe<GameStateChangedEvent>(OnGameStateChanged);
             EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);
             EventBus.Subscribe<EnemyReachedBaseEvent>(OnEnemyReachedBase);
@@ -87,6 +87,7 @@ namespace TowerDefense.Level
             if (currentWaveIndex >= totalWaves - 1 && currentWaveIndex >= 0) return;
             if (isWaveActive) return; // Prevent double-click while a wave is in progress
 
+            isWaveActive = true; // Set immediately to prevent double-spawn
             currentWaveIndex++;
             EventBus.Publish(new WaveChangedEvent { CurrentWave = currentWaveIndex + 1, TotalWaves = totalWaves });
             EventBus.Publish(new WaveStartedEvent { WaveNumber = currentWaveIndex + 1 });
@@ -100,7 +101,6 @@ namespace TowerDefense.Level
 
         private IEnumerator SpawnWave(WaveConfig wave)
         {
-            isWaveActive = true;
 
             foreach (var group in wave.enemyGroups)
             {
@@ -116,18 +116,18 @@ namespace TowerDefense.Level
             }
 
             while (aliveEnemyCount > 0)
+            {
+                if (GameManager.Instance?.CurrentState == GameState.Defeat)
+                    yield break;
                 yield return null;
+            }
 
             EconomyManager.Instance.EarnGold(wave.waveBonus);
             EventBus.Publish(new WaveCompletedEvent { WaveNumber = currentWaveIndex + 1 });
 
             if (AllWavesComplete)
             {
-                GameManager.Instance.OnVictory();
-            }
-            else
-            {
-                EventBus.Publish(new WaveChangedEvent { CurrentWave = currentWaveIndex + 1, TotalWaves = totalWaves });
+                GameManager.Instance?.OnVictory();
             }
 
             isWaveActive = false;

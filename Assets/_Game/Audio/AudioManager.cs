@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using System.Collections.Generic;
 
 namespace TowerDefense.Audio
 {
@@ -9,6 +10,8 @@ namespace TowerDefense.Audio
 
         [SerializeField] private AudioSource bgmSource;
         [SerializeField] private AudioSource sfxSource;
+
+        private Queue<AudioSource> sfxPool;
 
         private void Awake()
         {
@@ -24,16 +27,33 @@ namespace TowerDefense.Audio
 
         public void SetupSources()
         {
+            // --- BGM Source ---
             if (bgmSource == null)
             {
                 bgmSource = gameObject.AddComponent<AudioSource>();
-                bgmSource.loop = true;
-                bgmSource.playOnAwake = false;
             }
-            if (sfxSource == null)
+            bgmSource.loop = true;
+            bgmSource.playOnAwake = false;
+
+            // --- SFX Pool ---
+            if (sfxPool == null)
+                sfxPool = new Queue<AudioSource>();
+
+            // Add pre-allocated sfxSource to the pool if present
+            if (sfxSource != null)
             {
-                sfxSource = gameObject.AddComponent<AudioSource>();
                 sfxSource.playOnAwake = false;
+                sfxSource.loop = false;
+                sfxPool.Enqueue(sfxSource);
+            }
+
+            // Ensure at least 3 sources in the pool
+            while (sfxPool.Count < 3)
+            {
+                var src = gameObject.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.loop = false;
+                sfxPool.Enqueue(src);
             }
         }
 
@@ -44,7 +64,10 @@ namespace TowerDefense.Audio
 
         public void SetSFXVolume(float volume)
         {
-            if (sfxSource != null) sfxSource.volume = volume;
+            foreach (var src in sfxPool)
+            {
+                if (src != null) src.volume = volume;
+            }
         }
 
         public void PlayBGM(AudioClip clip)
@@ -58,8 +81,22 @@ namespace TowerDefense.Audio
 
         public void PlaySFX(AudioClip clip)
         {
-            if (sfxSource != null && clip != null)
-                sfxSource.PlayOneShot(clip);
+            if (clip == null) return;
+
+            AudioSource src;
+            if (sfxPool.Count > 0)
+            {
+                src = sfxPool.Dequeue();
+            }
+            else
+            {
+                src = gameObject.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.loop = false;
+            }
+
+            src.PlayOneShot(clip);
+            sfxPool.Enqueue(src);
         }
 
         public void StopBGM()

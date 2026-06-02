@@ -91,8 +91,9 @@ namespace TowerDefense.Core
 
         public void StartGame()
         {
-            EconomyManager.Instance.ResetGold(startGold);
-            EconomyManager.Instance.ResetLives(baseLives);
+            var config = LevelManager.Instance?.CurrentLevelConfig;
+            EconomyManager.Instance.ResetGold(config?.startGold ?? startGold);
+            EconomyManager.Instance.ResetLives(config?.baseLives ?? baseLives);
             ChangeState(GameState.Playing);
         }
 

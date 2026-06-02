@@ -290,7 +290,7 @@ public static class SceneGen
         var tp = tpGO.AddComponent<TowerPlacer>();
         var tpSo = new SerializedObject(tp);
         tpSo.FindProperty("groundLayer").intValue = 1;
-        tpSo.FindProperty("obstacleLayer").intValue = 0;
+        tpSo.FindProperty("obstacleLayer").intValue = 1;
 
         var typeNames = tpSo.FindProperty("towerTypeNames");
         typeNames.arraySize = 4;
@@ -306,11 +306,11 @@ public static class SceneGen
         prefabs.GetArrayElementAtIndex(2).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Tower_Magic.prefab");
         prefabs.GetArrayElementAtIndex(3).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Tower_Sniper.prefab");
 
-        var validMat = new Material(Shader.Find("UI/Default"));
+        var validMat = new Material(Shader.Find("Standard"));
         validMat.color = new Color(0, 1, 0, 0.5f);
         tpSo.FindProperty("validPlacementMaterial").objectReferenceValue = validMat;
 
-        var invalidMat = new Material(Shader.Find("UI/Default"));
+        var invalidMat = new Material(Shader.Find("Standard"));
         invalidMat.color = new Color(1, 0, 0, 0.5f);
         tpSo.FindProperty("invalidPlacementMaterial").objectReferenceValue = invalidMat;
 

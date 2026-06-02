@@ -131,17 +131,20 @@ namespace TowerDefense.Projectile
         private void DoSplashDamage()
         {
             Collider[] colliders = Physics.OverlapSphere(transform.position, splashRadius);
+            HashSet<int> hitInstanceIds = new HashSet<int>();
             foreach (var col in colliders)
             {
-                if (col.CompareTag("Enemy"))
+                if (col == null) continue;
+                if (!col.CompareTag("Enemy")) continue;
+                GameObject enemyObj = col.gameObject;
+                int instanceId = enemyObj.GetInstanceID();
+                if (!hitInstanceIds.Add(instanceId)) continue;
+                var enemy = col.GetComponent<Enemy.EnemyBase>();
+                if (enemy != null)
                 {
-                    var enemy = col.GetComponent<Enemy.EnemyBase>();
-                    if (enemy != null)
-                    {
-                        enemy.TakeDamage(damage);
-                        if (slowEffect)
-                            enemy.ApplySlow(slowAmount, slowDuration);
-                    }
+                    enemy.TakeDamage(damage);
+                    if (slowEffect)
+                        enemy.ApplySlow(slowAmount, slowDuration);
                 }
             }
         }
@@ -154,6 +157,7 @@ namespace TowerDefense.Projectile
 
             foreach (var col in colliders)
             {
+                if (col == null) continue;
                 if (col.CompareTag("Enemy") && col.transform != target)
                 {
                     float dist = Vector3.Distance(transform.position, col.transform.position);

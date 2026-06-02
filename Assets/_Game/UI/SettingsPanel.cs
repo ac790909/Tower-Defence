@@ -23,6 +23,7 @@ namespace TowerDefense.UI
                 closeButton.onClick.AddListener(Close);
 
             LoadSettings();
+            ApplyVolume();
 
             if (bgmVolumeSlider != null)
                 bgmVolumeSlider.onValueChanged.AddListener(OnBGMVolumeChanged);
@@ -61,7 +62,10 @@ namespace TowerDefense.UI
             if (fullscreenToggle != null)
                 fullscreenToggle.isOn = Screen.fullScreen;
             if (qualityDropdown != null)
-                qualityDropdown.value = QualitySettings.GetQualityLevel();
+            {
+                int savedQuality = PlayerPrefs.GetInt("QualityLevel", QualitySettings.GetQualityLevel());
+                qualityDropdown.value = savedQuality;
+            }
         }
 
         private void SaveSettings()
@@ -78,6 +82,7 @@ namespace TowerDefense.UI
         private void OnSFXVolumeChanged(float value)
         {
             PlayerPrefs.SetFloat("SFXVolume", value);
+            ApplyVolume();
         }
 
         private void OnMuteChanged(bool isMuted)
@@ -106,6 +111,7 @@ namespace TowerDefense.UI
         private void OnFullscreenChanged(bool isFullscreen)
         {
             Screen.fullScreen = isFullscreen;
+            PlayerPrefs.SetInt("Fullscreen", isFullscreen ? 1 : 0);
         }
 
         private void OnQualityChanged(int index)

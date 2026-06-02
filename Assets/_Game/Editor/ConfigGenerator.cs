@@ -89,7 +89,7 @@ public static class ConfigGen
            lc.levelName = name; lc.sceneName = $"Level_{idx}"; lc.description = desc;
             lc.levelIndex = idx;
            lc.startGold = gold; lc.baseLives = lives; lc.availableTowerTypes = towers;
-            lc.hasTutorial = tut; lc.previousLevelIndex = idx - 2;
+            lc.hasTutorial = tut; lc.previousLevelIndex = idx > 1 ? idx - 1 : -1;
             lc.starsOneLivesRemaining = 1; lc.starsTwoLivesRemaining = 10; lc.starsThreeLivesRemaining = 15;
             lc.waves = new WaveConfig[waves];
             AssetDatabase.CreateAsset(lc, p);
@@ -198,6 +198,29 @@ public static class ConfigGen
                 if (wc != null) list.Add(wc);
             }
             if (list.Count > 0) { lc.waves = list.ToArray(); EditorUtility.SetDirty(lc); }
+        }
+    }
+
+    public static void LinkEnemyPrefabs()
+    {
+        var wavePath = path + "/Waves";
+        if (!AssetDatabase.IsValidFolder(wavePath)) return;
+        var guids = AssetDatabase.FindAssets("t:WaveConfig", new[] { wavePath });
+        foreach (var guid in guids)
+        {
+            var w = AssetDatabase.LoadAssetAtPath<WaveConfig>(AssetDatabase.GUIDToAssetPath(guid));
+            if (w == null || w.enemyGroups == null) continue;
+            bool dirty = false;
+            for (int i = 0; i < w.enemyGroups.Length; i++)
+            {
+                var prefab = GetEnemyPrefab(w.enemyGroups[i].enemyType);
+                if (prefab != null && w.enemyGroups[i].enemyPrefab != prefab)
+                {
+                    w.enemyGroups[i].enemyPrefab = prefab;
+                    dirty = true;
+                }
+            }
+            if (dirty) EditorUtility.SetDirty(w);
         }
     }
 

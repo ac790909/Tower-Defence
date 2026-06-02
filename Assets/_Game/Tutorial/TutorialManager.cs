@@ -21,6 +21,8 @@ namespace TowerDefense.Tutorial
         private int currentStepIndex = -1;
         private GameObject overlayInstance;
         private TutorialOverlay overlay;
+        private Coroutine autoAdvanceRoutine;
+        private bool isStepDisplayed = false;
 
         public bool IsActive => tutorialActive;
 
@@ -87,6 +89,14 @@ namespace TowerDefense.Tutorial
         {
             if (!tutorialActive) return;
 
+            if (autoAdvanceRoutine != null)
+            {
+                StopCoroutine(autoAdvanceRoutine);
+                autoAdvanceRoutine = null;
+            }
+
+            isStepDisplayed = false;
+
             if (currentStepIndex >= 0 && currentStepIndex < steps.Count)
                 steps[currentStepIndex].completed = true;
 
@@ -117,22 +127,31 @@ namespace TowerDefense.Tutorial
                 overlay.ShowInstruction(step.instructionText, step.arrowDirection, step.highlightTargetTag);
             }
 
+            isStepDisplayed = true;
             EventBus.Publish(new TutorialStepEvent { StepIndex = currentStepIndex });
 
             if (!step.waitForAction && step.autoContinueDelay > 0)
             {
-                StartCoroutine(AutoAdvance(step.autoContinueDelay));
+                if (autoAdvanceRoutine != null)
+                    StopCoroutine(autoAdvanceRoutine);
+                autoAdvanceRoutine = StartCoroutine(AutoAdvance(step.autoContinueDelay));
             }
         }
 
         private IEnumerator AutoAdvance(float delay)
         {
             yield return new WaitForSeconds(delay);
+            autoAdvanceRoutine = null;
             AdvanceStep();
         }
 
         public void CompleteTutorial()
         {
+            if (autoAdvanceRoutine != null)
+            {
+                StopCoroutine(autoAdvanceRoutine);
+                autoAdvanceRoutine = null;
+            }
             tutorialActive = false;
             if (overlay != null)
             {
@@ -141,11 +160,12 @@ namespace TowerDefense.Tutorial
             EventBus.Publish(new TutorialCompletedEvent());
         }
 
-        public void OnActionCompleted()
+        public void OnActionCompleted(TutorialTriggerType triggerType)
         {
             if (!tutorialActive) return;
+            if (currentStepIndex < 0 || currentStepIndex >= steps.Count) return;
             var step = steps[currentStepIndex];
-            if (step.waitForAction)
+            if (step.waitForAction && step.triggerType == triggerType)
             {
                 AdvanceStep();
             }
@@ -155,33 +175,37 @@ namespace TowerDefense.Tutorial
         private void OnEnemyKilled(EnemyKilledEvent e)
         {
             CheckTrigger(TutorialTriggerType.OnFirstEnemyKilled);
+            OnActionCompleted(TutorialTriggerType.OnFirstEnemyKilled);
         }
 
         private void OnWaveStarted(WaveStartedEvent e)
         {
             CheckTrigger(TutorialTriggerType.OnWaveStarted);
+            OnActionCompleted(TutorialTriggerType.OnWaveStarted);
         }
 
         private void OnWaveCompleted(WaveCompletedEvent e)
         {
             CheckTrigger(TutorialTriggerType.OnWaveCompleted);
+            OnActionCompleted(TutorialTriggerType.OnWaveCompleted);
         }
 
         private void OnTowerPlaced(TowerPlacedEvent e)
         {
             CheckTrigger(TutorialTriggerType.OnTowerPlaced);
-            OnActionCompleted();
+            OnActionCompleted(TutorialTriggerType.OnTowerPlaced);
         }
 
         private void OnTowerUpgraded(TowerUpgradedEvent e)
         {
             CheckTrigger(TutorialTriggerType.OnTowerUpgraded);
-            OnActionCompleted();
+            OnActionCompleted(TutorialTriggerType.OnTowerUpgraded);
         }
 
         private void OnGoldChanged(GoldChangedEvent e)
         {
             CheckTrigger(TutorialTriggerType.OnGoldReached);
+            OnActionCompleted(TutorialTriggerType.OnGoldReached);
         }
 
         private void CheckTrigger(TutorialTriggerType type)
@@ -190,8 +214,9 @@ namespace TowerDefense.Tutorial
             if (currentStepIndex >= 0 && currentStepIndex < steps.Count)
             {
                 var step = steps[currentStepIndex];
-                if (step.triggerType == type && !step.completed)
+                if (step.triggerType == type && !step.completed && !isStepDisplayed)
                 {
+                    isStepDisplayed = true;
                     ShowStep(step);
                 }
             }
@@ -200,13 +225,13 @@ namespace TowerDefense.Tutorial
         public void OnBuildMenuOpened()
         {
             CheckTrigger(TutorialTriggerType.OnBuildMenuOpened);
-            OnActionCompleted();
+            OnActionCompleted(TutorialTriggerType.OnBuildMenuOpened);
         }
 
         public void OnTowerSelected()
         {
             CheckTrigger(TutorialTriggerType.OnTowerSelected);
-            OnActionCompleted();
+            OnActionCompleted(TutorialTriggerType.OnTowerSelected);
         }
 
         private void OnDestroy()

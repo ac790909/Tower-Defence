@@ -126,6 +126,10 @@ namespace TowerDefense.UI
                 ShowTowerInfo();
                 Tutorial.TutorialManager.Instance?.OnActionCompleted();
             }
+            else
+            {
+                Debug.LogWarning("TowerInfoPanel.OnUpgrade: towerUpgrade is null, cannot upgrade tower.");
+            }
         }
 
         private void OnSell()

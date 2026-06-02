@@ -43,12 +43,19 @@ namespace TowerDefense.Enemy
             if (!prefabs.ContainsKey(key)) return null;
             GameObject obj = Instantiate(prefabs[key], poolParent != null ? poolParent : transform);
             obj.name = key;
+            EnemyBase enemy = obj.GetComponent<EnemyBase>();
+            if (enemy != null)
+                enemy.SetPoolReference(this, key);
             return obj;
         }
 
         public GameObject Get(string key)
         {
-            if (!pool.ContainsKey(key)) return null;
+            if (!pool.ContainsKey(key))
+            {
+                Debug.LogWarning($"[EnemyPool] Key '{key}' not registered. Ensure RegisterEnemy is called before Get.");
+                return null;
+            }
 
             if (pool[key].Count > 0)
             {
@@ -71,6 +78,8 @@ namespace TowerDefense.Enemy
             }
             obj.SetActive(false);
             obj.transform.position = Vector3.zero;
+            obj.transform.rotation = Quaternion.identity;
+            obj.transform.localScale = Vector3.one;
             pool[key].Enqueue(obj);
         }
     }

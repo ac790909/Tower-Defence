@@ -115,16 +115,28 @@ namespace TowerDefense.Tutorial
         private void HighlightTarget(string tag)
         {
             GameObject target = GameObject.FindGameObjectWithTag(tag);
-            if (target != null && highlightMask != null)
+            if (target == null)
             {
-                RectTransform targetRect = target.GetComponent<RectTransform>();
-                if (targetRect != null)
-                {
-                    highlightMask.rectTransform.position = targetRect.position;
-                    highlightMask.rectTransform.sizeDelta = targetRect.sizeDelta * 1.2f;
-                }
-                highlightMask.gameObject.SetActive(true);
+                Debug.LogWarning($"[TutorialOverlay] HighlightTarget: no GameObject found with tag \"{tag}\"");
+                return;
             }
+
+            if (highlightMask == null)
+            {
+                Debug.LogWarning("[TutorialOverlay] HighlightTarget: highlightMask is not assigned");
+                return;
+            }
+
+            RectTransform targetRect = target.GetComponent<RectTransform>();
+            if (targetRect == null)
+            {
+                Debug.LogWarning($"[TutorialOverlay] HighlightTarget: target \"{target.name}\" (tag: {tag}) has no RectTransform, 3D object highlighting is not supported.");
+                return;
+            }
+
+            highlightMask.rectTransform.position = targetRect.position;
+            highlightMask.rectTransform.sizeDelta = targetRect.sizeDelta * 1.2f;
+            highlightMask.gameObject.SetActive(true);
         }
 
         public void HideInstruction()

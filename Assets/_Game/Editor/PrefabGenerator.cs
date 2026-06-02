@@ -65,6 +65,8 @@ public static class PrefabGen
             var mat = AssetDatabase.LoadAssetAtPath<Material>($"Assets/Art/Materials/{matName}.mat");
             if (mat != null) go.GetComponent<Renderer>().material = mat;
 
+            Object.DestroyImmediate(go.GetComponent<CapsuleCollider>());
+
             var fp = new GameObject("FirePoint"); fp.transform.SetParent(go.transform);
             fp.transform.localPosition = new Vector3(0, 1.5f, 0);
 

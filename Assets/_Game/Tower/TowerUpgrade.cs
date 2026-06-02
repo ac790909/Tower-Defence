@@ -27,7 +27,7 @@ namespace TowerDefense.Tower
         public void Upgrade()
         {
             if (towerBase == null) return;
-            if (!towerBase.CanUpgrade()) return;
+            if (!CanUpgrade()) return;
 
             int cost = towerBase.GetUpgradeCost();
             if (!EconomyManager.Instance.SpendGold(cost)) return;

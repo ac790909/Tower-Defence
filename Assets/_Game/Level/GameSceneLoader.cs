@@ -20,6 +20,8 @@ namespace TowerDefense.Level
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            if (loadingScreen != null)
+                loadingScreen.transform.SetParent(transform);
         }
 
         public void LoadGameScene(string sceneName)

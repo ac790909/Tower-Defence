@@ -16,10 +16,13 @@ namespace TowerDefense.Projectile
         [SerializeField] private Renderer[] renderers;
 
         private MaterialPropertyBlock propBlock;
+        private Color baseColor;
 
         private void Start()
         {
             propBlock = new MaterialPropertyBlock();
+            if (renderers.Length > 0)
+                baseColor = renderers[0].sharedMaterial.color;
             StartCoroutine(AnimateExplosion());
         }
 
@@ -41,7 +44,7 @@ namespace TowerDefense.Projectile
                 {
                     if (r == null) continue;
                     r.GetPropertyBlock(propBlock);
-                    Color color = r.sharedMaterial.color;
+                    Color color = baseColor;
                     color.a = alpha;
                     propBlock.SetColor("_Color", color);
                     r.SetPropertyBlock(propBlock);

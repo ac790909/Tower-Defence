@@ -26,9 +26,13 @@ namespace TowerDefense.Enemy
         protected int currentWaypointIndex = 0;
         protected bool isDead = false;
 
-        // Slow effect state
-        private float slowTimer = 0f;
-        private float slowMultiplier = 1f;
+        // Slow effect state - support stacking from multiple towers
+        private struct SlowEntry
+        {
+            public float amount;
+            public float endTime;
+        }
+        private List<SlowEntry> activeSlows = new List<SlowEntry>();
 
         // Pool reference for recycling
         private EnemyPool poolReference;
@@ -50,8 +54,7 @@ namespace TowerDefense.Enemy
             currentWaypointIndex = 0;
             isDead = false;
             currentHealth = maxHealth;
-            slowTimer = 0f;
-            slowMultiplier = 1f;
+            activeSlows.Clear();
 
             // Read gold reward from CostConfig so pool-reused enemies get the correct value
             if (EconomyManager.Instance != null && EconomyManager.Instance.CostConfig != null)
@@ -72,9 +75,27 @@ namespace TowerDefense.Enemy
         /// <summary>Apply a slowdown effect. amount: 0.5 = half speed. duration in seconds.</summary>
         public void ApplySlow(float amount, float duration)
         {
-            slowMultiplier = Mathf.Min(slowMultiplier, amount);
-            slowTimer = Mathf.Max(slowTimer, duration);
-            currentSpeed = baseSpeed * slowMultiplier;
+            activeSlows.Add(new SlowEntry { amount = amount, endTime = Time.time + duration });
+            RecalculateSlow();
+        }
+
+        private void RecalculateSlow()
+        {
+            activeSlows.RemoveAll(entry => Time.time >= entry.endTime);
+            if (activeSlows.Count == 0)
+            {
+                currentSpeed = baseSpeed;
+            }
+            else
+            {
+                float minMultiplier = 1f;
+                foreach (var entry in activeSlows)
+                {
+                    if (entry.amount < minMultiplier)
+                        minMultiplier = entry.amount;
+                }
+                currentSpeed = baseSpeed * minMultiplier;
+            }
         }
 
         protected virtual void ApplyTypeModifiers()
@@ -110,16 +131,8 @@ namespace TowerDefense.Enemy
         {
             if (isDead || waypoints == null || waypoints.Length == 0) return;
 
-            // Update slow timer
-            if (slowTimer > 0)
-            {
-                slowTimer -= Time.deltaTime;
-                if (slowTimer <= 0)
-                {
-                    slowMultiplier = 1f;
-                    currentSpeed = baseSpeed;
-                }
-            }
+            // Update active slows - remove expired entries and recalculate
+            RecalculateSlow();
 
             if (currentWaypointIndex >= waypoints.Length)
             {
@@ -128,6 +141,11 @@ namespace TowerDefense.Enemy
             }
 
             Transform target = waypoints[currentWaypointIndex];
+            if (target == null)
+            {
+                currentWaypointIndex++;
+                return;
+            }
             Vector3 direction = (target.position - transform.position).normalized;
             transform.position = Vector3.MoveTowards(transform.position, target.position, currentSpeed * Time.deltaTime);
 
@@ -182,7 +200,6 @@ namespace TowerDefense.Enemy
         {
             if (poolReference != null && !string.IsNullOrEmpty(poolKey))
             {
-                transform.localScale = Vector3.one;
                 poolReference.Return(poolKey, gameObject);
             }
             else
