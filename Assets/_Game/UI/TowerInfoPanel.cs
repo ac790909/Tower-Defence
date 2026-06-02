@@ -124,7 +124,7 @@ namespace TowerDefense.UI
             {
                 towerUpgrade.Upgrade();
                 ShowTowerInfo();
-                Tutorial.TutorialManager.Instance?.OnActionCompleted();
+                Tutorial.TutorialManager.Instance?.OnActionCompleted(Tutorial.TutorialTriggerType.OnTowerUpgraded);
             }
             else
             {
