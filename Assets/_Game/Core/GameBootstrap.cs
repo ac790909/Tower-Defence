@@ -72,6 +72,7 @@ namespace TowerDefense.Core
             {
                 var tpGO = new GameObject("TowerPlacer");
                 towerPlacer = tpGO.AddComponent<TowerPlacer>();
+                DontDestroyOnLoad(tpGO);
             }
 
             // Ensure EventSystem exists (uGUI buttons require it)
@@ -79,6 +80,7 @@ namespace TowerDefense.Core
             {
                 var es = new GameObject("EventSystem", typeof(EventSystem));
                 es.AddComponent<StandaloneInputModule>();
+                DontDestroyOnLoad(es);
             }
         }
 

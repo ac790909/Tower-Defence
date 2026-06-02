@@ -6,12 +6,13 @@ namespace TowerDefense.Core
 {
     public enum GameState
     {
-        Menu,
-        Loading,
-        Playing,
-        Paused,
-        WaveComplete,
-        Victory,
-        Defeat
+        None = 0,
+        Menu = 1,
+        Loading = 2,
+        Playing = 3,
+        Paused = 4,
+        WaveComplete = 5,
+        Victory = 6,
+        Defeat = 7
     }
 }

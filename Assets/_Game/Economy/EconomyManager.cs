@@ -31,7 +31,11 @@ namespace TowerDefense.Economy
             DontDestroyOnLoad(gameObject);
 
             if (costConfig == null)
+            {
                 costConfig = Resources.Load<CostConfig>("Configs/CostConfig");
+                if (costConfig == null)
+                    Debug.LogWarning("EconomyManager: Failed to load CostConfig from Resources/Configs/CostConfig. Using fallback values.");
+            }
 
             Gold = defaultGold;
             Lives = defaultLives;
@@ -56,13 +60,13 @@ namespace TowerDefense.Economy
         public void ResetGold(int amount)
         {
             Gold = amount;
-            EventBus.Publish(new GoldChangedEvent { CurrentGold = Gold, Delta = 0 });
+            EventBus.Publish(new GoldChangedEvent { CurrentGold = Gold, Delta = amount });
         }
 
         public void ResetLives(int amount)
         {
             Lives = amount;
-            EventBus.Publish(new LivesChangedEvent { CurrentLives = Lives, Delta = 0 });
+            EventBus.Publish(new LivesChangedEvent { CurrentLives = Lives, Delta = amount });
         }
 
         public bool CanAfford(int cost)
@@ -86,6 +90,7 @@ namespace TowerDefense.Economy
 
         public void LoseLife(int damage = 1)
         {
+            if (Lives <= 0) return;
             Lives -= damage;
             EventBus.Publish(new LivesChangedEvent { CurrentLives = Lives, Delta = -damage });
             if (Lives <= 0)

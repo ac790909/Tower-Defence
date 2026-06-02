@@ -52,6 +52,13 @@ namespace TowerDefense.Enemy
             currentHealth = maxHealth;
             slowTimer = 0f;
             slowMultiplier = 1f;
+
+            // Read gold reward from CostConfig so pool-reused enemies get the correct value
+            if (EconomyManager.Instance != null && EconomyManager.Instance.CostConfig != null)
+                goldReward = EconomyManager.Instance.CostConfig.GetEnemyReward(type);
+            else
+                goldReward = 10; // fallback
+
             ApplyTypeModifiers();
             baseSpeed = currentSpeed;
         }

@@ -14,7 +14,7 @@ namespace TowerDefense.Core
         [SerializeField] private int startGold = 200;
         [SerializeField] private float gameSpeed = 1f;
 
-        public GameState CurrentState { get; private set; } = GameState.Menu;
+        public GameState CurrentState { get; private set; } = GameState.None;
         public int BaseLives => baseLives;
         public float GameSpeed => gameSpeed;
 
@@ -49,16 +49,11 @@ namespace TowerDefense.Core
 
         private void OnLevelCompleted(LevelCompletedEvent e)
         {
-            // Persist to PlayerPrefs (used by LevelSelectUI)
-            string key = $"Level_{e.LevelIndex}_Stars";
-            int current = PlayerPrefs.GetInt(key, 0);
-            if (e.Stars > current)
-            {
-                PlayerPrefs.SetInt(key, e.Stars);
-                PlayerPrefs.Save();
-            }
+            // Award level completion gold bonus
+            if (EconomyManager.Instance?.CostConfig != null)
+                EconomyManager.Instance.EarnGold(EconomyManager.Instance.CostConfig.levelCompletionBonus);
 
-            // Also update SaveManager data
+            // Persist via SaveManager only (unified persistence path)
             var saveData = SaveManager.Load();
             saveData.SetStars(e.LevelIndex, e.Stars);
             saveData.lastCompletedLevel = Mathf.Max(saveData.lastCompletedLevel, e.LevelIndex);

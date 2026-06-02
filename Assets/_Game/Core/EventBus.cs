@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading;
 using UnityEngine;
 
 namespace TowerDefense.Core
@@ -8,41 +7,41 @@ namespace TowerDefense.Core
     public static class EventBus
     {
         private static readonly Dictionary<Type, Delegate> events = new Dictionary<Type, Delegate>();
-        private static readonly ReaderWriterLockSlim rwLock = new ReaderWriterLockSlim();
+        private static readonly object lockObj = new object();
 
         public static void Subscribe<T>(Action<T> handler) where T : struct
         {
             Type type = typeof(T);
-            rwLock.EnterWriteLock();
-            try
+            lock (lockObj)
             {
-                if (events.ContainsKey(type))
-                    events[type] = Delegate.Combine(events[type], handler);
+                if (events.TryGetValue(type, out var existing))
+                {
+                    // Prevent duplicate subscriptions (MonoBehaviour re-enable scenario)
+                    foreach (var d in existing.GetInvocationList())
+                    {
+                        if (d.Equals(handler))
+                            return;
+                    }
+                    events[type] = Delegate.Combine(existing, handler);
+                }
                 else
+                {
                     events[type] = handler;
-            }
-            finally
-            {
-                rwLock.ExitWriteLock();
+                }
             }
         }
 
         public static void Unsubscribe<T>(Action<T> handler) where T : struct
         {
             Type type = typeof(T);
-            rwLock.EnterWriteLock();
-            try
+            lock (lockObj)
             {
-                if (events.ContainsKey(type))
+                if (events.TryGetValue(type, out var existing))
                 {
-                    events[type] = Delegate.Remove(events[type], handler);
+                    events[type] = Delegate.Remove(existing, handler);
                     if (events[type] == null)
                         events.Remove(type);
                 }
-            }
-            finally
-            {
-                rwLock.ExitWriteLock();
             }
         }
 
@@ -50,30 +49,28 @@ namespace TowerDefense.Core
         {
             Type type = typeof(T);
             Delegate handler;
-            rwLock.EnterReadLock();
-            try
+            lock (lockObj)
             {
                 if (!events.TryGetValue(type, out handler))
                     return;
             }
-            finally
-            {
-                rwLock.ExitReadLock();
-            }
 
-            (handler as Action<T>)?.Invoke(eventData);
+            try
+            {
+                (handler as Action<T>)?.Invoke(eventData);
+            }
+            catch (MissingReferenceException)
+            {
+                // Subscriber was destroyed between read-lock release and invocation
+                Debug.LogWarning($"[EventBus] Subscriber destroyed before publish for {typeof(T).Name}");
+            }
         }
 
         public static void Clear()
         {
-            rwLock.EnterWriteLock();
-            try
+            lock (lockObj)
             {
                 events.Clear();
-            }
-            finally
-            {
-                rwLock.ExitWriteLock();
             }
         }
     }

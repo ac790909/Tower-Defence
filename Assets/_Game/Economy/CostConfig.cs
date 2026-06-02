@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using TowerDefense.Level;
 
 namespace TowerDefense.Economy
 {
@@ -25,6 +26,7 @@ namespace TowerDefense.Economy
         public int bossEnemyReward = 150;
 
         [Header("Wave Bonuses")]
+        [System.Obsolete("Not yet implemented — reserved for future wave-completion gold bonus.")]
         public int waveCompletionBonus = 50;
         public int levelCompletionBonus = 200;
 
@@ -51,6 +53,20 @@ namespace TowerDefense.Economy
         public int CalculateRefund(int totalSpent)
         {
             return Mathf.RoundToInt(totalSpent * sellRefundRate);
+        }
+
+        /// <summary>Get gold reward for killing an enemy of the given type.</summary>
+        public int GetEnemyReward(EnemyType type)
+        {
+            return type switch
+            {
+                EnemyType.Basic => basicEnemyReward,
+                EnemyType.Fast => fastEnemyReward,
+                EnemyType.Heavy => heavyEnemyReward,
+                EnemyType.Flying => flyingEnemyReward,
+                EnemyType.Boss => bossEnemyReward,
+                _ => basicEnemyReward
+            };
         }
     }
 }
