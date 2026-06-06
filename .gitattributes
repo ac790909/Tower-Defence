@@ -1,0 +1,19 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Unity Specifics (These files are usually binary or Unity-managed, prevent line ending changes)
+*.asset -text
+*.unity -text
+*.meta -text
+*.mat -text
+*.prefab -text
+*.fbx -text
+*.png -text
+*.jpg -text
+*.tga -text
+*.psd -text
+*.wav -text
+*.mp3 -text
+*.ogg -text
+*.shader -text
+*.cginc -text
