@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a9da5a7754de4d8257aacf9ae5d72, type: 3}
+  m_Name: Enemy_Basic
+  m_EditorClassIdentifier: 
+  enemyName: Enemy_Basic
+  displayName: "\u6B65\u5175"
+  archetype: 0
+  description: "\u57FA\u7840\u8FD1\u6218\u5355\u4F4D\uFF0C\u6570\u91CF\u4F17\u591A\u3002\u4F9D\u9760\u4EBA\u6D77\u6218\u672F\u51B2\u51FB\u9632\u7EBF\u3002"
+  baseMoveSpeed: 3
+  baseMaxHealth: 100
+  goldReward: 10
+  damageToBase: 1
+  modelPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
+  deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
+  modelScale: {x: 1, y: 1, z: 1}
+  materialOverride: {fileID: 0}
+  isFlying: 0
+  flyHeight: 3
+  armorTypes: 1
+  abilityPrefabs: []

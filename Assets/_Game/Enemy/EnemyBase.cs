@@ -1,30 +1,27 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TowerDefense.Core;
 using TowerDefense.Economy;
-using TowerDefense.Level;
+using TowerDefense.Enemy.Abilities;
+using TowerDefense.UI;
 
 namespace TowerDefense.Enemy
 {
     public class EnemyBase : MonoBehaviour
     {
-        [Header("Stats")]
-        [SerializeField] protected float moveSpeed = 3f;
-        [SerializeField] protected int maxHealth = 100;
-        [SerializeField] protected int goldReward = 10;
-        [SerializeField] protected int damageToBase = 1;
-        [SerializeField] protected EnemyType enemyType = EnemyType.Basic;
-
-        [Header("Visual")]
-        [SerializeField] protected GameObject deathEffect;
+        // Config assigned at spawn via Initialize()
+        public EnemyConfig Config { get; private set; }
 
         protected int currentHealth;
         protected float currentSpeed;
         protected float baseSpeed;
-        protected Transform[] waypoints;
+        protected List<Vector3> pathPoints;
         protected int currentWaypointIndex = 0;
         protected bool isDead = false;
+        /// <summary>当前路径点列表（供能力组件读取）</summary>
+        public List<Vector3> PathPoints => pathPoints;
+        private float currentFlyHeight;
 
         // Slow effect state - support stacking from multiple towers
         private struct SlowEntry
@@ -38,33 +35,133 @@ namespace TowerDefense.Enemy
         private EnemyPool poolReference;
         private string poolKey;
 
-        public EnemyType Type => enemyType;
+        // 能力组件缓存
+        private List<IEnemyAbility> abilities = new List<IEnemyAbility>();
 
-        public virtual void Initialize(Transform[] waypoints, EnemyType type)
+        public int CurrentHealth => currentHealth;
+        public float CurrentSpeed => currentSpeed;
+        public int CurrentWaypointIndex => currentWaypointIndex;
+        public bool IsDead => isDead;
+
+        // ── CounterAbility 标记（由投射物命中时设置） ──
+        private bool hasArmorPierce;
+        private float antiHealTimer;
+
+        /// <summary>设置破甲标记（本帧内 ArmoredAbility 跳过减伤）</summary>
+        public void SetArmorPierce(bool val) { hasArmorPierce = val; }
+        /// <summary>检查破甲标记（由 ArmoredAbility 消费）</summary>
+        public bool ConsumeArmorPierce() { bool v = hasArmorPierce; hasArmorPierce = false; return v; }
+
+        /// <summary>设置禁疗（持续 duration 秒内无法被治疗）</summary>
+        public void SetAntiHeal(float duration) { antiHealTimer = Mathf.Max(antiHealTimer, duration); }
+        /// <summary>是否处于禁疗状态</summary>
+        public bool IsAntiHealed => antiHealTimer > 0f;
+
+        /// <summary>设置反隐显形（由 StealthAbility 具体实现，此处仅为标记）</summary>
+        private float revealedTimer;
+        public void SetRevealed(bool val) { revealedTimer = val ? 3f : 0f; }
+        public bool IsRevealedOverride => revealedTimer > 0f;
+
+        // 受击闪白用
+        private Renderer[] cachedRenderers;
+        private bool isFlashing;
+
+        private void Awake()
         {
-            if (waypoints == null || waypoints.Length == 0)
+            // 自动收集自身及子对象上的所有能力组件
+            abilities.Clear();
+            var comps = GetComponentsInChildren<IEnemyAbility>(true);
+            foreach (var c in comps)
             {
-                Debug.LogError($"EnemyBase.Initialize: waypoints is null or empty for {gameObject.name}");
+                if (c != null)
+                    abilities.Add(c);
+            }
+            abilities.Sort((a, b) => a.Priority.CompareTo(b.Priority));
+        }
+
+        /// <summary>Initialize with BFS-generated path points (List of world positions).</summary>
+        public virtual void Initialize(List<Vector3> pathPoints, EnemyConfig config)
+        {
+            if (pathPoints == null || pathPoints.Count == 0)
+            {
+                Debug.LogError($"EnemyBase.Initialize: pathPoints is null or empty for {gameObject.name}");
+                EventBus.Publish(new EnemyKilledEvent { GoldReward = 0, Position = transform.position });
                 Destroy(gameObject);
                 return;
             }
 
-            this.waypoints = waypoints;
-            this.enemyType = type;
+            if (config == null)
+            {
+                Debug.LogError($"EnemyBase.Initialize: config is null for {gameObject.name}");
+                EventBus.Publish(new EnemyKilledEvent { GoldReward = 0, Position = transform.position });
+                Destroy(gameObject);
+                return;
+            }
+
+            this.pathPoints = new List<Vector3>(pathPoints);
+            Config = config;
             currentWaypointIndex = 0;
             isDead = false;
-            currentHealth = maxHealth;
             activeSlows.Clear();
 
-            // Read gold reward from CostConfig so pool-reused enemies get the correct value
-            if (EconomyManager.Instance != null && EconomyManager.Instance.CostConfig != null)
-                goldReward = EconomyManager.Instance.CostConfig.GetEnemyReward(type);
-            else
-                goldReward = 10; // fallback
+            // 从配置读取属性，不再需要 switch-case
+            currentHealth = config.baseMaxHealth;
+            currentSpeed = config.baseMoveSpeed;
+            baseSpeed = config.baseMoveSpeed;
 
-            ApplyTypeModifiers();
-            baseSpeed = currentSpeed;
+            // 飞行高度
+            currentFlyHeight = config.isFlying ? config.flyHeight : 0f;
+            if (config.isFlying)
+                transform.position += Vector3.up * currentFlyHeight;
+
+            // 缩放
+            transform.localScale = config.modelScale;
+
+            // 材质覆盖
+            if (config.materialOverride != null)
+            {
+                var renderer = GetComponentInChildren<Renderer>();
+                if (renderer != null)
+                    renderer.material = config.materialOverride;
+            }
+
+            // 加载能力预制体（从 EnemyConfig 中引用）
+            if (config.abilityPrefabs != null)
+            {
+                foreach (var abilityPrefab in config.abilityPrefabs)
+                {
+                    if (abilityPrefab != null)
+                    {
+                        var go = Instantiate(abilityPrefab, transform);
+                        // 新实例化的能力组件也会被 GetComponentsInChildren 收集到
+                    }
+                }
+            }
+
+            // 重新收集能力（包含刚加载的预制体中的组件）
+            abilities.Clear();
+            var allComps = GetComponentsInChildren<IEnemyAbility>(true);
+            foreach (var c in allComps)
+            {
+                if (c != null && !abilities.Contains(c))
+                    abilities.Add(c);
+            }
+            abilities.Sort((a, b) => a.Priority.CompareTo(b.Priority));
+
+            // 调用所有能力的 OnSpawn
+            foreach (var ability in abilities)
+                ability.OnSpawn(this);
+
+            // 击杀奖励直接来自 EnemyConfig
+            _goldReward = config.goldReward;
+
+            // 自动添加血条
+            if (gameObject.GetComponent<TowerDefense.UI.EnemyHealthBar>() == null)
+                gameObject.AddComponent<TowerDefense.UI.EnemyHealthBar>();
         }
+
+        // 内部持有的奖励值
+        private int _goldReward;
 
         public void SetPoolReference(EnemyPool pool, string key)
         {
@@ -98,61 +195,69 @@ namespace TowerDefense.Enemy
             }
         }
 
-        protected virtual void ApplyTypeModifiers()
+        /// <summary>治疗敌人（受禁疗影响）</summary>
+        public virtual void Heal(int amount)
         {
-            switch (enemyType)
-            {
-                case EnemyType.Fast:
-                    currentSpeed = moveSpeed * 2f;
-                    currentHealth = maxHealth / 2;
-                    break;
-                case EnemyType.Heavy:
-                    currentSpeed = moveSpeed * 0.5f;
-                    currentHealth = maxHealth * 3;
-                    gameObject.transform.localScale *= 1.5f;
-                    break;
-                case EnemyType.Flying:
-                    currentSpeed = moveSpeed * 1.3f;
-                    transform.position += Vector3.up * 3f;
-                    break;
-                case EnemyType.Boss:
-                    currentSpeed = moveSpeed * 0.6f;
-                    currentHealth = maxHealth * 10;
-                    goldReward *= 10;
-                    gameObject.transform.localScale *= 2.5f;
-                    break;
-                default:
-                    currentSpeed = moveSpeed;
-                    break;
-            }
+            if (isDead) return;
+            if (IsAntiHealed) return;
+            currentHealth = Mathf.Min(currentHealth + amount, Config.baseMaxHealth);
+        }
+
+        /// <summary>设置波次数值缩放（在 Initialize 后调用）</summary>
+        public virtual void SetScaling(float hpMultiplier, float speedMultiplier, float rewardMultiplier)
+        {
+            currentHealth = Mathf.RoundToInt(currentHealth * hpMultiplier);
+            currentSpeed = currentSpeed * speedMultiplier;
+            baseSpeed = currentSpeed;
+            _goldReward = Mathf.RoundToInt(_goldReward * rewardMultiplier);
         }
 
         protected virtual void Update()
         {
-            if (isDead || waypoints == null || waypoints.Length == 0) return;
+            if (isDead) return;
+            if (pathPoints == null || pathPoints.Count == 0) return;
+
+            // 调用能力的 OnUpdate
+            for (int i = 0; i < abilities.Count; i++)
+                abilities[i].OnUpdate(this);
+
+            // 递减反隐强制显形计时
+            if (revealedTimer > 0f) revealedTimer -= Time.deltaTime;
+
+            // 递减禁疗计时
+            if (antiHealTimer > 0f) antiHealTimer -= Time.deltaTime;
 
             // Update active slows - remove expired entries and recalculate
             RecalculateSlow();
 
-            if (currentWaypointIndex >= waypoints.Length)
+            if (currentWaypointIndex >= pathPoints.Count)
             {
                 ReachBase();
                 return;
             }
 
-            Transform target = waypoints[currentWaypointIndex];
-            if (target == null)
-            {
-                currentWaypointIndex++;
-                return;
-            }
-            Vector3 direction = (target.position - transform.position).normalized;
-            transform.position = Vector3.MoveTowards(transform.position, target.position, currentSpeed * Time.deltaTime);
+            Vector3 targetPos = pathPoints[currentWaypointIndex];
+            // 飞行敌人将目标抬高到飞行高度，保持恒定高度沿 XZ 路径飞行
+            if (Config != null && Config.isFlying)
+                targetPos.y = currentFlyHeight;
+            Vector3 direction = (targetPos - transform.position).normalized;
+            transform.position = Vector3.MoveTowards(transform.position, targetPos, currentSpeed * Time.deltaTime);
 
             if (direction != Vector3.zero)
-                transform.rotation = Quaternion.LookRotation(direction);
+            {
+                if (Config != null && Config.isFlying)
+                {
+                    transform.rotation = Quaternion.LookRotation(direction);
+                }
+                else
+                {
+                    Vector3 flatDir = new Vector3(direction.x, 0, direction.z);
+                    if (flatDir != Vector3.zero)
+                        transform.rotation = Quaternion.LookRotation(flatDir);
+                }
+            }
 
-            if (Vector3.Distance(transform.position, target.position) < 0.2f)
+            if (Vector3.Distance(transform.position, targetPos) < 0.2f)
             {
                 currentWaypointIndex++;
             }
@@ -162,11 +267,53 @@ namespace TowerDefense.Enemy
         {
             if (isDead) return;
 
-            currentHealth -= damage;
+            // 能力可修改伤害值
+            int modifiedDamage = damage;
+            for (int i = 0; i < abilities.Count; i++)
+                abilities[i].OnTakeDamage(this, ref modifiedDamage);
+
+            currentHealth -= modifiedDamage;
+            // 受击闪白效果
+            FlashDamage();
             if (currentHealth <= 0)
             {
                 Die();
             }
+        }
+
+        /// <summary>受击闪白 — 短暂改变为白色再恢复</summary>
+        private void FlashDamage()
+        {
+            if (isFlashing) return;
+            if (cachedRenderers == null)
+                cachedRenderers = GetComponentsInChildren<Renderer>(true);
+            if (cachedRenderers.Length == 0) return;
+            isFlashing = true;
+            StartCoroutine(FlashCoroutine());
+        }
+
+        private IEnumerator FlashCoroutine()
+        {
+            // 保存原始颜色，设为白色
+            var origColors = new Color[cachedRenderers.Length];
+            for (int i = 0; i < cachedRenderers.Length; i++)
+            {
+                if (cachedRenderers[i] != null && cachedRenderers[i].sharedMaterial != null)
+                {
+                    origColors[i] = cachedRenderers[i].sharedMaterial.color;
+                    cachedRenderers[i].material.color = Color.white;
+                }
+            }
+
+            yield return new WaitForSeconds(0.08f);
+
+            // 恢复
+            for (int i = 0; i < cachedRenderers.Length; i++)
+            {
+                if (cachedRenderers[i] != null && cachedRenderers[i].material != null)
+                    cachedRenderers[i].material.color = origColors[i];
+            }
+            isFlashing = false;
         }
 
         protected virtual void Die()
@@ -174,14 +321,78 @@ namespace TowerDefense.Enemy
             if (isDead) return;
             isDead = true;
 
-            if (EconomyManager.Instance != null)
-                EconomyManager.Instance.EarnGold(goldReward);
-            EventBus.Publish(new EnemyKilledEvent { GoldReward = goldReward, Position = transform.position });
+            // 调用能力的 OnDeath
+            for (int i = 0; i < abilities.Count; i++)
+                abilities[i].OnDeath(this);
 
-            if (deathEffect != null)
-                Instantiate(deathEffect, transform.position, Quaternion.identity);
+            if (EconomyManager.Instance != null)
+                EconomyManager.Instance.EarnGold(_goldReward);
+            EventBus.Publish(new EnemyKilledEvent { GoldReward = _goldReward, Position = transform.position });
+
+            // 死亡特效 — 简约粒子爆散
+            SpawnDeathParticles();
 
             ReturnToPoolOrDestroy();
+        }
+
+        /// <summary>死亡粒子爆散 — 按敌人类型区分颜色</summary>
+        private void SpawnDeathParticles()
+        {
+            var psGO = new GameObject("DeathParticles");
+            psGO.transform.position = transform.position + Vector3.up * 0.5f;
+            var ps = psGO.AddComponent<ParticleSystem>();
+            var main = ps.main;
+
+            // 根据敌人类型选择颜色
+            Color color;
+            int count;
+            float size;
+            float lifetime;
+            if (Config == null)
+            {
+                color = new Color(0.7f, 0.3f, 0.1f);  // 默认棕色
+                count = 8; size = 0.15f; lifetime = 0.4f;
+            }
+            else switch (Config.archetype)
+            {
+                case EnemyArchetype.Basic:
+                    color = new Color(0.6f, 0.4f, 0.2f); count = 6; size = 0.12f; lifetime = 0.3f; break;
+                case EnemyArchetype.Fast:
+                    color = new Color(0.3f, 0.7f, 0.3f); count = 10; size = 0.08f; lifetime = 0.25f; break;
+                case EnemyArchetype.Heavy:
+                case EnemyArchetype.Armored:
+                    color = new Color(0.5f, 0.5f, 0.5f); count = 12; size = 0.2f; lifetime = 0.5f; break;
+                case EnemyArchetype.Flying:
+                    color = new Color(0.3f, 0.5f, 0.8f); count = 10; size = 0.1f; lifetime = 0.35f; break;
+                case EnemyArchetype.Boss:
+                    color = new Color(0.9f, 0.3f, 0.1f); count = 20; size = 0.3f; lifetime = 0.6f; break;
+                case EnemyArchetype.Stealth:
+                    color = new Color(0.5f, 0.2f, 0.6f); count = 8; size = 0.1f; lifetime = 0.3f; break;
+                case EnemyArchetype.Healer:
+                    color = new Color(0.2f, 0.8f, 0.4f); count = 8; size = 0.12f; lifetime = 0.35f; break;
+                default:
+                    color = new Color(0.7f, 0.3f, 0.1f); count = 8; size = 0.15f; lifetime = 0.4f; break;
+            }
+
+            main.startColor = new Color(color.r, color.g, color.b, 0.8f);
+            main.startSize = size;
+            main.startLifetime = lifetime;
+            main.maxParticles = count + 4;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.playOnAwake = true;
+            var emit = ps.emission;
+            emit.enabled = true;
+            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)count) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.3f;
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.y = new ParticleSystem.MinMaxCurve(3f);
+            var renderer = psGO.GetComponent<ParticleSystemRenderer>();
+            renderer.material = new Material(Shader.Find("Sprites/Default"));
+            renderer.material.color = color;
+            Object.Destroy(psGO, 1f);
         }
 
         protected virtual void ReachBase()
@@ -189,9 +400,10 @@ namespace TowerDefense.Enemy
             if (isDead) return;
             isDead = true;
 
+            int dmg = Config != null ? Config.damageToBase : 1;
             if (EconomyManager.Instance != null)
-                EconomyManager.Instance.LoseLife(damageToBase);
-            EventBus.Publish(new EnemyReachedBaseEvent { Damage = damageToBase });
+                EconomyManager.Instance.LoseLife(dmg);
+            EventBus.Publish(new EnemyReachedBaseEvent { Damage = dmg });
 
             ReturnToPoolOrDestroy();
         }

@@ -19,7 +19,6 @@ namespace TowerDefense.Core
         [System.Serializable]
         public class SaveData
         {
-            public int totalCrystal;
             public int lastCompletedLevel;
             public List<LevelStarEntry> levelStarEntries = new List<LevelStarEntry>();
             public List<TowerSaveData> towerLayouts = new List<TowerSaveData>();

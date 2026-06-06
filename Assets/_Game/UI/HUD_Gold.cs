@@ -8,7 +8,7 @@ namespace TowerDefense.UI
     public class HUD_Gold : MonoBehaviour
     {
         [SerializeField] private TextMeshProUGUI goldText;
-        [SerializeField] private string prefix = "Gold: ";
+        [SerializeField] private string prefix = "金币: ";
         [SerializeField] private float animationDuration = 0.3f;
 
         private int displayGold = 0;
@@ -19,7 +19,7 @@ namespace TowerDefense.UI
             if (goldText == null)
                 goldText = GetComponent<TextMeshProUGUI>();
             if (goldText != null)
-                goldText.text = "Gold: 0";
+                goldText.text = "金币: 0";
         }
 
         private void Start()

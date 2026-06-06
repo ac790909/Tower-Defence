@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a9da5a7754de4d8257aacf9ae5d72, type: 3}
+  m_Name: Enemy_Stealth
+  m_EditorClassIdentifier: 
+  enemyName: Enemy_Stealth
+  displayName: "\u6697\u5F71\u523A\u5BA2"
+  archetype: 5
+  description: "\u9690\u8EAB\u5355\u4F4D\uFF0C\u8131\u79BB\u70AE\u5854\u8303\u56F4\u540E\u91CD\u65B0\u9690\u5F62\u3002\u9700\u8981\u53CD\u9690\u80FD\u529B\u624D\u80FD\u53D1\u73B0\u5E76\u9501\u5B9A\u3002"
+  baseMoveSpeed: 3.5
+  baseMaxHealth: 80
+  goldReward: 25
+  damageToBase: 1
+  modelPrefab: {fileID: 764069212730374018, guid: 6456239ab75f1284e8379fc6cc87bfe7, type: 3}
+  deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
+  modelScale: {x: 1, y: 1, z: 1}
+  materialOverride: {fileID: 0}
+  isFlying: 0
+  flyHeight: 3
+  armorTypes: 1
+  abilityPrefabs:
+  - {fileID: 7011993017759104409, guid: 11da25d22e113c94b8986fd9d004f1b8, type: 3}

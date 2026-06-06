@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a9da5a7754de4d8257aacf9ae5d72, type: 3}
+  m_Name: Enemy_Healer
+  m_EditorClassIdentifier: 
+  enemyName: Enemy_Healer
+  displayName: "\u533B\u5E08"
+  archetype: 6
+  description: "\u5B9A\u671F\u4E3A\u5468\u56F4\u53CB\u519B\u6062\u590D\u751F\u547D\u503C\u3002\u7981\u7597\u80FD\u529B\u662F\u963B\u6B62\u5B83\u6CBB\u7597\u7684\u5173\u952E\u3002"
+  baseMoveSpeed: 2.8
+  baseMaxHealth: 120
+  goldReward: 30
+  damageToBase: 1
+  modelPrefab: {fileID: 3649415659920677203, guid: 4fc4104bae50ae2458e00ca5a694c188, type: 3}
+  deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
+  modelScale: {x: 1, y: 1, z: 1}
+  materialOverride: {fileID: 0}
+  isFlying: 0
+  flyHeight: 3
+  armorTypes: 1
+  abilityPrefabs:
+  - {fileID: 4956333414026508528, guid: 050f9b5a9ec9ab84f9470cd4c2bf3c46, type: 3}

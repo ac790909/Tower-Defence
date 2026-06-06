@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a9da5a7754de4d8257aacf9ae5d72, type: 3}
+  m_Name: Enemy_Armored
+  m_EditorClassIdentifier: 
+  enemyName: Enemy_Armored
+  displayName: "\u88C5\u7532\u9A91\u58EB"
+  archetype: 7
+  description: "\u91CD\u7532+\u62A4\u76FE\u53CC\u91CD\u9632\u5FA1\u3002\u9B54\u6CD5\u653B\u51FB\u6548\u679C\u663E\u8457\uFF0C\u7834\u7532\u53EF\u524A\u5F31\u5176\u9632\u5FA1\u3002"
+  baseMoveSpeed: 2.5
+  baseMaxHealth: 200
+  goldReward: 30
+  damageToBase: 1
+  modelPrefab: {fileID: 6612769410684768771, guid: 9a8c62f20d8ad6c43b6df14da3880944, type: 3}
+  deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
+  modelScale: {x: 1, y: 1, z: 1}
+  materialOverride: {fileID: 2100000, guid: 39165591524cae145b060f60a8207572, type: 2}
+  isFlying: 0
+  flyHeight: 3
+  armorTypes: 10
+  abilityPrefabs:
+  - {fileID: 8669151324397523418, guid: 7e72b505ada3eb34ea38716667458a5b, type: 3}

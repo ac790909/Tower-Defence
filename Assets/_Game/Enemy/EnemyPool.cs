@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TowerDefense.Enemy
@@ -23,6 +23,7 @@ namespace TowerDefense.Enemy
             Instance = this;
         }
 
+        /// <summary>Register a prefab under the given key. (原始接口，向后兼容)</summary>
         public void RegisterEnemy(string key, GameObject prefab)
         {
             if (pool.ContainsKey(key)) return;
@@ -36,6 +37,13 @@ namespace TowerDefense.Enemy
                 obj.SetActive(false);
                 pool[key].Enqueue(obj);
             }
+        }
+
+        /// <summary>Register using EnemyConfig: key = config.enemyName, prefab = config.modelPrefab.</summary>
+        public void RegisterEnemy(EnemyConfig config)
+        {
+            if (config == null || config.modelPrefab == null) return;
+            RegisterEnemy(config.enemyName, config.modelPrefab);
         }
 
         private GameObject CreateEnemy(string key)

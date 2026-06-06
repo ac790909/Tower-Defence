@@ -5,6 +5,7 @@ using TMPro;
 using TowerDefense.Core;
 using TowerDefense.Economy;
 using TowerDefense.Level;
+using TowerDefense.Tower;
 
 namespace TowerDefense.UI
 {
@@ -43,6 +44,20 @@ namespace TowerDefense.UI
             towerPlacer = FindObjectOfType<Tower.TowerPlacer>();
             InitializeButtons();
             panelRoot.SetActive(false);
+
+            Debug.Log($"[BuildMenu] Start() complete: {buttonList.Count} buttons created, Gold={EconomyManager.Instance?.Gold ?? -1}, EconomyExists={EconomyManager.Instance != null}");
+
+            // Re-wire close button to use Hide() directly (backup for serialized onClick)
+            var closeBtn = panelRoot?.transform.Find("CloseBtn")?.GetComponent<Button>();
+            if (closeBtn != null)
+            {
+                closeBtn.onClick.RemoveAllListeners();
+                closeBtn.onClick.AddListener(Hide);
+            }
+            else
+            {
+                Debug.LogWarning("[BuildMenu] Could not find CloseBtn under panelRoot — close may not work");
+            }
         }
 
         private void OnEnable()
@@ -73,6 +88,8 @@ namespace TowerDefense.UI
             var levelConfig = LevelManager.Instance?.CurrentLevelConfig;
             var availableTypes = levelConfig != null ? levelConfig.availableTowerTypes : null;
 
+            Debug.Log($"BuildMenuPanel: {towerOptions.Length} tower options defined in scene, {availableTypes?.Length ?? 0} types allowed by level config");
+
             for (int i = 0; i < towerOptions.Length; i++)
             {
                 var option = towerOptions[i];
@@ -89,6 +106,12 @@ namespace TowerDefense.UI
                 }
 
                 GameObject btnObj = Instantiate(towerButtonPrefab, towerButtonContainer);
+                if (btnObj == null)
+                {
+                    Debug.LogError($"BuildMenuPanel: Failed to instantiate button at index {i} (towerButtonPrefab={(towerButtonPrefab != null ? towerButtonPrefab.name : "null")}, container={towerButtonContainer})");
+                    continue;
+                }
+                btnObj.SetActive(true); // template is inactive; activate the clone
                 int index = i;
 
                 var button = btnObj.GetComponent<Button>();
@@ -106,13 +129,25 @@ namespace TowerDefense.UI
                 buttonList.Add(btnObj);
                 buttonToOptionIndex.Add(i);
             }
+
+            // Apply affordability state immediately (buttons may be gray/affordable from frame 1)
+            RefreshButtonStates();
+        }
+
+        private void Update()
+        {
+            // Allow Escape to close the build menu
+            if (panelRoot != null && panelRoot.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+            {
+                Hide();
+            }
         }
 
         public void Show()
         {
+            if (panelRoot == null) { Debug.LogError("BuildMenuPanel: panelRoot is null!"); return; }
             panelRoot.SetActive(true);
             RefreshButtonStates();
-            Tutorial.TutorialManager.Instance?.OnBuildMenuOpened();
         }
 
         public bool IsOpen()
@@ -122,11 +157,19 @@ namespace TowerDefense.UI
 
         public void Hide()
         {
+            if (panelRoot == null) { Debug.LogError("BuildMenuPanel: panelRoot is null!"); return; }
             panelRoot.SetActive(false);
         }
 
         private void RefreshButtonStates()
         {
+            var eco = EconomyManager.Instance;
+            if (eco == null)
+            {
+                Debug.LogWarning("[BuildMenu] RefreshButtonStates: EconomyManager.Instance is null!");
+                return;
+            }
+            int gold = eco.Gold;
             for (int i = 0; i < buttonList.Count; i++)
             {
                 var button = buttonList[i].GetComponent<Button>();
@@ -134,16 +177,27 @@ namespace TowerDefense.UI
 
                 int optionIndex = buttonToOptionIndex[i];
                 int cost = GetTowerCost(optionIndex);
-                button.interactable = EconomyManager.Instance.CanAfford(cost);
+                bool canAfford = gold >= cost;
+                button.interactable = canAfford;
+
+                // Update button text
+                var text = buttonList[i].GetComponentInChildren<TextMeshProUGUI>();
+                if (text != null)
+                {
+                    string towerName = towerOptions[optionIndex].towerName;
+                    text.text = $"{towerName}\n{cost}G";
+                }
             }
         }
 
+        /// <summary>从 TowerConfig 读取建造成本</summary>
         private int GetTowerCost(int index)
         {
-            var costConfig = EconomyManager.Instance?.CostConfig;
-            if (costConfig != null)
-                return costConfig.GetTowerCost(towerOptions[index].towerType);
-            return towerOptions[index].cost;
+            if (index < 0 || index >= towerOptions.Length) return 50;
+            var prefab = towerOptions[index].towerPrefab;
+            if (prefab == null) return towerOptions[index].cost;
+            var tb = prefab.GetComponent<TowerBase>();
+            return tb != null && tb.Config != null ? tb.Config.buildCost : towerOptions[index].cost;
         }
 
         private void OnTowerSelected(TowerOption option, int index)
@@ -163,7 +217,7 @@ namespace TowerDefense.UI
             if (towerDescriptionText != null)
                 towerDescriptionText.text = option.description;
             if (towerCostText != null)
-                towerCostText.text = $"Cost: {GetTowerCost(index)}G";
+                towerCostText.text = $"价格: {GetTowerCost(index)}G";
             if (towerIconImage != null && option.icon != null)
                 towerIconImage.sprite = option.icon;
         }

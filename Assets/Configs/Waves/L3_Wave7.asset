@@ -15,33 +15,19 @@ MonoBehaviour:
   waveName: Wave 7
   waveBonus: 200
   enemyGroups:
-  - enemyPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
-    count: 16
+  - enemyConfig: {fileID: 11400000, guid: 1cc05747b71ae5a419f534745b15cd9d, type: 2}
+    count: 12
     spawnInterval: 0.4
     delayBeforeGroup: 1
-    enemyType: 0
-  - enemyPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
-    count: 16
+    spawnPointIndex: 0
+  - enemyConfig: {fileID: 11400000, guid: 6f7d66475b6ff074c8388698f29260de, type: 2}
+    count: 12
     spawnInterval: 0.4
     delayBeforeGroup: 1
-    enemyType: 0
-  - enemyPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
-    count: 16
+    spawnPointIndex: 0
+  - enemyConfig: {fileID: 11400000, guid: b58f8b4b316c93a43a1a3a1a03b916eb, type: 2}
+    count: 12
     spawnInterval: 0.4
     delayBeforeGroup: 1
-    enemyType: 0
-  - enemyPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
-    count: 16
-    spawnInterval: 0.4
-    delayBeforeGroup: 1
-    enemyType: 0
-  - enemyPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
-    count: 16
-    spawnInterval: 0.4
-    delayBeforeGroup: 1
-    enemyType: 0
-  - enemyPrefab: {fileID: 1289644155351793305, guid: c2f167ee5387be842bbdae1d25cfc2de, type: 3}
-    count: 16
-    spawnInterval: 0.4
-    delayBeforeGroup: 1
-    enemyType: 2
+    spawnPointIndex: 0
+  events: []

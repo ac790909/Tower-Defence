@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88318f048b842f24881fb6973f2bf3c2, type: 3}
+  m_Name: Level_3_Config
+  m_EditorClassIdentifier: 
+  levelName: "\u94A2\u94C1\u9632\u7EBF"
+  levelIndex: 3
+  sceneName: Level_3
+  description: Split path
+  previewImage: {fileID: 0}
+  startGold: 300
+  baseLives: 20
+  endlessMode: 0
+  requiredStarsToUnlock: 0
+  previousLevelIndex: 1
+  availableTowerTypes:
+  - Arrow
+  - Cannon
+  - Magic
+  - Sniper
+  - Ice
+  difficultySettings:
+  - enemyHpMultiplier: 0.7
+    enemySpeedMultiplier: 0.85
+    towerCostMultiplier: 1.2
+    rewardMultiplier: 1.2
+    startGoldModifier: 50
+    extraLivesModifier: 10
+  - enemyHpMultiplier: 1
+    enemySpeedMultiplier: 1
+    towerCostMultiplier: 1
+    rewardMultiplier: 1
+    startGoldModifier: 0
+    extraLivesModifier: 0
+  - enemyHpMultiplier: 1.4
+    enemySpeedMultiplier: 1.2
+    towerCostMultiplier: 0.85
+    rewardMultiplier: 0.75
+    startGoldModifier: -50
+    extraLivesModifier: -5
+  waves:
+  - {fileID: 11400000, guid: 85f3b6da33c5cda478ee36027bff5c3b, type: 2}
+  - {fileID: 11400000, guid: 80c02ca9e6135044588c319985b062a7, type: 2}
+  - {fileID: 11400000, guid: 626b389c50d34bc489538ff2153eb0ef, type: 2}
+  - {fileID: 11400000, guid: 571df815de4bb054bad3694e87f2d105, type: 2}
+  - {fileID: 11400000, guid: d0c8175a067453c4e9245921912be0dd, type: 2}
+  - {fileID: 11400000, guid: 3484683e31cdf6f43a771e8cc4092eca, type: 2}
+  - {fileID: 11400000, guid: 604cea8cc6f90594eb5319761ea44e4e, type: 2}
+  waveCompletionBonus: 60
+  passiveIncomePerWave: 10
+  interestRate: 0.01
+  interestCap: 300
+  starsOneLivesRemaining: 1
+  starsTwoLivesRemaining: 6
+  starsThreeLivesRemaining: 12

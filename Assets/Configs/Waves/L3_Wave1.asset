@@ -15,18 +15,19 @@ MonoBehaviour:
   waveName: Wave 1
   waveBonus: 50
   enemyGroups:
-  - enemyPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
-    count: 8
+  - enemyConfig: {fileID: 11400000, guid: fbe80d3a0e65b3f429e8109dc4cd5e3f, type: 2}
+    count: 7
     spawnInterval: 0.8
     delayBeforeGroup: 1
-    enemyType: 0
-  - enemyPrefab: {fileID: 3686385484847261545, guid: 7e4e4d643eaf592448d6ba2b65cd6902, type: 3}
-    count: 8
+    spawnPointIndex: 0
+  - enemyConfig: {fileID: 11400000, guid: 35aa7f2fce7047141a682498f2ed7bb7, type: 2}
+    count: 7
     spawnInterval: 0.8
     delayBeforeGroup: 1
-    enemyType: 0
-  - enemyPrefab: {fileID: 1289644155351793305, guid: c2f167ee5387be842bbdae1d25cfc2de, type: 3}
-    count: 8
+    spawnPointIndex: 0
+  - enemyConfig: {fileID: 11400000, guid: fbe80d3a0e65b3f429e8109dc4cd5e3f, type: 2}
+    count: 7
     spawnInterval: 0.8
     delayBeforeGroup: 1
-    enemyType: 2
+    spawnPointIndex: 0
+  events: []

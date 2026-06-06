@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a9da5a7754de4d8257aacf9ae5d72, type: 3}
+  m_Name: Enemy_Fast
+  m_EditorClassIdentifier: 
+  enemyName: Enemy_Fast
+  displayName: "\u75BE\u884C\u8005"
+  archetype: 1
+  description: "\u901F\u5EA6\u6781\u5FEB\u7684\u4FA6\u5BDF\u5175\uFF0C\u751F\u547D\u503C\u4F4E\u4E0B\u3002\u80FD\u5728\u70AE\u5854\u8F6C\u5411\u4E4B\u524D\u51B2\u8FC7\u9632\u7EBF\u3002"
+  baseMoveSpeed: 6
+  baseMaxHealth: 50
+  goldReward: 15
+  damageToBase: 1
+  modelPrefab: {fileID: 3107589617865566157, guid: 8ce7ee06be5482143a0e9b9360b098de, type: 3}
+  deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
+  modelScale: {x: 1, y: 1, z: 1}
+  materialOverride: {fileID: 0}
+  isFlying: 0
+  flyHeight: 3
+  armorTypes: 1
+  abilityPrefabs: []

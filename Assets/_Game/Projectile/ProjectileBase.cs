@@ -1,7 +1,10 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TowerDefense.Audio;
+using TowerDefense.Enemy;
+using TowerDefense.Tower;
+using TowerDefense.Projectile.Effects;
 
 namespace TowerDefense.Projectile
 {
@@ -13,14 +16,12 @@ namespace TowerDefense.Projectile
         private Transform target;
         private int damage;
         private float speed;
-        private bool splashDamage;
-        private float splashRadius;
-        private bool slowEffect;
-        private float slowAmount;
-        private float slowDuration;
-        private bool pierce;
-        private int maxPierceCount;
-        private int hitCount = 0;
+        private AttackType attackType;
+        private Tower.CounterAbility counters;
+
+        // 效果组件缓存（自动收集）
+        private List<IProjectileEffect> effects;
+        private PierceEffect pierceEffect;  // 特殊处理：穿透需要重新寻的目标
 
         private ProjectilePool poolReference;
         private string poolKey;
@@ -29,29 +30,29 @@ namespace TowerDefense.Projectile
         [SerializeField] private GameObject hitEffect;
         [SerializeField] private AudioClip hitSound;
 
-        public void Initialize(
-            Transform target,
-            int damage,
-            float speed,
-            bool splashDamage = false,
-            float splashRadius = 3f,
-            bool slowEffect = false,
-            float slowAmount = 0.5f,
-            float slowDuration = 2f,
-            bool pierce = false,
-            int maxPierceCount = 0)
+        private void Awake()
+        {
+            // 自动收集当前预制体上的所有效果组件
+            effects = new List<IProjectileEffect>();
+            var comps = GetComponents<IProjectileEffect>();
+            foreach (var c in comps)
+            {
+                effects.Add(c);
+                if (c is PierceEffect pe)
+                    pierceEffect = pe;
+            }
+        }
+
+        /// <summary>
+        /// 简化的初始化方法（推荐使用）
+        /// </summary>
+        public void Initialize(Transform target, int damage, float speed, AttackType attackType = AttackType.Physical, Tower.CounterAbility counters = Tower.CounterAbility.None)
         {
             this.target = target;
             this.damage = damage;
             this.speed = speed;
-            this.splashDamage = splashDamage;
-            this.splashRadius = splashRadius;
-            this.slowEffect = slowEffect;
-            this.slowAmount = slowAmount;
-            this.slowDuration = slowDuration;
-            this.pierce = pierce;
-            this.maxPierceCount = maxPierceCount;
-            this.hitCount = 0;
+            this.attackType = attackType;
+            this.counters = counters;
 
             poolReference = ProjectilePool.Instance;
             if (poolReference != null)
@@ -59,6 +60,28 @@ namespace TowerDefense.Projectile
 
             StopAllCoroutines();
             StartCoroutine(AutoDestroy());
+        }
+
+        /// <summary>
+        /// 旧的 10 参数初始化（向后兼容 — 不添加新效果，默认通过组件自动生效）
+        /// </summary>
+        public void Initialize(
+            Transform target,
+            int damage,
+            float speed,
+            bool splashDamage,
+            float splashRadius,
+            bool slowEffect,
+            float slowAmount,
+            float slowDuration,
+            bool pierce,
+            int maxPierceCount)
+        {
+            Initialize(target, damage, speed, AttackType.Physical, Tower.CounterAbility.None);
+
+            // 如果预制体上没有对应的效果组件，但旧参数要求这些效果，
+            // 说明是旧预制体，效果已通过组件附加在预制体上，无需额外操作。
+            // 新预制体应直接附加效果组件。
         }
 
         private IEnumerator AutoDestroy()
@@ -69,8 +92,14 @@ namespace TowerDefense.Projectile
 
         private void Update()
         {
-            if (target == null)
+            if (target == null || !target.gameObject.activeInHierarchy)
             {
+                // 如果目标失效但有 pierce 的下一目标，则继续追踪
+                if (pierceEffect != null && pierceEffect.GetNextTarget() != null)
+                {
+                    target = pierceEffect.GetNextTarget();
+                    return;
+                }
                 ReturnOrDestroy();
                 return;
             }
@@ -89,89 +118,77 @@ namespace TowerDefense.Projectile
 
         private void HitTarget()
         {
-            if (splashDamage)
-                DoSplashDamage();
-            else
-                DealDamage(target.gameObject);
+            if (target == null) { ReturnOrDestroy(); return; }
 
-            // Play hit sound
+            var enemy = target.GetComponent<EnemyBase>();
+
+            // ── 应用 CounterAbility 效果 ──
+            if (enemy != null)
+            {
+                if ((counters & Tower.CounterAbility.RevealStealth) != 0)
+                    enemy.SetRevealed(true);
+                if ((counters & Tower.CounterAbility.ArmorPierce) != 0)
+                    enemy.SetArmorPierce(true);
+                if ((counters & Tower.CounterAbility.AntiHeal) != 0)
+                    enemy.SetAntiHeal(5f); // 禁疗 5 秒
+            }
+
+            // ── 护甲克制乘数 ──
+            int finalDamage = damage;
+            if (enemy?.Config != null)
+            {
+                float mul = TowerController.GetArmorMultiplier(attackType, enemy.Config.armorTypes);
+                finalDamage = Mathf.RoundToInt(damage * mul);
+            }
+
+            var ctx = new HitContext
+            {
+                target = target != null ? target.gameObject : null,
+                damage = finalDamage,
+                projectileOwner = gameObject,
+                hitPoint = transform.position,
+                enemyLayer = -1  // 效果中使用自己的 LayerMask
+            };
+
+            // 执行所有效果组件
+            foreach (var effect in effects)
+            {
+                if (effect != null)
+                    effect.OnHit(ctx);
+            }
+
+            // 播放命中特效/音效
+            GameObject impactFX = null;
+            if (hitEffect != null)
+            {
+                impactFX = Instantiate(hitEffect, transform.position, Quaternion.identity);
+            }
+            else
+            {
+                string projName = gameObject.name.Replace("(Clone)", "").Trim();
+                impactFX = SpawnHitEffect(projName, transform.position);
+            }
+            if (impactFX != null)
+                Object.Destroy(impactFX, 2f);
+
             if (hitSound != null)
             {
                 var audioMgr = Audio.AudioManager.Instance;
                 if (audioMgr != null) audioMgr.PlaySFX(hitSound);
             }
 
-            if (hitEffect != null)
-                Instantiate(hitEffect, transform.position, Quaternion.identity);
-
-            if (pierce && hitCount < maxPierceCount)
+            // 穿透效果：如果有下一目标则继续追踪
+            if (pierceEffect != null)
             {
-                hitCount++;
-                FindNewTarget();
-            }
-            else
-            {
-                ReturnOrDestroy();
-            }
-        }
-
-        private void DealDamage(GameObject enemyObj)
-        {
-            if (enemyObj == null) return;
-            var enemy = enemyObj.GetComponent<Enemy.EnemyBase>();
-            if (enemy != null)
-            {
-                enemy.TakeDamage(damage);
-                // Apply slow effect if configured
-                if (slowEffect)
-                    enemy.ApplySlow(slowAmount, slowDuration);
-            }
-        }
-
-        private void DoSplashDamage()
-        {
-            Collider[] colliders = Physics.OverlapSphere(transform.position, splashRadius);
-            HashSet<int> hitInstanceIds = new HashSet<int>();
-            foreach (var col in colliders)
-            {
-                if (col == null) continue;
-                if (!col.CompareTag("Enemy")) continue;
-                GameObject enemyObj = col.gameObject;
-                int instanceId = enemyObj.GetInstanceID();
-                if (!hitInstanceIds.Add(instanceId)) continue;
-                var enemy = col.GetComponent<Enemy.EnemyBase>();
-                if (enemy != null)
+                Transform nextTarget = pierceEffect.GetNextTarget();
+                if (nextTarget != null)
                 {
-                    enemy.TakeDamage(damage);
-                    if (slowEffect)
-                        enemy.ApplySlow(slowAmount, slowDuration);
-                }
-            }
-        }
-
-        private void FindNewTarget()
-        {
-            Collider[] colliders = Physics.OverlapSphere(transform.position, 20f);
-            float closest = float.MaxValue;
-            Transform newTarget = null;
-
-            foreach (var col in colliders)
-            {
-                if (col == null) continue;
-                if (col.CompareTag("Enemy") && col.transform != target)
-                {
-                    float dist = Vector3.Distance(transform.position, col.transform.position);
-                    if (dist < closest)
-                    {
-                        closest = dist;
-                        newTarget = col.transform;
-                    }
+                    target = nextTarget;
+                    return; // 不返回池，继续飞行
                 }
             }
 
-            target = newTarget;
-            if (target == null)
-                ReturnOrDestroy();
+            ReturnOrDestroy();
         }
 
         private void ReturnOrDestroy()
@@ -184,11 +201,96 @@ namespace TowerDefense.Projectile
 
         private void OnDrawGizmosSelected()
         {
-            if (splashDamage)
+            // 绘制第一个效果组件的范围（简化）
+            if (effects != null && effects.Count > 0)
             {
-                Gizmos.color = new Color(1, 0.5f, 0, 0.3f);
-                Gizmos.DrawWireSphere(transform.position, splashRadius);
+                foreach (var e in effects)
+                {
+                    if (e is SplashEffect)
+                    {
+                        Gizmos.color = new Color(1, 0.5f, 0, 0.3f);
+                        Gizmos.DrawWireSphere(transform.position, 3f);
+                        break;
+                    }
+                }
             }
+        }
+
+        /// <summary>根据弹道名称生成对应的击中特效（小巧精致、不遮挡战场）</summary>
+        private GameObject SpawnHitEffect(string projName, Vector3 pos)
+        {
+#if UNITY_EDITOR
+            string path = null;
+            float scale = 0.5f;
+            if (projName.Contains("Arrow"))
+            {
+                // 小型发光爆散 + 碎片感
+                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Glowing orbs.prefab";
+                scale = 0.35f;
+            }
+            else if (projName.Contains("Cannon"))
+            {
+                // 范围爆炸
+                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Fireball.prefab";
+                scale = 0.4f;
+            }
+            else if (projName.Contains("Magic"))
+            {
+                // 奥术冲击
+                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Dard magic shoot.prefab";
+                scale = 0.4f;
+            }
+            else if (projName.Contains("Sniper"))
+            {
+                // 精准贯穿 — 小爆破 + 碎片飞散
+                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Glowing orbs.prefab";
+                scale = 0.25f;
+            }
+            else if (projName.Contains("Ice"))
+            {
+                // 冰晶碎裂
+                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Ice arrow.prefab";
+                scale = 0.4f;
+            }
+            if (path != null)
+            {
+                var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab != null)
+                {
+                    var go = Object.Instantiate(prefab, pos, Quaternion.identity);
+                    go.transform.localScale = Vector3.one * scale;
+                    var anim = go.GetComponent<Animation>();
+                    if (anim != null) anim.wrapMode = WrapMode.Once;
+                    return go;
+                }
+            }
+
+            // 回退：代码生成简易粒子爆散
+            return SpawnFallbackHitEffect(pos);
+#else
+            return SpawnFallbackHitEffect(pos);
+#endif
+        }
+
+        /// <summary>回退击中特效 — 5 个快速飞散小粒子</summary>
+        private GameObject SpawnFallbackHitEffect(Vector3 pos)
+        {
+            var go = new GameObject("HitSpark");
+            go.transform.position = pos;
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startColor = new Color(1f, 0.95f, 0.7f, 0.9f);
+            main.startSize = 0.08f;
+            main.startLifetime = 0.25f;
+            main.maxParticles = 6;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emit = ps.emission;
+            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 5) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.1f;
+            Object.Destroy(go, 0.5f);
+            return go;
         }
     }
 }

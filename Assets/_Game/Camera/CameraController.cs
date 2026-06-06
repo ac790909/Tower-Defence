@@ -6,31 +6,76 @@ namespace TowerDefense.Camera
     public class CameraController : MonoBehaviour
     {
         [Header("Movement")]
-        [SerializeField] private float panSpeed = 20f;
+        [SerializeField] private float panSpeed = 25f;
         [SerializeField] private float panBorderThickness = 20f;
-        [SerializeField] private Vector2 panLimitX = new Vector2(-20f, 20f);
-        [SerializeField] private Vector2 panLimitZ = new Vector2(-20f, 20f);
+        [SerializeField] private Vector2 panLimitX = new Vector2(-16f, 16f);
+        [SerializeField] private Vector2 panLimitZ = new Vector2(-14f, 14f);
+        [SerializeField] private Vector2 freePanLimitX = new Vector2(-30f, 30f);
+        [SerializeField] private Vector2 freePanLimitZ = new Vector2(-30f, 30f);
 
         [Header("Zoom")]
         [SerializeField] private float zoomSpeed = 5f;
-        [SerializeField] private float minY = 5f;
-        [SerializeField] private float maxY = 30f;
+        [SerializeField] private float minY = 1.5f;
+        [SerializeField] private float maxY = 45f;
 
         [Header("Rotation")]
         [SerializeField] private float rotationSpeed = 100f;
-        [SerializeField] private bool allowRotation = true;
 
-        [Header("Edge Scrolling")]
-        [SerializeField] private bool edgeScrolling = true;
+        [Header("Fixed Camera")]
+        [SerializeField] private Vector3 _fixedPosition = new Vector3(0, 16, -18);
+        [SerializeField] private Quaternion _fixedRotation = Quaternion.Euler(38, 0, 0);
+
+        public Vector3 FixedPosition { get => _fixedPosition; set => _fixedPosition = value; }
+        public Quaternion FixedRotation { get => _fixedRotation; set => _fixedRotation = value; }
 
         private Vector3 dragOrigin;
         private bool isDragging = false;
         private bool isFocusing = false;
+        private bool _isFree = false;
+
+        public bool IsFree
+        {
+            get => _isFree;
+            set
+            {
+                _isFree = value;
+                if (!_isFree)
+                {
+                    // Snap back to fixed position smoothly
+                    transform.position = _fixedPosition;
+                    transform.rotation = _fixedRotation;
+                }
+                Debug.Log($"Camera: {(value ? "FREE" : "FIXED")}");
+            }
+        }
+
+        private void Awake()
+        {
+            // 默认使用场景/序列化值；LevelManager.Start() 会覆盖
+        }
 
         private void Update()
         {
+            // Toggle fixed/free with V key
+            if (Input.GetKeyDown(KeyCode.V))
+            {
+                IsFree = !_isFree;
+            }
+
+            if (!_isFree) return;
             HandleMouseInput();
+            HandleTouchInput();
             HandleKeyboardInput();
+        }
+
+        private void LateUpdate()
+        {
+            if (!_isFree)
+            {
+                // Maintain fixed position every frame (prevents drift)
+                transform.position = _fixedPosition;
+                transform.rotation = _fixedRotation;
+            }
         }
 
         private void HandleMouseInput()
@@ -38,10 +83,9 @@ namespace TowerDefense.Camera
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
                 return;
 
-            if (isFocusing)
-                return;
+            if (isFocusing) return;
 
-            // Pan with middle mouse only (right click reserved for TowerPlacer)
+            // Pan with middle mouse
             if (Input.GetMouseButtonDown(2))
             {
                 dragOrigin = Input.mousePosition;
@@ -60,7 +104,7 @@ namespace TowerDefense.Camera
             if (!Input.GetMouseButton(2))
                 isDragging = false;
 
-            // Scroll wheel zoom
+            // Scroll zoom
             float scroll = Input.GetAxis("Mouse ScrollWheel");
             if (scroll != 0)
             {
@@ -72,7 +116,7 @@ namespace TowerDefense.Camera
             }
 
             // Edge scrolling
-            if (edgeScrolling && !isDragging)
+            if (!isDragging)
             {
                 Vector3 move = Vector3.zero;
                 Vector2 mousePos = Input.mousePosition;
@@ -92,12 +136,54 @@ namespace TowerDefense.Camera
                     ClampPosition();
                 }
             }
+
+            // Right-click drag to orbit (in free mode)
+            if (Input.GetMouseButton(1))
+            {
+                float rotX = Input.GetAxis("Mouse X") * rotationSpeed * Time.deltaTime;
+                float rotY = Input.GetAxis("Mouse Y") * rotationSpeed * Time.deltaTime;
+                transform.RotateAround(transform.position, Vector3.up, rotX);
+                // Limit vertical look
+                Vector3 euler = transform.eulerAngles;
+                euler.x -= rotY;
+                euler.x = Mathf.Clamp(euler.x, 0f, 85f);
+                transform.eulerAngles = euler;
+            }
+        }
+
+        private void HandleTouchInput()
+        {
+            if (Input.touchCount == 1)
+            {
+                Touch touch = Input.GetTouch(0);
+                if (touch.phase == TouchPhase.Began)
+                    dragOrigin = touch.position;
+                if (touch.phase == TouchPhase.Moved)
+                {
+                    Vector2 delta = touch.position - (Vector2)dragOrigin;
+                    Vector3 move = new Vector3(-delta.x * 0.005f, 0, -delta.y * 0.005f);
+                    transform.Translate(move, Space.World);
+                    dragOrigin = touch.position;
+                    ClampPosition();
+                }
+            }
+
+            if (Input.touchCount == 2)
+            {
+                Touch touch0 = Input.GetTouch(0);
+                Touch touch1 = Input.GetTouch(1);
+                float prevMag = (touch0.position - touch0.deltaPosition - (touch1.position - touch1.deltaPosition)).magnitude;
+                float curMag = (touch0.position - touch1.position).magnitude;
+                Vector3 pos = transform.position;
+                pos.y += (curMag - prevMag) * 0.1f;
+                pos.y = Mathf.Clamp(pos.y, minY, maxY);
+                transform.position = pos;
+            }
         }
 
         private void HandleKeyboardInput()
         {
-            if (isFocusing)
-                return;
+            if (isFocusing) return;
 
             Vector3 move = Vector3.zero;
             if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) move.z += 1;
@@ -111,18 +197,15 @@ namespace TowerDefense.Camera
                 transform.Translate(move, Space.World);
                 ClampPosition();
             }
-
-            if (allowRotation && Input.GetKey(KeyCode.Q))
-                transform.RotateAround(transform.position, Vector3.up, -rotationSpeed * Time.deltaTime);
-            if (allowRotation && Input.GetKey(KeyCode.E))
-                transform.RotateAround(transform.position, Vector3.up, rotationSpeed * Time.deltaTime);
         }
 
         private void ClampPosition()
         {
+            var limits = _isFree ? freePanLimitX : panLimitX;
+            var limitsZ = _isFree ? freePanLimitZ : panLimitZ;
             Vector3 pos = transform.position;
-            pos.x = Mathf.Clamp(pos.x, panLimitX.x, panLimitX.y);
-            pos.z = Mathf.Clamp(pos.z, panLimitZ.x, panLimitZ.y);
+            pos.x = Mathf.Clamp(pos.x, limits.x, limits.y);
+            pos.z = Mathf.Clamp(pos.z, limitsZ.x, limitsZ.y);
             transform.position = pos;
         }
 

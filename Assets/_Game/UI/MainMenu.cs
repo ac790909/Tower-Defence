@@ -7,6 +7,7 @@ namespace TowerDefense.UI
     public class MainMenu : MonoBehaviour
     {
         [SerializeField] private string gameSceneName = "LevelSelect";
+
         [SerializeField] private GameObject settingsPanel;
 
         private void Start()
@@ -55,7 +56,7 @@ namespace TowerDefense.UI
 
         public void OnStartGame()
         {
-            SceneManager.LoadScene(gameSceneName);
+            SceneManager.LoadScene("LevelSelect");
         }
 
         public void OnOpenSettings()

@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048a982c0f45bed4a87e6a3a390609b3, type: 3}
+  m_Name: TeslaTowerConfig
+  m_EditorClassIdentifier: 
+  towerName: "\u7279\u65AF\u62C9\u5854"
+  towerType: Tesla
+  description: "\u8FDE\u9501\u95EA\u7535\u653B\u51FB\uFF0C\u76EE\u6807\u8D8A\u591A\u603B\u4F24\u5BB3\u8D8A\u9AD8\u3002\u5347\u7EA7\u83B7\u5F97\u7834\u7532\u6216\u66B4\u51FB\u80FD\u529B\uFF0C\u662F\u96C6\u7FA4\u548C\u62A4\u76FE\u5355\u4F4D\u7684\u514B\u661F\u3002"
+  modelPrefab: {fileID: 7750829476472765875, guid: 7c750184db022004dac00999320ecf91, type: 3}
+  buildCost: 130
+  attackStrategy: {fileID: 11400000, guid: 4a7498af48c4c074b9699e19e541ad53, type: 2}
+  targetingMode: 0
+  attackType: 1
+  canAttackAir: 0
+  projectilePrefab: {fileID: 0}
+  attackSound: {fileID: 0}
+  upgradeSound: {fileID: 0}
+  buildEffectPrefab: {fileID: 3384366999043453948, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
+  upgradeEffectPrefab: {fileID: 1914988783019038, guid: bf79162d73e16994d8b477d54f0b0f21, type: 3}
+  auraPrefab: {fileID: 0}
+  muzzleFlashPrefab: {fileID: 0}
+  upgradeTree:
+  - levelName: "Lv.1 \u2192 Lv.2"
+    branches:
+    - branchName: "\u8FDE\u9501"
+      description: "\u5F39\u5C04\u6B21\u6570\u589E\u52A0"
+      icon: {fileID: 0}
+      costOverride: 100
+      stats:
+        damage: 35
+        fireRate: 0.4
+        range: 9
+        projectileSpeed: 1
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 0
+        slowAmount: 0
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 1.2
+      counterAbility: 2
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
+    - branchName: "\u9AD8\u538B"
+      description: "\u4F24\u5BB3\u5927\u5E45\u63D0\u5347"
+      icon: {fileID: 0}
+      costOverride: 100
+      stats:
+        damage: 55
+        fireRate: 0.4
+        range: 9
+        projectileSpeed: 1
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 0
+        slowAmount: 0
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 1.5
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
+  - levelName: "Lv.2 \u2192 Lv.3"
+    branches:
+    - branchName: "\u96F7\u9706"
+      description: "\u66F4\u591A\u5F39\u5C04+\u66F4\u9AD8\u4F24\u5BB3"
+      icon: {fileID: 0}
+      costOverride: 200
+      stats:
+        damage: 60
+        fireRate: 0.5
+        range: 10
+        projectileSpeed: 1
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 0
+        slowAmount: 0
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 1.8
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
+    - branchName: "\u7535\u51FB"
+      description: "\u9644\u5E26\u7729\u6655\u6548\u679C"
+      icon: {fileID: 0}
+      costOverride: 200
+      stats:
+        damage: 70
+        fireRate: 0.4
+        range: 10
+        projectileSpeed: 1
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 0
+        slowAmount: 0
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 2
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}

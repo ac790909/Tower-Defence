@@ -77,22 +77,16 @@ namespace TowerDefense.Core
 
     // --- Event Definitions ---
     public struct GoldChangedEvent { public int CurrentGold; public int Delta; }
-    public struct CrystalChangedEvent { public int CurrentCrystal; public int Delta; }
     public struct LivesChangedEvent { public int CurrentLives; public int Delta; }
     public struct WaveChangedEvent { public int CurrentWave; public int TotalWaves; }
-    public struct WaveStartedEvent { public int WaveNumber; }
     public struct WaveCompletedEvent { public int WaveNumber; }
+    public struct WaveMessageEvent { public string Message; public float Duration; }
     public struct EnemyKilledEvent { public int GoldReward; public Vector3 Position; }
     public struct EnemyReachedBaseEvent { public int Damage; }
     public struct TowerSelectedEvent { public GameObject Tower; }
     public struct TowerDeselectedEvent { }
-    public struct TowerPlacedEvent { public GameObject Tower; public int Cost; }
-    public struct TowerSoldEvent { public GameObject Tower; public int Refund; }
     public struct TowerUpgradedEvent { public GameObject Tower; public int Cost; public int NewLevel; }
     public struct GameStateChangedEvent { public GameState NewState; public GameState PreviousState; }
-    public struct LevelSelectedEvent { public int LevelIndex; }
     public struct LevelCompletedEvent { public int LevelIndex; public int Stars; }
-    public struct GameSpeedChangedEvent { public float Speed; }
-    public struct TutorialStepEvent { public int StepIndex; }
-    public struct TutorialCompletedEvent { }
+    public struct AchievementUnlockedEvent { public string Name; public string Description; }
 }

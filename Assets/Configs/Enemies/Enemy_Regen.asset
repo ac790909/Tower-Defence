@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a9da5a7754de4d8257aacf9ae5d72, type: 3}
+  m_Name: Enemy_Regen
+  m_EditorClassIdentifier: 
+  enemyName: Enemy_Regen
+  displayName: "\u518D\u751F\u8005"
+  archetype: 0
+  description: "\u6BCF\u79D2\u81EA\u52A8\u6062\u590D\u751F\u547D\u503C\u3002\u5355\u4F53\u9AD8\u7206\u53D1\u6216\u7981\u7597\u662F\u6D88\u706D\u5B83\u7684\u552F\u4E00\u9014\u5F84\u3002"
+  baseMoveSpeed: 3
+  baseMaxHealth: 150
+  goldReward: 20
+  damageToBase: 1
+  modelPrefab: {fileID: 5761127624138732237, guid: 82b1dcae1fdb9ab48bf711ccbc355971, type: 3}
+  deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
+  modelScale: {x: 1, y: 1, z: 1}
+  materialOverride: {fileID: 0}
+  isFlying: 0
+  flyHeight: 3
+  armorTypes: 2
+  abilityPrefabs:
+  - {fileID: 9095635900461329192, guid: 540a7722a1da8834f8850343d0b945a9, type: 3}

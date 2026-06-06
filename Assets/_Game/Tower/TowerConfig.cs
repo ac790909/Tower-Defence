@@ -1,23 +1,76 @@
-﻿using UnityEngine;
+using UnityEngine;
+using TowerDefense.Tower.Attack;
+using TowerDefense.Tower.Targeting;
 
 namespace TowerDefense.Tower
 {
-    [CreateAssetMenu(fileName = "TowerConfig", menuName = "Tower Defense/Tower Config")]
+    /// <summary>
+    /// 炮塔应对高级属性的能力（Flags 枚举，可组合）。
+    /// 只解锁"能不能做"的权限，不加伤害乘数。
+    /// </summary>
+    [System.Flags]
+    public enum CounterAbility
+    {
+        None         = 0,
+        RevealStealth = 1 << 0,  // 反隐 — 可锁定隐身敌人
+        ArmorPierce  = 1 << 1,   // 破甲 — 无视 ArmoredAbility 减伤
+        AntiHeal     = 1 << 2,   // 禁疗 — 目标无法被治疗/回复
+        EnableAir    = 1 << 3,   // 解锁对空 — 可攻击飞行敌人
+    }
+
+    /// <summary>
+    /// 炮塔攻击类型 — 决定对敌人护甲的伤害乘数
+    /// </summary>
+    public enum AttackType
+    {
+        Physical,    // 物理（箭塔、狙击）
+        Magic,       // 魔法（魔法塔、特斯拉）
+        Explosive,   // 爆炸（加农炮）
+        Frost,       // 冰霜
+    }
+
+    [CreateAssetMenu(fileName = "TowerConfig", menuName = "塔防游戏/配置/炮塔配置")]
     public class TowerConfig : ScriptableObject
     {
-        [Header("Basic Info")]
+        [Header("基本信息")]
         public string towerName = "Tower";
         public string towerType = "Arrow";
         public string description;
         public GameObject modelPrefab;
 
-        [Header("Level Stats")]
-        public TowerLevelStats[] levelStats;
+        [Header("经济")]
+        public int buildCost = 50;
 
-        [Header("Attack")]
+        [Header("攻击策略")]
+        public TowerAttackStrategy attackStrategy;
+
+        [Header("瞄准模式")]
+        public TargetingMode targetingMode = TargetingMode.Nearest;
+
+        [Header("克制系统")]
+        [Tooltip("炮塔的攻击类型，决定对敌人护甲的伤害乘数")]
+        public AttackType attackType = AttackType.Physical;
+        [Tooltip("能否攻击飞行敌人")]
+        public bool canAttackAir = true;
+
+        [Header("攻击")]
         public GameObject projectilePrefab;
         public AudioClip attackSound;
         public AudioClip upgradeSound;
+
+        [Header("视觉效果")]
+        [Tooltip("建造时播放的特效预制体")]
+        public GameObject buildEffectPrefab;
+        [Tooltip("升级时播放的特效预制体")]
+        public GameObject upgradeEffectPrefab;
+        [Tooltip("持续光环特效（如增益塔的 Buff 光环）")]
+        public GameObject auraPrefab;
+        [Tooltip("开火时在 FirePoint 播放的炮口闪光")]
+        public GameObject muzzleFlashPrefab;
+
+        [Header("分支升级树")]
+        [Tooltip("每个元素代表一个等级的分支选项。branches.Length > 1 提供分支选择，= 1 为单一升级。")]
+        public UpgradeLevel[] upgradeTree;
 
         [System.Serializable]
         public class TowerLevelStats
@@ -37,17 +90,155 @@ namespace TowerDefense.Tower
             public float modelScale = 1f;
         }
 
-        public TowerLevelStats GetStats(int level)
+        [System.Serializable]
+        public class UpgradeLevel
         {
-            if (levelStats == null || levelStats.Length == 0)
-            {
-                Debug.LogError($"TowerConfig '{towerName}': levelStats is null or empty!");
-                return null;
-            }
-            int index = Mathf.Clamp(level - 1, 0, levelStats.Length - 1);
-            return levelStats[index];
+            public string levelName = "升级";
+            public UpgradeBranch[] branches;
         }
 
-        public int MaxLevel => levelStats != null ? levelStats.Length : 0;
+        [System.Serializable]
+        public class UpgradeBranch
+        {
+            [Header("显示信息")]
+            public string branchName = "强化";
+            public string description = "";
+            public Sprite icon;
+
+            [Header("花费（0 = 使用全局升级价格）")]
+            public int costOverride = 0;
+
+            [Header("属性加成")]
+            public TowerLevelStats stats;
+
+            [Header("应对能力（不加伤害，只解锁权限）")]
+            public CounterAbility counterAbility = CounterAbility.None;
+
+            [Header("可选覆盖")]
+            public TowerAttackStrategy attackStrategyOverride;
+            public TargetingMode targetingModeOverride = TargetingMode.Nearest;
+            public GameObject modelPrefab;
+            public Material materialOverride;
+        }
+
+        /// <summary>获取指定等级的分支数组</summary>
+        public UpgradeBranch[] GetBranchesForLevel(int level)
+        {
+            if (upgradeTree == null) return null;
+            int index = level - 1;
+            if (index < 0 || index >= upgradeTree.Length) return null;
+            return upgradeTree[index]?.branches;
+        }
+
+        /// <summary>
+        /// 兼容接口：获取指定等级的属性（使用第一个分支属性）。
+        /// level 1 = 使用 upgradeTree[0] 的 branches[0].stats 作为参考值
+        /// level 2 = upgradeTree[0].branches[chosen].stats
+        /// level 3 = upgradeTree[1].branches[chosen].stats
+        /// </summary>
+        public TowerLevelStats GetStats(int level)
+        {
+            if (upgradeTree == null || upgradeTree.Length == 0)
+            {
+                Debug.LogError($"TowerConfig '{towerName}': upgradeTree is null or empty!");
+                return null;
+            }
+
+            // Level 1: base level — 使用第一次升级的第一个分支的属性作为预览
+            if (level == 1)
+            {
+                var b0 = upgradeTree[0]?.branches;
+                if (b0 != null && b0.Length > 0 && b0[0] != null)
+                    return b0[0].stats;
+                return null;
+            }
+
+            // Level 2+: 属性来自产生这个等级的升级分支（upgradeTree[level-2]）
+            int treeIndex = level - 2;
+            if (treeIndex < upgradeTree.Length)
+            {
+                var branches = upgradeTree[treeIndex]?.branches;
+                if (branches != null && branches.Length > 0 && branches[0] != null)
+                    return branches[0].stats;
+            }
+
+            Debug.LogError($"TowerConfig '{towerName}': no upgrade branches defined for level {level}!");
+            return null;
+        }
+
+        /// <summary>获取指定分支的属性</summary>
+        public TowerLevelStats GetBranchStats(int level, int branchIndex)
+        {
+            var branches = GetBranchesForLevel(level);
+            if (branches == null || branchIndex < 0 || branchIndex >= branches.Length)
+                return GetStats(level);
+            return branches[branchIndex]?.stats;
+        }
+
+        /// <summary>最大等级 = upgradeTree 等级数 + 1（基础等级）</summary>
+        public int MaxLevel
+        {
+            get
+            {
+                if (upgradeTree == null || upgradeTree.Length == 0)
+                {
+                    Debug.LogError($"TowerConfig '{towerName}': upgradeTree is null or empty!");
+                    return 0;
+                }
+                return upgradeTree.Length + 1;
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// 从等级数自动生成初始分支树。
+        /// 例：设置 LevelCount=3 生成 2 棵升级树（1→2, 2→3），每棵 1 个分支。
+        /// 然后在 Inspector 中手动修改属性和增加分支数量。
+        /// </summary>
+        [ContextMenu("Initialize Branch Tree")]
+        public void InitializeBranchTree()
+        {
+            // 尝试从已有的 upgradeTree 读取等级数，否则默认 3 级
+            int currentBranchCount = (upgradeTree != null) ? upgradeTree.Length : 0;
+            if (currentBranchCount > 0)
+            {
+                Debug.Log($"[{towerName}] upgradeTree already has {currentBranchCount} levels. To reset, set upgradeTree Size to 0 first.");
+                return;
+            }
+
+            // 默认 3 级炮塔 → 2 次升级（1→2, 2→3）
+            int levelCount = 3;
+            upgradeTree = new UpgradeLevel[levelCount - 1];
+
+            for (int i = 0; i < levelCount - 1; i++)
+            {
+                int lvl = i + 2;
+                upgradeTree[i] = new UpgradeLevel
+                {
+                    levelName = $"Lv.{lvl - 1} → Lv.{lvl}",
+                    branches = new UpgradeBranch[]
+                    {
+                        new UpgradeBranch
+                        {
+                            branchName = $"Lv.{lvl} 标准",
+                            description = "标准升级",
+                            stats = new TowerLevelStats
+                            {
+                                damage = 20 + i * 10,
+                                fireRate = 1f + i * 0.1f,
+                                range = 8f + i * 1f,
+                                projectileSpeed = 20f,
+                                modelScale = 1f + i * 0.15f
+                            }
+                        }
+                    }
+                };
+            }
+
+            UnityEditor.EditorUtility.SetDirty(this);
+            Debug.Log($"[{towerName}] Initialized branch tree for {levelCount} levels ({levelCount - 1} upgrades). " +
+                "Expand upgradeTree in Inspector and adjust values.");
+        }
+#endif
     }
 }

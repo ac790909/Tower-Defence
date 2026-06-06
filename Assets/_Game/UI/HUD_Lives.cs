@@ -7,7 +7,7 @@ namespace TowerDefense.UI
     public class HUD_Lives : MonoBehaviour
     {
         [SerializeField] private TextMeshProUGUI livesText;
-        [SerializeField] private string prefix = "Lives: ";
+        [SerializeField] private string prefix = "生命: ";
         [SerializeField] private GameObject livesIcon;
 
         private void Awake()
@@ -15,7 +15,7 @@ namespace TowerDefense.UI
             if (livesText == null)
                 livesText = GetComponent<TextMeshProUGUI>();
             if (livesText != null)
-                livesText.text = "Lives: 20";
+                livesText.text = "生命: 20";
         }
 
         private void Start()

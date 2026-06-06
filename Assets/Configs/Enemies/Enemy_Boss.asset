@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a9da5a7754de4d8257aacf9ae5d72, type: 3}
+  m_Name: Enemy_Boss
+  m_EditorClassIdentifier: 
+  enemyName: Enemy_Boss
+  displayName: "\u9996\u9886"
+  archetype: 4
+  description: "\u517C\u5177\u57CE\u7532\u4E0E\u91CD\u7532\u7684\u8D85\u91CD\u578B\u5355\u4F4D\u3002\u9700\u8981\u9AD8\u7206\u53D1\u6B66\u5668\u96C6\u706B\u6D88\u706D\u3002"
+  baseMoveSpeed: 1.8
+  baseMaxHealth: 1000
+  goldReward: 150
+  damageToBase: 1
+  modelPrefab: {fileID: 598800205178129082, guid: 56aa93e2c8afac6449b5973346a7ba8e, type: 3}
+  deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
+  modelScale: {x: 2.5, y: 2.5, z: 2.5}
+  materialOverride: {fileID: 2100000, guid: 3f87dc28854d1ef47a17978bcb01acc5, type: 2}
+  isFlying: 0
+  flyHeight: 3
+  armorTypes: 6
+  abilityPrefabs: []

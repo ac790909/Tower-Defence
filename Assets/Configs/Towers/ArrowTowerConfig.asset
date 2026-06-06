@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048a982c0f45bed4a87e6a3a390609b3, type: 3}
+  m_Name: ArrowTowerConfig
+  m_EditorClassIdentifier: 
+  towerName: "\u7BAD\u5854"
+  towerType: Arrow
+  description: "\u7CBE\u51C6\u901F\u5C04\uFF0C\u552F\u4E00\u5148\u5929\u5BF9\u7A7A\u70AE\u5854\u3002\u5347\u7EA7\u83B7\u5F97\u53CD\u9690\u6216\u51CF\u901F\u80FD\u529B\uFF0C\u662F\u98DE\u9F99\u548C\u9690\u8EAB\u5355\u4F4D\u7684\u5929\u7136\u514B\u661F\u3002"
+  modelPrefab: {fileID: 4367588978035802829, guid: 2e1c5cae3c6a7054ab5e5bf188b5c4ce, type: 3}
+  buildCost: 50
+  attackStrategy: {fileID: 11400000, guid: e549e7b926ae89b48b609fcabd8a18bc, type: 2}
+  targetingMode: 0
+  attackType: 0
+  canAttackAir: 1
+  projectilePrefab: {fileID: 4093986348658760864, guid: 4918ec429a3e16c42a726877a75d8a12, type: 3}
+  attackSound: {fileID: 0}
+  upgradeSound: {fileID: 0}
+  buildEffectPrefab: {fileID: 3384366999043453948, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
+  upgradeEffectPrefab: {fileID: 1664554866138106, guid: cdf5105e83ab35f4e929972c34b34ed3, type: 3}
+  auraPrefab: {fileID: 0}
+  muzzleFlashPrefab: {fileID: 0}
+  upgradeTree:
+  - levelName: "Lv.1 \u2192 Lv.2"
+    branches:
+    - branchName: "\u9E70\u773C"
+      description: "\u653B\u901F\u5927\u5E45\u63D0\u5347"
+      icon: {fileID: 0}
+      costOverride: 80
+      stats:
+        damage: 25
+        fireRate: 1.8
+        range: 8
+        projectileSpeed: 25
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 0
+        slowAmount: 0
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 1.2
+      counterAbility: 1
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
+    - branchName: "\u6DEC\u6BD2"
+      description: "\u4F24\u5BB3\u548C\u5C04\u7A0B\u63D0\u5347"
+      icon: {fileID: 0}
+      costOverride: 80
+      stats:
+        damage: 37
+        fireRate: 1.5
+        range: 10
+        projectileSpeed: 25
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 0
+        slowAmount: 0
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 1.5
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
+  - levelName: "Lv.2 \u2192 Lv.3"
+    branches:
+    - branchName: "\u7A7F\u900F\u7BAD"
+      description: "\u6781\u9AD8\u653B\u901F+\u7A7F\u900F"
+      icon: {fileID: 0}
+      costOverride: 150
+      stats:
+        damage: 30
+        fireRate: 2.5
+        range: 9
+        projectileSpeed: 28
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 1
+        slowAmount: 3
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 1.8
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
+    - branchName: "\u7BAD\u96E8"
+      description: "\u6781\u9AD8\u4F24\u5BB3+\u8D85\u8FDC\u5C04\u7A0B"
+      icon: {fileID: 0}
+      costOverride: 150
+      stats:
+        damage: 65
+        fireRate: 1
+        range: 14
+        projectileSpeed: 40
+        splashDamage: 0
+        splashRadius: 0
+        slowEffect: 0
+        slowAmount: 0
+        slowDuration: 0
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 2
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}

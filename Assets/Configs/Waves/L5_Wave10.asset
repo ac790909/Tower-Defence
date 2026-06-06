@@ -15,8 +15,14 @@ MonoBehaviour:
   waveName: Boss Wave
   waveBonus: 400
   enemyGroups:
-  - enemyPrefab: {fileID: 1289644155351793305, guid: c2f167ee5387be842bbdae1d25cfc2de, type: 3}
-    count: 1
-    spawnInterval: 1
+  - enemyConfig: {fileID: 11400000, guid: b58f8b4b316c93a43a1a3a1a03b916eb, type: 2}
+    count: 4
+    spawnInterval: 0.3
     delayBeforeGroup: 1
-    enemyType: 2
+    spawnPointIndex: 0
+  - enemyConfig: {fileID: 11400000, guid: 1cc05747b71ae5a419f534745b15cd9d, type: 2}
+    count: 4
+    spawnInterval: 0.3
+    delayBeforeGroup: 1
+    spawnPointIndex: 0
+  events: []

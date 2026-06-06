@@ -5,6 +5,13 @@ using TowerDefense.UI;
 
 namespace TowerDefense.Core
 {
+    public enum GameDifficulty
+    {
+        Easy = 0,
+        Normal = 1,
+        Hard = 2,
+    }
+
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
@@ -14,11 +21,21 @@ namespace TowerDefense.Core
         [SerializeField] private int startGold = 200;
         [SerializeField] private float gameSpeed = 1f;
 
+        [Header("难度选择")]
+        [SerializeField] private GameDifficulty currentDifficulty = GameDifficulty.Normal;
+        public GameDifficulty CurrentDifficulty => currentDifficulty;
+
         public GameState CurrentState { get; private set; } = GameState.None;
         public int BaseLives => baseLives;
         public float GameSpeed => gameSpeed;
 
         private GameState previousState;
+
+        public void SetDifficulty(GameDifficulty difficulty)
+        {
+            currentDifficulty = difficulty;
+            Debug.Log($"[Game] Difficulty set to {difficulty}");
+        }
 
         private void Awake()
         {
@@ -92,9 +109,47 @@ namespace TowerDefense.Core
         public void StartGame()
         {
             var config = LevelManager.Instance?.CurrentLevelConfig;
-            EconomyManager.Instance.ResetGold(config?.startGold ?? startGold);
-            EconomyManager.Instance.ResetLives(config?.baseLives ?? baseLives);
+            if (config == null)
+            {
+                Debug.LogWarning("[Game] StartGame: No LevelConfig found!");
+                return;
+            }
+            ApplyDifficultySettings(config);
+            if (EconomyManager.Instance != null)
+            {
+                int diffGold = config.startGold;
+                int diffLives = config.baseLives;
+                var diffConfig = GetDifficultyConfig(config);
+                if (diffConfig != null)
+                {
+                    diffGold += diffConfig.startGoldModifier;
+                    diffLives += diffConfig.extraLivesModifier;
+                }
+                EconomyManager.Instance.ResetGold(Mathf.Max(0, diffGold));
+                EconomyManager.Instance.ResetLives(Mathf.Max(1, diffLives));
+            }
             ChangeState(GameState.Playing);
+        }
+
+        private void ApplyDifficultySettings(LevelConfig config)
+        {
+            var diffConfig = GetDifficultyConfig(config);
+            if (diffConfig == null) return;
+            if (EconomyManager.Instance != null)
+            {
+                EconomyManager.Instance.SetCostMultiplier(diffConfig.towerCostMultiplier);
+                EconomyManager.Instance.SetRewardMultiplier(diffConfig.rewardMultiplier);
+            }
+            Debug.Log($"[Game] Applied difficulty: HP={diffConfig.enemyHpMultiplier} Speed={diffConfig.enemySpeedMultiplier} " +
+                      $"Cost={diffConfig.towerCostMultiplier} Reward={diffConfig.rewardMultiplier}");
+        }
+
+        private DifficultyConfig GetDifficultyConfig(LevelConfig config)
+        {
+            if (config.difficultySettings == null || config.difficultySettings.Length == 0) return null;
+            int idx = (int)currentDifficulty;
+            if (idx < 0 || idx >= config.difficultySettings.Length) return null;
+            return config.difficultySettings[idx];
         }
 
         public void PauseGame()
@@ -114,12 +169,12 @@ namespace TowerDefense.Core
             gameSpeed = speed;
             if (CurrentState == GameState.Playing)
                 Time.timeScale = speed;
-            EventBus.Publish(new GameSpeedChangedEvent { Speed = speed });
         }
 
         public void ToggleSpeed()
         {
-            SetGameSpeed(gameSpeed >= 2f ? 1f : 2f);
+            float next = gameSpeed >= 4f ? 1f : gameSpeed * 2f;
+            SetGameSpeed(next);
         }
 
         public void OnVictory()

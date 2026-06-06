@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88318f048b842f24881fb6973f2bf3c2, type: 3}
+  m_Name: Level_5_Config
+  m_EditorClassIdentifier: 
+  levelName: "\u7EC8\u6781\u8BD5\u70BC"
+  levelIndex: 5
+  sceneName: Level_5
+  description: Final challenge
+  previewImage: {fileID: 0}
+  startGold: 400
+  baseLives: 20
+  endlessMode: 1
+  requiredStarsToUnlock: 0
+  previousLevelIndex: 3
+  availableTowerTypes:
+  - Arrow
+  - Cannon
+  - Magic
+  - Sniper
+  - Ice
+  - Buff
+  - Tesla
+  difficultySettings:
+  - enemyHpMultiplier: 0.7
+    enemySpeedMultiplier: 0.85
+    towerCostMultiplier: 1.2
+    rewardMultiplier: 1.2
+    startGoldModifier: 50
+    extraLivesModifier: 10
+  - enemyHpMultiplier: 1
+    enemySpeedMultiplier: 1
+    towerCostMultiplier: 1
+    rewardMultiplier: 1
+    startGoldModifier: 0
+    extraLivesModifier: 0
+  - enemyHpMultiplier: 1.4
+    enemySpeedMultiplier: 1.2
+    towerCostMultiplier: 0.85
+    rewardMultiplier: 0.75
+    startGoldModifier: -50
+    extraLivesModifier: -5
+  waves:
+  - {fileID: 11400000, guid: 013eab62f734419408627f900045c7da, type: 2}
+  - {fileID: 11400000, guid: ddcd2f24204bce24b8fd4d78d5c484c9, type: 2}
+  - {fileID: 11400000, guid: a6912a146a078a1439d84827e55a2523, type: 2}
+  - {fileID: 11400000, guid: 492c17a491e2089409e73920f53c88c5, type: 2}
+  - {fileID: 11400000, guid: 36794c3083488bf4d93a5826ad01608e, type: 2}
+  - {fileID: 11400000, guid: 5b6f381141dcd7f43bd32bc0334c0447, type: 2}
+  - {fileID: 11400000, guid: 77b8655217f387d4ca2c5a4ac9f6c53e, type: 2}
+  - {fileID: 11400000, guid: e24872c316bede34a98a54cd569004a0, type: 2}
+  - {fileID: 11400000, guid: 67ce94efe3efb4b49ac78204ae6e73bc, type: 2}
+  - {fileID: 11400000, guid: 81ec420e3cdc22b488e48f1b6a3fb38d, type: 2}
+  waveCompletionBonus: 100
+  passiveIncomePerWave: 20
+  interestRate: 0.02
+  interestCap: 500
+  starsOneLivesRemaining: 1
+  starsTwoLivesRemaining: 3
+  starsThreeLivesRemaining: 8

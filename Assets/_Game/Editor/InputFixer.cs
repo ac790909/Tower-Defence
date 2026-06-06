@@ -2,6 +2,8 @@
 using UnityEditor;
 using System.Collections.Generic;
 
+namespace TowerDefense.Editor
+{
 public class InputFixer
 {
     [MenuItem("Tower Defense/Fix Input System")]
@@ -36,4 +38,6 @@ public class InputFixer
         Debug.Log("Input fix applied! Both input systems are now active.");
         EditorUtility.DisplayDialog("Input Fix", "Both input systems enabled. Restart editor for changes to take effect.", "OK");
     }
+}
+
 }
