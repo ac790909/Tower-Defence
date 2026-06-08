@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerName: "\u9B54\u6CD5\u5854"
   towerType: Magic
-  description: "\u94FE\u5F0F\u95EA\u7535\u653B\u51FB\uFF0C\u5BF9\u6240\u6709\u62A4\u7532\u7C7B\u578B\u6709\u6548\u3002\u5347\u7EA7\u83B7\u5F97\u7981\u7597\u6216\u53CD\u9690\u80FD\u529B\uFF0C\u662F\u91CD\u7532\u5355\u4F4D\u3001\u6CBB\u7597\u8005\u548C\u9690\u8EAB\u523A\u5BA2\u7684\u514B\u661F\u3002"
+  description: "\u53D1\u5C04\u9B54\u6CD5\u5F39\u9053\u653B\u51FB\u654C\u4EBA\uFF0C\u53EF\u7A7F\u900F\u591A\u4E2A\u76EE\u6807\u5E76\u9644\u5E26\u51CF\u901F\u6548\u679C\u3002\u5347\u7EA7\u83B7\u5F97\u7981\u7597\u6216\u53CD\u9690\u80FD\u529B\uFF0C\u662F\u6CBB\u7597\u8005\u548C\u9690\u8EAB\u523A\u5BA2\u7684\u514B\u661F\u3002"
   modelPrefab: {fileID: 1686596879184506926, guid: ac9466a511f71d84f9ef2afabafbadc3, type: 3}
   buildCost: 60
-  attackStrategy: {fileID: 11400000, guid: 685a3fe10f1d54a43aefb461d43d8962, type: 2}
+  attackStrategy: {fileID: 11400000, guid: e549e7b926ae89b48b609fcabd8a18bc, type: 2}
   targetingMode: 0
   attackType: 1
   canAttackAir: 0

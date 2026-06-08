@@ -14717,6 +14717,7 @@ GameObject:
   - component: {fileID: 3774200060894263217}
   - component: {fileID: -7268373580682516839}
   - component: {fileID: 2594483023740125791}
+  - component: {fileID: 8658774536725604377}
   m_Layer: 0
   m_Name: Projectile_Magic
   m_TagString: Untagged
@@ -14930,6 +14931,23 @@ TrailRenderer:
   m_Autodestruct: 1
   m_Emitting: 1
   m_ApplyActiveColorSpace: 1
+--- !u!114 &8658774536725604377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2206746074693414890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 443a890786a1fd748a3eb86ecd66f737, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxPierce: 3
+  searchRadius: 20
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &2393174089839694212
 GameObject:
   m_ObjectHideFlags: 0
