@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using TowerDefense.UI.Codex;
 
 namespace TowerDefense.UI
 {
@@ -10,26 +9,16 @@ namespace TowerDefense.UI
         [SerializeField] private string gameSceneName = "LevelSelect";
 
         [SerializeField] private GameObject settingsPanel;
-        [SerializeField] private CodexDatabase codexDatabase;
 
-        private CodexPanel codexPanel;
         private AchievementPanel achievementPanel;
 
         private void Start()
         {
-            // Auto-wire buttons (scene YAML has empty onClick, bind at runtime)
             FindAndWireButton("StartBtn", OnStartGame);
             FindAndWireButton("SettingsBtn", OnOpenSettings);
             FindAndWireButton("QuitBtn", OnQuitGame);
             FindAndWireButton("CodexBtn", OnOpenCodex);
             FindAndWireButton("AchievementBtn", OnOpenAchievement);
-
-            // 从演示场景返回 -> 自动打开图鉴
-            if (DemoEntry.ShouldOpenCodexOnReturn)
-            {
-                DemoEntry.ShouldOpenCodexOnReturn = false;
-                Invoke(nameof(OnOpenCodex), 0.1f);
-            }
         }
 
         private void FindAndWireButton(string buttonName, UnityEngine.Events.UnityAction action)
@@ -96,22 +85,7 @@ namespace TowerDefense.UI
 
         public void OnOpenCodex()
         {
-            if (codexPanel == null)
-            {
-                var go = new GameObject("CodexPanel");
-                go.transform.SetParent(transform, false);
-                var rt = go.AddComponent<RectTransform>();
-                rt.anchorMin = Vector2.zero;
-                rt.anchorMax = Vector2.one;
-                rt.sizeDelta = Vector2.zero;
-                codexPanel = go.AddComponent<CodexPanel>();
-                // 通过反射设置 private SerializeField database
-                var field = typeof(CodexPanel).GetField("database",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (field != null && codexDatabase != null)
-                    field.SetValue(codexPanel, codexDatabase);
-            }
-            codexPanel.Show();
+            SceneManager.LoadScene("VFX_Codex");
         }
 
         public void OnOpenAchievement()

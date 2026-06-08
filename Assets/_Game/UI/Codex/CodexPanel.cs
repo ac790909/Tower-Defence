@@ -83,10 +83,10 @@ namespace TowerDefense.UI.Codex
             rootRT.anchorMin = Vector2.zero; rootRT.anchorMax = Vector2.one; rootRT.sizeDelta = Vector2.zero;
             panelRoot.AddComponent<Image>().color = new Color(0.06f, 0.06f, 0.15f, 0.95f);
 
-            // 关闭按钮
+            // 关闭按钮（在 VFX_Codex 场景中返回主菜单）
             CreateButton(panelRoot.transform, "CloseBtn", "X", 22,
                 new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -30), new Vector2(50, 50),
-                new Color(0.3f, 0.3f, 0.4f), Hide);
+                new Color(0.3f, 0.3f, 0.4f), OnCloseButton);
 
             // 标题
             titleText = MakeLabel(panelRoot.transform, "Title", "图鉴", 24, FontStyles.Bold, Color.white,
@@ -263,14 +263,27 @@ namespace TowerDefense.UI.Codex
             if (previewImage != null) previewImage.texture = null;
         }
 
+        private void OnCloseButton()
+        {
+            // 如果在独立图鉴场景（VFX_Codex），返回主菜单
+            if (FindObjectOfType<TowerDefense.UI.MainMenu>() == null)
+                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+            else
+                Hide();
+        }
+
+        private void EnsureDemo()
+        {
+            if (demo == null) { var dg = new GameObject("CodexDemo"); demo = dg.AddComponent<CodexDemoController>(); demo.database = database; }
+        }
+
         private void OnAttackDemo()
         {
             if (currentEntry == null || !currentEntry.IsTower) return;
-            DemoEntry.PendingEntry = currentEntry;
-            DemoEntry.ReturnSceneName = "MainMenu";
-            DemoEntry.ShouldOpenCodexOnReturn = true;
+            EnsureDemo();
             Hide();
-            UnityEngine.SceneManagement.SceneManager.LoadScene("DemoArena");
+            demo.OnDemoComplete = () => { if (!IsVisible) Show(); };
+            demo.StartTowerDemo(currentEntry);
         }
 
         // ── UI 辅助 ──
