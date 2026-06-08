@@ -111,12 +111,25 @@ namespace TowerDefense.UI.Codex
             return go;
         }
 
+        private Camera mainCam;
+        private Transform mainCamTransform;
+        private Vector3 savedCamPos;
+        private Quaternion savedCamRot;
+        private float savedFov;
+        private bool savedCamState;
+
+        // 固定演示视角 — 从上方俯瞰竞技场（路径范围 z=3~23，中心 z=12）
+        private static readonly Vector3 DEMO_CAM_POS = new Vector3(0, 12, -6);
+        private static readonly Vector3 DEMO_CAM_LOOK = new Vector3(0, 1, 12);
+        private static readonly float DEMO_CAM_FOV = 50f;
+
         // ── 公开接口 ──
 
         public void StartTowerDemo(CodexEntry entry)
         {
             // 停止任何正在运行的旧演示，清理残留对象
             if (isPlaying) StopDemo();
+            SaveCameraState();
             currentEntry = entry;
             isPlaying = true;
             EnsureArena();
@@ -127,6 +140,7 @@ namespace TowerDefense.UI.Codex
         public void StartEnemyDemo(CodexEntry entry)
         {
             if (isPlaying) return;
+            SaveCameraState();
             currentEntry = entry;
             isPlaying = true;
             EnsureArena();
@@ -137,6 +151,7 @@ namespace TowerDefense.UI.Codex
         public void StopDemo()
         {
             if (currentDemo != null) StopCoroutine(currentDemo);
+            RestoreCameraState();
             Cleanup();
             if (arenaRoot != null) arenaRoot.SetActive(false);
             isPlaying = false;
@@ -400,6 +415,31 @@ namespace TowerDefense.UI.Codex
             foreach (var c in database.towerConfigs)
                 if (c != null && c.towerType == type) return c;
             return null;
+        }
+
+        private void SaveCameraState()
+        {
+            mainCam = Camera.main;
+            if (mainCam == null) { savedCamState = false; return; }
+            mainCamTransform = mainCam.transform;
+            savedCamPos = mainCamTransform.position;
+            savedCamRot = mainCamTransform.rotation;
+            savedFov = mainCam.fieldOfView;
+            savedCamState = true;
+
+            // 设置演示视角（透视，从上方俯瞰竞技场）
+            mainCamTransform.position = DEMO_CAM_POS;
+            mainCamTransform.LookAt(DEMO_CAM_LOOK);
+            mainCam.fieldOfView = DEMO_CAM_FOV;
+        }
+
+        private void RestoreCameraState()
+        {
+            if (!savedCamState || mainCamTransform == null) return;
+            mainCamTransform.position = savedCamPos;
+            mainCamTransform.rotation = savedCamRot;
+            if (mainCam != null) mainCam.fieldOfView = savedFov;
+            savedCamState = false;
         }
     }
 }
