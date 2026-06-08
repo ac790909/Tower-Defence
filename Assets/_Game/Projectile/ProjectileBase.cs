@@ -225,12 +225,16 @@ namespace TowerDefense.Projectile
                 }
             }
 
-            // 非穿透子弹：立即销毁（Destroy 延迟到帧末，尾迹会多渲染一帧）
+            // 非穿透子弹：禁用渲染 + 回池（与穿透弹走相同路径，避免特殊处理导致的不一致）
             if (pierceEffect == null)
             {
-                if (trailRenderer != null) trailRenderer.Clear();
-                DestroyImmediate(gameObject);
-                return;
+                transform.position = new Vector3(0, -9999, 0);
+                if (meshRenderer != null) meshRenderer.enabled = false;
+                if (trailRenderer != null)
+                {
+                    trailRenderer.Clear();
+                    trailRenderer.enabled = false;
+                }
             }
 
             ReturnOrDestroy();
