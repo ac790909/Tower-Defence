@@ -27,9 +27,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Level_5.unity
     guid: 240377d70ccaa1f4ebf35b9566086c08
   - enabled: 1
-    path: Assets/Scenes/VFX_Towers.unity
-    guid: 4ed00de13414a7145bc29183447517a2
-  - enabled: 1
-    path: Assets/Scenes/VFX_Enemies.unity
-    guid: b47a1cf016a8f374c9fd82e2d46550bc
+    path: Assets/Scenes/DemoArena.unity
+    guid: d800f0e9f7c22814a9800c4146195c53
   m_configObjects: {}

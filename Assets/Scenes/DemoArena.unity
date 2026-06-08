@@ -9444,6 +9444,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 842981061}
+  - component: {fileID: 842981063}
   m_Layer: 0
   m_Name: DemoManager
   m_TagString: Untagged
@@ -9466,6 +9467,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 216236055}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &842981063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 842981060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f8c10ecbf2c647428e7fc15092ee354, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  database: {fileID: 11400000, guid: c91d9b5ddfdf2b94782b375be71064b0, type: 2}
+  spawnPoint: {fileID: 859239764}
+  targetPoint: {fileID: 1975023152}
+  towerPoint: {fileID: 865845917}
+  friendTowerPoint: {fileID: 1998056005}
+  arenaCamera: {fileID: 0}
 --- !u!21 &847752128
 Material:
   serializedVersion: 8
