@@ -268,12 +268,21 @@ namespace TowerDefense.UI.Codex
             if (demo == null) { var dg = new GameObject("CodexDemo"); demo = dg.AddComponent<CodexDemoController>(); demo.database = database; }
         }
 
+        public System.Action OnBeforeDemo;
+        public System.Action OnAfterDemo;
+
         private void OnAttackDemo()
         {
             if (currentEntry == null || !currentEntry.IsTower) return;
             EnsureDemo();
             Hide();
-            demo.OnDemoComplete = () => { if (!IsVisible) Show(); };
+            // 通知外部（如 MainMenu）隐藏覆盖层，让演示竞技场可见
+            OnBeforeDemo?.Invoke();
+            demo.OnDemoComplete = () =>
+            {
+                if (!IsVisible) Show();
+                OnAfterDemo?.Invoke();
+            };
             demo.StartTowerDemo(currentEntry);
         }
 

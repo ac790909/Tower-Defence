@@ -35,13 +35,13 @@ namespace TowerDefense.UI.Codex
             previewCam.nearClipPlane = 0.1f;
             previewCam.farClipPlane = 30f;
 
-            // 主光：与相机同方向
+            // 主光：与相机同方向（降低强度避免场景主光叠加过曝）
             var lightGO = new GameObject("CodexPreviewLight");
             lightGO.transform.SetParent(transform);
             lightGO.transform.rotation = camRotation;
             var l = lightGO.AddComponent<Light>();
             l.type = LightType.Directional;
-            l.intensity = 1.2f;
+            l.intensity = 0.5f;
         }
 
         public RenderTexture RenderTexture => rt;
