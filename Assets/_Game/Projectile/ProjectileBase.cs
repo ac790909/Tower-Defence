@@ -225,11 +225,11 @@ namespace TowerDefense.Projectile
                 }
             }
 
-            // 非穿透子弹：直接销毁（不用对象池，避免 TrailRenderer GPU 缓冲延迟导致尾迹残影）
+            // 非穿透子弹：立即销毁（Destroy 延迟到帧末，尾迹会多渲染一帧）
             if (pierceEffect == null)
             {
                 if (trailRenderer != null) trailRenderer.Clear();
-                Destroy(gameObject);
+                DestroyImmediate(gameObject);
                 return;
             }
 

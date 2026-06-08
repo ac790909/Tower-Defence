@@ -259,7 +259,9 @@ namespace TowerDefense.UI.Codex
             }
 
             go.tag = "Enemy";
-            var eb = go.AddComponent<EnemyBase>();
+            // prefab 可能已包含 EnemyBase，不要重复添加
+            var eb = go.GetComponent<EnemyBase>();
+            if (eb == null) eb = go.AddComponent<EnemyBase>();
             var path = new List<Vector3> { spawnPos, targetPos };
             eb.Initialize(path, cfg);
 
