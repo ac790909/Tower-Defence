@@ -8,6 +8,14 @@ using TowerDefense.Projectile.Effects;
 
 namespace TowerDefense.Projectile
 {
+    /// <summary>
+    /// 投射物基类 — 飞行追踪 + 命中效果。
+    ///
+    /// 架构设计：
+    /// - 对象池复用：Initialize() 重置所有视觉状态，OnDisable() 清理尾迹
+    /// - 护甲克制：通过 TowerController.GetArmorMultiplier 计算
+    /// - 效果组件：IProjectileEffect 自动收集，升级属性通过 HitContext 传入
+    /// </summary>
     public class ProjectileBase : MonoBehaviour
     {
         [Header("Settings")]
@@ -26,17 +34,28 @@ namespace TowerDefense.Projectile
 
         // 效果组件缓存（自动收集）
         private List<IProjectileEffect> effects;
-        private PierceEffect pierceEffect;  // 特殊处理：穿透需要重新寻的目标
+        private PierceEffect pierceEffect;
 
         private ProjectilePool poolReference;
         private string poolKey;
+
+        // 防止同一投射物命中两次
+        private bool hasHit;
 
         [Header("VFX")]
         [SerializeField] private GameObject hitEffect;
         [SerializeField] private AudioClip hitSound;
 
+        // 缓存的渲染器引用（初始化时获取）
+        private MeshRenderer meshRenderer;
+        private TrailRenderer trailRenderer;
+
         private void Awake()
         {
+            // 缓存渲染器引用
+            meshRenderer = GetComponent<MeshRenderer>();
+            trailRenderer = GetComponent<TrailRenderer>();
+
             // 自动收集当前预制体上的所有效果组件
             effects = new List<IProjectileEffect>();
             var comps = GetComponents<IProjectileEffect>();
@@ -49,7 +68,7 @@ namespace TowerDefense.Projectile
         }
 
         /// <summary>
-        /// 初始化方法（推荐使用）
+        /// 由攻击策略调用，初始化投射物并重置所有状态
         /// </summary>
         public void Initialize(Transform target, int damage, float speed, AttackType attackType = AttackType.Physical, Tower.CounterAbility counters = Tower.CounterAbility.None,
             float splashRadius = 0f, float slowAmount = 0f, float slowDuration = 0f)
@@ -62,6 +81,11 @@ namespace TowerDefense.Projectile
             this.splashRadius = splashRadius;
             this.slowAmount = slowAmount;
             this.slowDuration = slowDuration;
+            hasHit = false;
+
+            // ── 重置视觉状态（对象池复用后恢复） ──
+            if (meshRenderer != null) meshRenderer.enabled = true;
+            if (trailRenderer != null) { trailRenderer.Clear(); trailRenderer.enabled = true; }
 
             poolReference = ProjectilePool.Instance;
             if (poolReference != null)
@@ -74,11 +98,20 @@ namespace TowerDefense.Projectile
         private IEnumerator AutoDestroy()
         {
             yield return new WaitForSeconds(lifetime);
-            ReturnOrDestroy();
+            if (!hasHit) ReturnOrDestroy();
+        }
+
+        private void OnDisable()
+        {
+            // 对象池回收时清理尾迹 — 确保下次复用时不带旧轨迹
+            if (trailRenderer != null)
+                trailRenderer.Clear();
         }
 
         private void Update()
         {
+            if (hasHit) return;
+
             if (target == null || !target.gameObject.activeInHierarchy)
             {
                 // 目标已销毁 → 如果有穿透则找下一目标，否则销毁
@@ -91,7 +124,7 @@ namespace TowerDefense.Projectile
                 return;
             }
 
-            // 目标已死亡但对象仍在场景中（如 Demo 中 10s 后销毁）→ 停止追踪
+            // 目标已死亡（但对象仍在场景中等待销毁）→ 停止追踪
             var targetEnemy = target.GetComponent<EnemyBase>();
             if (targetEnemy != null && targetEnemy.IsDead)
             {
@@ -113,20 +146,10 @@ namespace TowerDefense.Projectile
 
         private void HitTarget()
         {
-            if (target == null) { ReturnOrDestroy(); return; }
+            if (hasHit) return;
+            hasHit = true;
 
-            // 非穿透类投射物命中后立即隐藏（避免爆炸后 TrailRenderer 尾迹残留）
-            if (pierceEffect == null)
-            {
-                var mr = GetComponent<MeshRenderer>();
-                if (mr != null) mr.enabled = false;
-                var tr = GetComponent<TrailRenderer>();
-                if (tr != null)
-                {
-                    tr.Clear();   // 立即清除尾迹轨迹
-                    tr.enabled = false;
-                }
-            }
+            if (target == null) { ReturnOrDestroy(); return; }
 
             var enemy = target.GetComponent<EnemyBase>();
 
@@ -138,7 +161,7 @@ namespace TowerDefense.Projectile
                 if ((counters & Tower.CounterAbility.ArmorPierce) != 0)
                     enemy.SetArmorPierce(true);
                 if ((counters & Tower.CounterAbility.AntiHeal) != 0)
-                    enemy.SetAntiHeal(5f); // 禁疗 5 秒
+                    enemy.SetAntiHeal(5f);
             }
 
             // ── 护甲克制乘数 ──
@@ -161,30 +184,28 @@ namespace TowerDefense.Projectile
                 slowDuration = this.slowDuration,
             };
 
-            // 执行所有效果组件
+            // 执行所有效果组件（溅射/减速/穿透等）
             foreach (var effect in effects)
             {
                 if (effect != null)
                     effect.OnHit(ctx);
             }
 
-            // 播放命中特效/音效
-            GameObject impactFX = null;
+            // 播放命中特效
             if (hitEffect != null)
             {
-                impactFX = Instantiate(hitEffect, transform.position, Quaternion.identity);
-                // 加农炮爆炸特效放大，清晰展示溅射范围
+                var fx = Instantiate(hitEffect, transform.position, Quaternion.identity);
                 string projName = gameObject.name.Replace("(Clone)", "").Trim();
                 if (projName.Contains("Cannon"))
-                    impactFX.transform.localScale = Vector3.one * 1.2f;
+                    fx.transform.localScale = Vector3.one * 1.2f;
+                Destroy(fx, 2f);
             }
             else
             {
                 string projName = gameObject.name.Replace("(Clone)", "").Trim();
-                impactFX = SpawnHitEffect(projName, transform.position);
+                var fx = SpawnHitEffect(projName, transform.position);
+                if (fx != null) Destroy(fx, 2f);
             }
-            if (impactFX != null)
-                Object.Destroy(impactFX, 2f);
 
             if (hitSound != null)
             {
@@ -192,15 +213,24 @@ namespace TowerDefense.Projectile
                 if (audioMgr != null) audioMgr.PlaySFX(hitSound);
             }
 
-            // 穿透效果：如果有下一目标则继续追踪
+            // 穿透效果：如果有下一目标则继续飞行（不返回池）
             if (pierceEffect != null)
             {
                 Transform nextTarget = pierceEffect.GetNextTarget();
                 if (nextTarget != null)
                 {
                     target = nextTarget;
-                    return; // 不返回池，继续飞行
+                    hasHit = false; // 允许继续命中下一目标
+                    return;
                 }
+            }
+
+            // 非穿透子弹：立即返回对象池
+            if (pierceEffect == null)
+            {
+                // 命中后禁用渲染器，防止返回池前尾迹残留一帧
+                if (meshRenderer != null) meshRenderer.enabled = false;
+                if (trailRenderer != null) { trailRenderer.Clear(); trailRenderer.enabled = false; }
             }
 
             ReturnOrDestroy();
@@ -214,24 +244,7 @@ namespace TowerDefense.Projectile
                 Destroy(gameObject);
         }
 
-        private void OnDrawGizmosSelected()
-        {
-            // 绘制第一个效果组件的范围（简化）
-            if (effects != null && effects.Count > 0)
-            {
-                foreach (var e in effects)
-                {
-                    if (e is SplashEffect)
-                    {
-                        Gizmos.color = new Color(1, 0.5f, 0, 0.3f);
-                        Gizmos.DrawWireSphere(transform.position, 3f);
-                        break;
-                    }
-                }
-            }
-        }
-
-        /// <summary>根据弹道名称生成对应的击中特效（小巧精致、不遮挡战场）</summary>
+        /// <summary>根据弹道名称生成对应的击中特效</summary>
         private GameObject SpawnHitEffect(string projName, Vector3 pos)
         {
 #if UNITY_EDITOR
@@ -239,31 +252,26 @@ namespace TowerDefense.Projectile
             float scale = 0.5f;
             if (projName.Contains("Arrow"))
             {
-                // 小型发光爆散 + 碎片感
                 path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Glowing orbs.prefab";
                 scale = 0.35f;
             }
             else if (projName.Contains("Cannon"))
             {
-                // 范围爆炸
                 path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Fireball.prefab";
                 scale = 0.4f;
             }
             else if (projName.Contains("Magic"))
             {
-                // 奥术冲击
                 path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Dard magic shoot.prefab";
                 scale = 0.4f;
             }
             else if (projName.Contains("Sniper"))
             {
-                // 精准贯穿 — 小爆破 + 碎片飞散
                 path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Glowing orbs.prefab";
                 scale = 0.25f;
             }
             else if (projName.Contains("Ice"))
             {
-                // 冰晶碎裂
                 path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Ice arrow.prefab";
                 scale = 0.4f;
             }
@@ -272,22 +280,17 @@ namespace TowerDefense.Projectile
                 var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab != null)
                 {
-                    var go = Object.Instantiate(prefab, pos, Quaternion.identity);
+                    var go = Instantiate(prefab, pos, Quaternion.identity);
                     go.transform.localScale = Vector3.one * scale;
                     var anim = go.GetComponent<Animation>();
                     if (anim != null) anim.wrapMode = WrapMode.Once;
                     return go;
                 }
             }
-
-            // 回退：代码生成简易粒子爆散
-            return SpawnFallbackHitEffect(pos);
-#else
-            return SpawnFallbackHitEffect(pos);
 #endif
+            return SpawnFallbackHitEffect(pos);
         }
 
-        /// <summary>回退击中特效 — 5 个快速飞散小粒子</summary>
         private GameObject SpawnFallbackHitEffect(Vector3 pos)
         {
             var go = new GameObject("HitSpark");
@@ -304,7 +307,7 @@ namespace TowerDefense.Projectile
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = 0.1f;
-            Object.Destroy(go, 0.5f);
+            Destroy(go, 0.5f);
             return go;
         }
     }

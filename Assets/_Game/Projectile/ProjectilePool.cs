@@ -67,6 +67,11 @@ namespace TowerDefense.Projectile
                 Destroy(obj);
                 return;
             }
+
+            // 清理投射物视觉状态，确保下次复用无残留
+            var trail = obj.GetComponent<TrailRenderer>();
+            if (trail != null) trail.Clear();
+
             obj.SetActive(false);
             obj.transform.position = Vector3.zero;
             obj.transform.rotation = Quaternion.identity;
