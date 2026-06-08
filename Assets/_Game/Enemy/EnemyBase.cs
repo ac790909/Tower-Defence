@@ -281,7 +281,7 @@ namespace TowerDefense.Enemy
             }
         }
 
-        /// <summary>受击闪白 — 短暂改变为白色再恢复</summary>
+        /// <summary>受击闪白 + 小型受击粒子（不修改共享材质）</summary>
         private void FlashDamage()
         {
             if (isFlashing) return;
@@ -290,28 +290,64 @@ namespace TowerDefense.Enemy
             if (cachedRenderers.Length == 0) return;
             isFlashing = true;
             StartCoroutine(FlashCoroutine());
+
+            // 受击粒子 — 白色小爆散（与死亡粒子配合形成双重反馈）
+            SpawnHitSpark();
+        }
+
+        /// <summary>受击火花 — 2-3个白色小粒子瞬间爆散</summary>
+        private void SpawnHitSpark()
+        {
+            var go = new GameObject("HitSpark");
+            go.transform.position = transform.position + Vector3.up * 0.3f;
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startColor = new Color(1f, 1f, 1f, 0.9f);
+            main.startSize = 0.06f;
+            main.startLifetime = 0.15f;
+            main.maxParticles = 5;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.playOnAwake = true;
+            var emit = ps.emission;
+            emit.enabled = true;
+            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)3) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.1f;
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.x = new ParticleSystem.MinMaxCurve(-1.5f, 1.5f);
+            vel.y = new ParticleSystem.MinMaxCurve(1f, 2.5f);
+            vel.z = new ParticleSystem.MinMaxCurve(-1.5f, 1.5f);
+            Destroy(go, 0.2f);
         }
 
         private IEnumerator FlashCoroutine()
         {
-            // 保存原始颜色，设为白色
-            var origColors = new Color[cachedRenderers.Length];
+            // 使用 PropertyBlock 临时调亮（不创建材质实例）
+            var blocks = new MaterialPropertyBlock[cachedRenderers.Length];
             for (int i = 0; i < cachedRenderers.Length; i++)
             {
-                if (cachedRenderers[i] != null && cachedRenderers[i].sharedMaterial != null)
+                if (cachedRenderers[i] != null)
                 {
-                    origColors[i] = cachedRenderers[i].sharedMaterial.color;
-                    cachedRenderers[i].material.color = Color.white;
+                    blocks[i] = new MaterialPropertyBlock();
+                    cachedRenderers[i].GetPropertyBlock(blocks[i]);
+                    blocks[i].SetColor("_Color", Color.white);
+                    cachedRenderers[i].SetPropertyBlock(blocks[i]);
                 }
             }
 
             yield return new WaitForSeconds(0.08f);
 
-            // 恢复
+            // 恢复原始颜色
             for (int i = 0; i < cachedRenderers.Length; i++)
             {
-                if (cachedRenderers[i] != null && cachedRenderers[i].material != null)
-                    cachedRenderers[i].material.color = origColors[i];
+                if (cachedRenderers[i] != null && blocks[i] != null)
+                {
+                    cachedRenderers[i].GetPropertyBlock(blocks[i]);
+                    // 清除 PropertyBlock 恢复原始材质颜色
+                    cachedRenderers[i].SetPropertyBlock(null);
+                }
             }
             isFlashing = false;
         }
@@ -335,45 +371,46 @@ namespace TowerDefense.Enemy
             ReturnToPoolOrDestroy();
         }
 
-        /// <summary>死亡粒子爆散 — 按敌人类型区分颜色</summary>
+        /// <summary>死亡粒子爆散 — 按敌人类型区分颜色和爆散形态</summary>
         private void SpawnDeathParticles()
         {
-            var psGO = new GameObject("DeathParticles");
-            psGO.transform.position = transform.position + Vector3.up * 0.5f;
-            var ps = psGO.AddComponent<ParticleSystem>();
-            var main = ps.main;
-
-            // 根据敌人类型选择颜色
             Color color;
             int count;
             float size;
             float lifetime;
+            float spread;  // 水平扩散幅度
+            float upSpeed; // 上升速度
+
             if (Config == null)
             {
-                color = new Color(0.7f, 0.3f, 0.1f);  // 默认棕色
-                count = 8; size = 0.15f; lifetime = 0.4f;
+                color = new Color(0.7f, 0.3f, 0.1f); count = 8; size = 0.15f; lifetime = 0.4f; spread = 2f; upSpeed = 2f;
             }
             else switch (Config.archetype)
             {
                 case EnemyArchetype.Basic:
-                    color = new Color(0.6f, 0.4f, 0.2f); count = 6; size = 0.12f; lifetime = 0.3f; break;
+                    color = new Color(0.6f, 0.4f, 0.2f); count = 6; size = 0.12f; lifetime = 0.3f; spread = 1.5f; upSpeed = 2f; break;
                 case EnemyArchetype.Fast:
-                    color = new Color(0.3f, 0.7f, 0.3f); count = 10; size = 0.08f; lifetime = 0.25f; break;
+                    color = new Color(0.3f, 0.7f, 0.3f); count = 8; size = 0.08f; lifetime = 0.25f; spread = 3f; upSpeed = 3f; break;
                 case EnemyArchetype.Heavy:
                 case EnemyArchetype.Armored:
-                    color = new Color(0.5f, 0.5f, 0.5f); count = 12; size = 0.2f; lifetime = 0.5f; break;
+                    color = new Color(0.5f, 0.5f, 0.5f); count = 12; size = 0.2f; lifetime = 0.5f; spread = 1.5f; upSpeed = 1.5f; break;
                 case EnemyArchetype.Flying:
-                    color = new Color(0.3f, 0.5f, 0.8f); count = 10; size = 0.1f; lifetime = 0.35f; break;
+                    color = new Color(0.3f, 0.5f, 0.8f); count = 10; size = 0.1f; lifetime = 0.35f; spread = 2.5f; upSpeed = -1f; break;
                 case EnemyArchetype.Boss:
-                    color = new Color(0.9f, 0.3f, 0.1f); count = 20; size = 0.3f; lifetime = 0.6f; break;
+                    color = new Color(0.9f, 0.3f, 0.1f); count = 20; size = 0.25f; lifetime = 0.6f; spread = 3f; upSpeed = 3f; break;
                 case EnemyArchetype.Stealth:
-                    color = new Color(0.5f, 0.2f, 0.6f); count = 8; size = 0.1f; lifetime = 0.3f; break;
+                    color = new Color(0.5f, 0.2f, 0.6f); count = 10; size = 0.1f; lifetime = 0.4f; spread = 2f; upSpeed = 1.5f; break;
                 case EnemyArchetype.Healer:
-                    color = new Color(0.2f, 0.8f, 0.4f); count = 8; size = 0.12f; lifetime = 0.35f; break;
+                    color = new Color(0.2f, 0.8f, 0.4f); count = 8; size = 0.12f; lifetime = 0.35f; spread = 1.5f; upSpeed = 2.5f; break;
                 default:
-                    color = new Color(0.7f, 0.3f, 0.1f); count = 8; size = 0.15f; lifetime = 0.4f; break;
+                    color = new Color(0.7f, 0.3f, 0.1f); count = 8; size = 0.15f; lifetime = 0.4f; spread = 2f; upSpeed = 2f; break;
             }
 
+            // 外层：向外扩散粒子
+            var outerGO = new GameObject("DeathParticles");
+            outerGO.transform.position = transform.position + Vector3.up * 0.5f;
+            var ps = outerGO.AddComponent<ParticleSystem>();
+            var main = ps.main;
             main.startColor = new Color(color.r, color.g, color.b, 0.8f);
             main.startSize = size;
             main.startLifetime = lifetime;
@@ -388,11 +425,43 @@ namespace TowerDefense.Enemy
             shape.radius = 0.3f;
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
-            vel.y = new ParticleSystem.MinMaxCurve(3f);
-            var renderer = psGO.GetComponent<ParticleSystemRenderer>();
+            vel.x = new ParticleSystem.MinMaxCurve(-spread, spread);
+            vel.y = new ParticleSystem.MinMaxCurve(upSpeed * 0.5f, upSpeed);
+            vel.z = new ParticleSystem.MinMaxCurve(-spread, spread);
+            var renderer = outerGO.GetComponent<ParticleSystemRenderer>();
             renderer.material = new Material(Shader.Find("Sprites/Default"));
             renderer.material.color = color;
-            Object.Destroy(psGO, 1f);
+            Destroy(outerGO, lifetime + 0.2f);
+
+            // 内层：灼热核心（Boss/重甲额外小爆发）
+            if (count >= 12)
+            {
+                var innerGO = new GameObject("DeathCore");
+                innerGO.transform.position = transform.position + Vector3.up * 0.5f;
+                var innerPs = innerGO.AddComponent<ParticleSystem>();
+                var innerMain = innerPs.main;
+                innerMain.startColor = new Color(1f, 1f, 1f, 0.9f);
+                innerMain.startSize = size * 0.4f;
+                innerMain.startLifetime = lifetime * 0.5f;
+                innerMain.maxParticles = count / 2;
+                innerMain.simulationSpace = ParticleSystemSimulationSpace.World;
+                innerMain.playOnAwake = true;
+                var innerEmit = innerPs.emission;
+                innerEmit.enabled = true;
+                innerEmit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)(count / 2)) });
+                var innerShape = innerPs.shape;
+                innerShape.shapeType = ParticleSystemShapeType.Sphere;
+                innerShape.radius = 0.1f;
+                var innerVel = innerPs.velocityOverLifetime;
+                innerVel.enabled = true;
+                innerVel.x = new ParticleSystem.MinMaxCurve(-spread * 0.5f, spread * 0.5f);
+                innerVel.y = new ParticleSystem.MinMaxCurve(upSpeed, upSpeed * 1.5f);
+                innerVel.z = new ParticleSystem.MinMaxCurve(-spread * 0.5f, spread * 0.5f);
+                var innerRenderer = innerGO.GetComponent<ParticleSystemRenderer>();
+                innerRenderer.material = new Material(Shader.Find("Sprites/Default"));
+                innerRenderer.material.color = Color.white;
+                Destroy(innerGO, lifetime * 0.5f + 0.2f);
+            }
         }
 
         protected virtual void ReachBase()
