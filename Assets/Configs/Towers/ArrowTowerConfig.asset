@@ -27,7 +27,7 @@ MonoBehaviour:
   buildEffectPrefab: {fileID: 3384366999043453948, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
   upgradeEffectPrefab: {fileID: 1664554866138106, guid: cdf5105e83ab35f4e929972c34b34ed3, type: 3}
   auraPrefab: {fileID: 0}
-  muzzleFlashPrefab: {fileID: 0}
+  muzzleFlashPrefab: {fileID: 1664554866138106, guid: cdf5105e83ab35f4e929972c34b34ed3, type: 3}
   upgradeTree:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:

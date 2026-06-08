@@ -4989,7 +4989,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifetime: 5
-  hitEffect: {fileID: 0}
+  hitEffect: {fileID: 1427244075889090, guid: 5ada718ad8eefc341a11217c754bc91a, type: 3}
   hitSound: {fileID: 0}
 --- !u!114 &-4808009466302077557
 MonoBehaviour:
@@ -5150,7 +5150,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &753041061184319911
 RectTransform:
   m_ObjectHideFlags: 0

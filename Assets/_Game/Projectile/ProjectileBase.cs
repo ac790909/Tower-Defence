@@ -191,19 +191,19 @@ namespace TowerDefense.Projectile
                     effect.OnHit(ctx);
             }
 
-            // 播放命中特效
+            // 播放命中特效 — 优先激活预制体自带的 HitEffect 子粒子（跨平台可靠）
+            Transform hitEffectChild = transform.Find("HitEffect");
+            if (hitEffectChild != null)
+            {
+                hitEffectChild.gameObject.SetActive(true);
+                hitEffectChild.SetParent(null);  // 脱离父级，防止父级销毁切断粒子
+                Destroy(hitEffectChild.gameObject, 2f);
+            }
+            // 同时使用外部 hitEffect 预制体（各塔独立配置，如加农炮的 Floball）
             if (hitEffect != null)
             {
                 var fx = Instantiate(hitEffect, transform.position, Quaternion.identity);
-                string projName = gameObject.name.Replace("(Clone)", "").Trim();
-                // 加农炮命中特效改在 prefab 的 hitEffect 字段设置，这里不做特殊处理
                 Destroy(fx, 2f);
-            }
-            else
-            {
-                string projName = gameObject.name.Replace("(Clone)", "").Trim();
-                var fx = SpawnHitEffect(projName, transform.position);
-                if (fx != null) Destroy(fx, 2f);
             }
 
             if (hitSound != null)
