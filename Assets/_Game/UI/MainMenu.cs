@@ -1,6 +1,8 @@
 ﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TowerDefense.UI.Codex;
+using TowerDefense.Core;
 
 namespace TowerDefense.UI
 {
@@ -9,6 +11,10 @@ namespace TowerDefense.UI
         [SerializeField] private string gameSceneName = "LevelSelect";
 
         [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private CodexDatabase codexDatabase;
+
+        private CodexPanel codexPanel;
+        private AchievementPanel achievementPanel;
 
         private void Start()
         {
@@ -16,6 +22,8 @@ namespace TowerDefense.UI
             FindAndWireButton("StartBtn", OnStartGame);
             FindAndWireButton("SettingsBtn", OnOpenSettings);
             FindAndWireButton("QuitBtn", OnQuitGame);
+            FindAndWireButton("CodexBtn", OnOpenCodex);
+            FindAndWireButton("AchievementBtn", OnOpenAchievement);
         }
 
         private void FindAndWireButton(string buttonName, UnityEngine.Events.UnityAction action)
@@ -78,6 +86,44 @@ namespace TowerDefense.UI
 #else
             Application.Quit();
 #endif
+        }
+
+        public void OnOpenCodex()
+        {
+            if (codexPanel == null)
+            {
+                var go = new GameObject("CodexPanel");
+                go.transform.SetParent(transform, false);
+                var rt = go.AddComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.sizeDelta = Vector2.zero;
+                codexPanel = go.AddComponent<CodexPanel>();
+                // 通过反射设置 private SerializeField database
+                var field = typeof(CodexPanel).GetField("database",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (field != null && codexDatabase != null)
+                    field.SetValue(codexPanel, codexDatabase);
+            }
+            codexPanel.Show();
+        }
+
+        public void OnOpenAchievement()
+        {
+            if (achievementPanel == null)
+            {
+                var go = new GameObject("AchievementPanel");
+                go.transform.SetParent(transform, false);
+                var rt = go.AddComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.sizeDelta = Vector2.zero;
+                achievementPanel = go.AddComponent<AchievementPanel>();
+                // 先 Build() 再隐藏，避免 Build 时找不到 RectTransform
+                achievementPanel.Build();
+                achievementPanel.gameObject.SetActive(false);
+            }
+            achievementPanel.Show();
         }
     }
 }
