@@ -245,36 +245,36 @@ namespace TowerDefense.Projectile
         }
 
         /// <summary>根据弹道名称生成对应的击中特效</summary>
+        /// <summary>生成低多边形风格命中粒子（轻量，与Kenney风格一致）</summary>
         private void SpawnHitParticles(Vector3 pos)
         {
             string projName = gameObject.name.Replace("(Clone)", "").Trim();
 
             Color color;
             int count;
-            float size;
-            float lifetime;
 
+            // 少量粒子即可，避免视觉噪音
             if (projName.Contains("Arrow"))
-                { color = new Color(1f, 0.75f, 0.2f); count = 8; size = 0.12f; lifetime = 0.3f; }
+                { color = new Color(1f, 0.75f, 0.2f); count = 3; }
             else if (projName.Contains("Cannon"))
-                { color = new Color(1f, 0.4f, 0.1f); count = 12; size = 0.2f; lifetime = 0.4f; }
+                { color = new Color(1f, 0.4f, 0.1f); count = 4; }
             else if (projName.Contains("Ice"))
-                { color = new Color(0.4f, 0.7f, 1f); count = 8; size = 0.12f; lifetime = 0.3f; }
+                { color = new Color(0.4f, 0.7f, 1f); count = 3; }
             else if (projName.Contains("Magic"))
-                { color = new Color(0.6f, 0.3f, 1f); count = 10; size = 0.14f; lifetime = 0.35f; }
+                { color = new Color(0.6f, 0.3f, 1f); count = 4; }
             else if (projName.Contains("Sniper"))
-                { color = new Color(0.5f, 0.8f, 1f); count = 6; size = 0.08f; lifetime = 0.3f; }
+                { color = new Color(0.5f, 0.8f, 1f); count = 2; }
             else
-                { color = new Color(0.7f, 0.7f, 0.7f); count = 6; size = 0.1f; lifetime = 0.3f; }
+                { color = new Color(0.7f, 0.7f, 0.7f); count = 3; }
 
             var go = new GameObject("HitParticles");
             go.transform.position = pos;
             var ps = go.AddComponent<ParticleSystem>();
             var main = ps.main;
             main.startColor = color;
-            main.startSize = size;
-            main.startLifetime = lifetime;
-            main.maxParticles = count + 4;
+            main.startSize = 0.08f;
+            main.startLifetime = 0.2f;
+            main.maxParticles = count + 2;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.playOnAwake = true;
             var emit = ps.emission;
@@ -282,14 +282,14 @@ namespace TowerDefense.Projectile
             emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)count) });
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.15f;
+            shape.radius = 0.1f;
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.World;
-            vel.x = new ParticleSystem.MinMaxCurve(-2f, 2f);
-            vel.y = new ParticleSystem.MinMaxCurve(0f, 3f);
-            vel.z = new ParticleSystem.MinMaxCurve(-2f, 2f);
-            Destroy(go, lifetime + 0.1f);
+            vel.x = new ParticleSystem.MinMaxCurve(-1f, 1f);
+            vel.y = new ParticleSystem.MinMaxCurve(0f, 2f);
+            vel.z = new ParticleSystem.MinMaxCurve(-1f, 1f);
+            Destroy(go, 0.3f);
         }
     }
 }

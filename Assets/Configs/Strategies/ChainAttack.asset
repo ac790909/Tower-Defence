@@ -19,4 +19,4 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
-  lightningVFXPrefab: {fileID: 1914988783019038, guid: bf79162d73e16994d8b477d54f0b0f21, type: 3}
+  lightningVFXPrefab: {fileID: 0}

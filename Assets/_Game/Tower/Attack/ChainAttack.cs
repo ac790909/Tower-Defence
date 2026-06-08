@@ -127,10 +127,10 @@ namespace TowerDefense.Tower.Attack
                 lr.SetPosition(1, to);
                 lr.startWidth = 0.1f;
                 lr.endWidth = 0.05f;
-                lr.startColor = new Color(0.6f, 0.8f, 1f);
-                lr.endColor = new Color(0.3f, 0.5f, 1f);
+                lr.startColor = new Color(0.5f, 0.3f, 1f, 0.7f);
+                lr.endColor = new Color(0.7f, 0.4f, 1f, 0.3f);
                 var mat = new Material(Shader.Find("Sprites/Default"));
-                mat.color = new Color(0.6f, 0.8f, 1f);
+                mat.color = new Color(0.6f, 0.4f, 1f, 0.6f);
                 lr.material = mat;
                 Object.Destroy(go, duration);
             }

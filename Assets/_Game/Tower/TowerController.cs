@@ -232,25 +232,25 @@ namespace TowerDefense.Tower
             var ps = go.AddComponent<ParticleSystem>();
             var main = ps.main;
             main.startColor = color;
-            main.startSize = 0.1f;
-            main.startLifetime = 0.15f;
-            main.maxParticles = 10;
+            main.startSize = 0.06f;
+            main.startLifetime = 0.1f;
+            main.maxParticles = 5;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.playOnAwake = true;
             var emit = ps.emission;
             emit.enabled = true;
-            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)8) });
+            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)4) });
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 15f;
+            shape.angle = 20f;
             shape.radius = 0.05f;
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.World;
-            vel.x = new ParticleSystem.MinMaxCurve(-1f, 1f);
-            vel.y = new ParticleSystem.MinMaxCurve(0.5f, 2f);
-            vel.z = new ParticleSystem.MinMaxCurve(-1f, 1f);
-            Destroy(go, 0.25f);
+            vel.x = new ParticleSystem.MinMaxCurve(-0.5f, 0.5f);
+            vel.y = new ParticleSystem.MinMaxCurve(0.5f, 1.5f);
+            vel.z = new ParticleSystem.MinMaxCurve(-0.5f, 0.5f);
+            Destroy(go, 0.2f);
         }
     }
 }
