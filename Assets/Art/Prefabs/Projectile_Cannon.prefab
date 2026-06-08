@@ -14977,6 +14977,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slowAmount: 0.5
   duration: 2
+  slowVfxPrefab: {fileID: 1538599107982412, guid: 37ab7e60d7b792c4ead4feb01381c6cc, type: 3}
 --- !u!1 &5109112836910948530
 GameObject:
   m_ObjectHideFlags: 0
