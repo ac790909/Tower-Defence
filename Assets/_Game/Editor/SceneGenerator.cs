@@ -568,15 +568,6 @@ public static class SceneGen
         // Build menu panel
         CreateBuildMenuPanel(canvas.transform);
 
-        // ═════ ACHIEVEMENT PANEL — 成就画廊 ═════
-        var achPanelGO = new GameObject("AchievementPanel");
-        achPanelGO.transform.SetParent(canvas.transform, false);
-        var achPanelRect = achPanelGO.AddComponent<RectTransform>();
-        achPanelRect.anchorMin = Vector2.zero;
-        achPanelRect.anchorMax = Vector2.one;
-        achPanelRect.sizeDelta = Vector2.zero;
-        var achPanel = achPanelGO.AddComponent<AchievementPanel>();
-        achPanel.Build();
     }
 
     private static GameObject CreatePauseMenuPanel(Transform parent)
@@ -613,15 +604,8 @@ public static class SceneGen
             SceneManager.LoadScene("MainMenu");
         });
 
-        // Achievements button
-        CreateButton(root.transform, "AchievementsBtn", "成就", new Vector2(0, -160), () =>
-        {
-            var ap = Object.FindObjectOfType<AchievementPanel>(true);
-            if (ap != null) ap.Show();
-        });
-
         // Settings button
-        CreateButton(root.transform, "SettingsBtn", "设置", new Vector2(0, -230), () =>
+        CreateButton(root.transform, "SettingsBtn", "设置", new Vector2(0, -160), () =>
         {
             var sp = Object.FindObjectOfType<SettingsPanel>(true);
             if (sp != null) sp.Open();
