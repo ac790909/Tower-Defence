@@ -266,9 +266,9 @@ namespace TowerDefense.UI.Codex
         private void OnAttackDemo()
         {
             if (currentEntry == null || !currentEntry.IsTower) return;
-            // 设置跨场景传递条目 + 返回场景名
             DemoEntry.PendingEntry = currentEntry;
-            DemoEntry.ReturnSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            DemoEntry.ReturnSceneName = "MainMenu";
+            DemoEntry.ShouldOpenCodexOnReturn = true;
             Hide();
             UnityEngine.SceneManagement.SceneManager.LoadScene("DemoArena");
         }

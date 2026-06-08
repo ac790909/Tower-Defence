@@ -282,5 +282,6 @@ namespace TowerDefense.UI.Codex
     {
         public static CodexEntry PendingEntry { get; set; }
         public static string ReturnSceneName { get; set; } = "MainMenu";
+        public static bool ShouldOpenCodexOnReturn { get; set; }
     }
 }

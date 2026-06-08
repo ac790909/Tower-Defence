@@ -23,6 +23,13 @@ namespace TowerDefense.UI
             FindAndWireButton("QuitBtn", OnQuitGame);
             FindAndWireButton("CodexBtn", OnOpenCodex);
             FindAndWireButton("AchievementBtn", OnOpenAchievement);
+
+            // 从演示场景返回 -> 自动打开图鉴
+            if (DemoEntry.ShouldOpenCodexOnReturn)
+            {
+                DemoEntry.ShouldOpenCodexOnReturn = false;
+                Invoke(nameof(OnOpenCodex), 0.1f);
+            }
         }
 
         private void FindAndWireButton(string buttonName, UnityEngine.Events.UnityAction action)
