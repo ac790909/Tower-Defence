@@ -120,11 +120,14 @@ namespace TowerDefense.Projectile
         {
             if (target == null) { ReturnOrDestroy(); return; }
 
-            // 命中后立即隐藏投射物（避免 TrailRenderer 尾迹看起来像继续飞行）
-            var mr = GetComponent<MeshRenderer>();
-            if (mr != null) mr.enabled = false;
-            var tr = GetComponent<TrailRenderer>();
-            if (tr != null) tr.enabled = false;
+            // 非穿透类投射物命中后立即隐藏（避免爆炸后 TrailRenderer 尾迹残留）
+            if (pierceEffect == null)
+            {
+                var mr = GetComponent<MeshRenderer>();
+                if (mr != null) mr.enabled = false;
+                var tr = GetComponent<TrailRenderer>();
+                if (tr != null) tr.enabled = false;
+            }
 
             var enemy = target.GetComponent<EnemyBase>();
 
