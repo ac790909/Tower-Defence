@@ -62,9 +62,6 @@ namespace TowerDefense.Tower
                 rangeIndicator.SetActive(false);
             EnsureClickCollider();
 
-            // 持续光环特效（如增益塔的光环）
-            if (towerConfig != null && towerConfig.auraPrefab != null)
-                Instantiate(towerConfig.auraPrefab, transform.position, Quaternion.identity, transform);
         }
 
         private void EnsureClickCollider()
