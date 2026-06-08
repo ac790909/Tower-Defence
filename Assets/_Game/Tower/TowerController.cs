@@ -15,6 +15,7 @@ namespace TowerDefense.Tower
 
         private Transform currentTarget;
         private float fireCooldownTimer;
+        private float lastBuffTime = -999f;  // 初始负值确保首次无条件触发
         private TowerConfig towerConfig;
         private TowerConfig.TowerLevelStats currentStats;
 
@@ -72,6 +73,21 @@ namespace TowerDefense.Tower
             }
 
             Debug.Log($"[TowerController:{name}] Initialized OK. strategy={towerConfig.attackStrategy.strategyName}, targetMode={towerConfig.targetingMode}" + (towerConfig.projectilePrefab != null ? $", proj={towerConfig.projectilePrefab.name}" : ", no projectile"));
+
+            // 非投射物策略（增益塔）通过独立定时器周期性执行，不受 Update 目标搜索影响
+            if (!towerConfig.attackStrategy.RequiresProjectile)
+            {
+                InvokeRepeating(nameof(BuffTick), 0.5f, 1f);
+            }
+        }
+
+        private void BuffTick()
+        {
+            if (towerConfig == null || towerBase == null) return;
+            currentStats = towerBase.GetCurrentStats();
+            if (currentStats == null) return;
+
+            towerConfig.attackStrategy.Execute(this, null, GetEffectiveStats(currentStats));
         }
 
         private void Update()
@@ -84,6 +100,15 @@ namespace TowerDefense.Tower
                 towerConfig = towerBase.Config;
                 if (towerConfig == null) return;
                 Debug.Log($"[TowerController:{name}] Delayed init OK. strategy={towerConfig.attackStrategy?.strategyName}");
+
+                // 非投射物策略（增益塔）：设置独立定时器 + 首次 Execute
+                if (towerConfig.attackStrategy != null && !towerConfig.attackStrategy.RequiresProjectile)
+                {
+                    var s = towerBase.GetCurrentStats();
+                    if (s != null) towerConfig.attackStrategy.Execute(this, null, s);
+                    // InvokeRepeating 需放在 Start 之后的 Update 延迟初始化中，因为 Start 时 towerConfig 还是 null
+                    InvokeRepeating(nameof(BuffTick), 1f, 1f);
+                }
             }
 
             currentStats = towerBase.GetCurrentStats();
@@ -102,7 +127,19 @@ namespace TowerDefense.Tower
             );
 
             if (currentTarget == null)
+            {
+                // 不依赖敌人目标的策略（如增益塔）仍需定期执行（使用 Time.time 避免 Thread.Sleep 阻塞干扰计时）
+                if (towerConfig.attackStrategy != null && !towerConfig.attackStrategy.RequiresProjectile)
+                {
+                    if (Time.time >= lastBuffTime)
+                    {
+                        var effectiveStats = GetEffectiveStats(currentStats);
+                        towerConfig.attackStrategy.Execute(this, null, effectiveStats);
+                        lastBuffTime = Time.time + 1f;
+                    }
+                }
                 return;
+            }
 
             RotateTowardsTarget();
 

@@ -62,6 +62,19 @@ namespace TowerDefense.Tower
                 rangeIndicator.SetActive(false);
             EnsureClickCollider();
 
+            // 直接为 Buff 塔创建自身光环
+            if (towerConfig != null && towerConfig.auraPrefab != null)
+            {
+                var aura = Instantiate(towerConfig.auraPrefab, transform.position, Quaternion.identity, transform);
+            }
+
+            // 立即触发一次非投射物策略，确保被增益友方塔获得特效
+            var tc = GetComponent<TowerController>();
+            if (tc != null && towerConfig != null && towerConfig.attackStrategy != null && !towerConfig.attackStrategy.RequiresProjectile)
+            {
+                var stats = GetCurrentStats();
+                if (stats != null) towerConfig.attackStrategy.Execute(tc, null, stats);
+            }
         }
 
         private void EnsureClickCollider()

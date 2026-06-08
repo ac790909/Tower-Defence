@@ -28,16 +28,10 @@ namespace TowerDefense.Tower.Attack
 
         private Dictionary<TowerController, float> buffedTowers = new Dictionary<TowerController, float>();
         private Dictionary<TowerController, GameObject> friendlyVisuals = new Dictionary<TowerController, GameObject>();
-        private GameObject selfVisual;
 
         public override void Execute(TowerController controller, Transform target, TowerConfig.TowerLevelStats stats)
         {
             if (controller == null) return;
-
-            // 增益塔自身光环（首次执行时用预制体创建）
-            if (selfVisual == null && controller.transform != null && selfBuffPrefab != null)
-                selfVisual = Object.Instantiate(selfBuffPrefab, controller.transform.position, Quaternion.identity, controller.transform);
-
             ApplyBuffs(controller, stats);
         }
 
@@ -49,16 +43,16 @@ namespace TowerDefense.Tower.Attack
             float effectiveDmgMult = stats.splashRadius > 0f ? stats.splashRadius : damageMultiplier;
             float effectiveRateMult = stats.slowAmount > 0f ? stats.slowAmount : fireRateMultiplier;
 
-            Collider[] hits = Physics.OverlapSphere(self.transform.position, effectiveRange);
+            // 查找范围内的友方炮塔（用 Tag 遍历代替 Physics.OverlapSphere，避免物理更新时序问题）
             HashSet<TowerController> inRange = new HashSet<TowerController>();
-
-            foreach (var col in hits)
+            var allTowers = GameObject.FindGameObjectsWithTag("Tower");
+            foreach (var go in allTowers)
             {
-                if (col == null) continue;
-                if (!col.CompareTag("Tower")) continue;
-                if (col.gameObject == self.gameObject) continue;
+                if (go == null || go == self.gameObject) continue;
+                float dist = Vector3.Distance(self.transform.position, go.transform.position);
+                if (dist > effectiveRange) continue;
 
-                var targetController = col.GetComponent<TowerController>();
+                var targetController = go.GetComponent<TowerController>();
                 if (targetController == null) continue;
 
                 inRange.Add(targetController);
@@ -71,7 +65,7 @@ namespace TowerDefense.Tower.Attack
                     // 在被增益的友方塔上生成护盾特效
                     if (friendlyBuffPrefab != null)
                     {
-                        var fx = Object.Instantiate(friendlyBuffPrefab, col.transform.position, Quaternion.identity, col.transform);
+                        var fx = Object.Instantiate(friendlyBuffPrefab, go.transform.position, Quaternion.identity, go.transform);
                         friendlyVisuals[targetController] = fx;
                     }
                 }
