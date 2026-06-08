@@ -17,6 +17,7 @@ namespace TowerDefense.UI.Codex
         private GameObject arenaRoot;
         private List<GameObject> spawnedEnemies = new List<GameObject>();
         private GameObject spawnedTower;
+        private GameObject spawnedFriendTower;
         private CodexEntry currentEntry;
         private bool isPlaying;
         private Coroutine currentDemo;
@@ -163,6 +164,26 @@ namespace TowerDefense.UI.Codex
                     tb.Initialize(entry.towerType, entry.towerConfig);
                     tb.OnPlaced();
                 }
+
+                // 增益塔演示：在旁边生成一个友方炮塔来接受增益
+                if (entry.towerType == "Buff")
+                {
+                    // 找箭塔模型作为被增益对象
+                    var arrowCfg = FindTowerConfig("Arrow");
+                    var arrowPrefab = arrowCfg != null ? arrowCfg.modelPrefab : null;
+                    if (arrowPrefab != null)
+                    {
+                        Vector3 friendPos = center + new Vector3(CELL, WALL_TOP_Y, 4f);
+                        var friend = Instantiate(arrowPrefab, friendPos, Quaternion.identity);
+                        var friendTb = friend.GetComponent<TowerBase>();
+                        if (friendTb != null)
+                        {
+                            friendTb.Initialize("Arrow", arrowCfg);
+                            friendTb.OnPlaced();
+                        }
+                        spawnedFriendTower = friend;
+                    }
+                }
             }
 
             // 持续生成被克制敌人
@@ -249,21 +270,49 @@ namespace TowerDefense.UI.Codex
         {
             if (database == null || database.enemyConfigs == null) return null;
 
-            if (tower.towerConfig != null && tower.towerConfig.canAttackAir)
+            var cfg = tower.towerConfig;
+            if (cfg == null) return FallbackEnemy();
+
+            // 箭塔：演示对空
+            if (cfg.canAttackAir)
                 foreach (var c in database.enemyConfigs)
                     if (c != null && c.isFlying) return c;
 
-            var cs = tower.counters ?? "";
-            if (cs.Contains("破甲"))
-                foreach (var c in database.enemyConfigs)
-                    if (c != null && (c.enemyName.Contains("Armor") || c.enemyName.Contains("Heavy"))) return c;
-            if (cs.Contains("禁疗"))
-                foreach (var c in database.enemyConfigs)
-                    if (c != null && (c.enemyName.Contains("Regen") || c.enemyName.Contains("Healer"))) return c;
-            if (cs.Contains("反隐"))
-                foreach (var c in database.enemyConfigs)
-                    if (c != null && c.enemyName.Contains("Stealth")) return c;
+            // 根据攻击类型选择护甲乘数最高的敌人演示
+            EnemyConfig best = null;
+            float bestMul = -1f;
 
+            foreach (var c in database.enemyConfigs)
+            {
+                if (c == null) continue;
+                float mul = TowerController.GetArmorMultiplier(cfg.attackType, c.armorTypes);
+                if (mul > bestMul)
+                {
+                    bestMul = mul;
+                    best = c;
+                }
+            }
+
+            // 如果有 counterAbility 能力（禁疗/破甲），优先选能展示该能力的敌人
+            var cs = tower.counters ?? "";
+            if (cs.Contains("禁疗") || cs.Contains("反隐"))
+            {
+                foreach (var c in database.enemyConfigs)
+                {
+                    if (c == null) continue;
+                    if (cs.Contains("禁疗") && (c.enemyName == "Enemy_Regen" || c.enemyName == "Enemy_Healer"))
+                        return c;
+                    if (cs.Contains("反隐") && c.enemyName == "Enemy_Stealth")
+                        return c;
+                }
+            }
+
+            return best ?? FallbackEnemy();
+        }
+
+        private EnemyConfig FallbackEnemy()
+        {
+            if (database == null || database.enemyConfigs == null) return null;
             foreach (var c in database.enemyConfigs)
                 if (c != null && c.enemyName == "Enemy_Basic") return c;
             return database.enemyConfigs.Length > 0 ? database.enemyConfigs[0] : null;
@@ -274,6 +323,15 @@ namespace TowerDefense.UI.Codex
             foreach (var e in spawnedEnemies) if (e != null) Destroy(e);
             spawnedEnemies.Clear();
             if (spawnedTower != null) Destroy(spawnedTower);
+            if (spawnedFriendTower != null) Destroy(spawnedFriendTower);
+        }
+
+        private TowerConfig FindTowerConfig(string type)
+        {
+            if (database == null || database.towerConfigs == null) return null;
+            foreach (var c in database.towerConfigs)
+                if (c != null && c.towerType == type) return c;
+            return null;
         }
     }
 }
