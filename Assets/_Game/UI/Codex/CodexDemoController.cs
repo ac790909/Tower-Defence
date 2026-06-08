@@ -174,7 +174,7 @@ namespace TowerDefense.UI.Codex
                     var arrowPrefab = arrowCfg != null ? arrowCfg.modelPrefab : null;
                     if (arrowPrefab != null)
                     {
-                        Vector3 friendPos = center + new Vector3(CELL, WALL_TOP_Y, 2f);
+                        Vector3 friendPos = center + new Vector3(CELL, WALL_TOP_Y, 1f);
                         var friend = Instantiate(arrowPrefab, friendPos, Quaternion.identity);
                         var friendTb = friend.GetComponent<TowerBase>();
                         if (friendTb != null)

@@ -120,6 +120,12 @@ namespace TowerDefense.Projectile
         {
             if (target == null) { ReturnOrDestroy(); return; }
 
+            // 命中后立即隐藏投射物（避免 TrailRenderer 尾迹看起来像继续飞行）
+            var mr = GetComponent<MeshRenderer>();
+            if (mr != null) mr.enabled = false;
+            var tr = GetComponent<TrailRenderer>();
+            if (tr != null) tr.enabled = false;
+
             var enemy = target.GetComponent<EnemyBase>();
 
             // ── 应用 CounterAbility 效果 ──
