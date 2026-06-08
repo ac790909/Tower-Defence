@@ -102,8 +102,8 @@ MonoBehaviour:
       targetingModeOverride: 0
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
-    - branchName: "\u7535\u51FB"
-      description: "\u9644\u5E26\u7729\u6655\u6548\u679C"
+    - branchName: "\u9AD8\u538B\u7535\u51FB"
+      description: "\u6781\u9AD8\u4F24\u5BB3+\u5F39\u5C04\u6B21\u6570\u589E\u52A0"
       icon: {fileID: 0}
       costOverride: 200
       stats:
@@ -116,8 +116,8 @@ MonoBehaviour:
         slowEffect: 0
         slowAmount: 0
         slowDuration: 0
-        pierce: 0
-        maxPierceCount: 0
+        pierce: 1
+        maxPierceCount: 6
         levelMaterial: {fileID: 0}
         modelScale: 2
       counterAbility: 0

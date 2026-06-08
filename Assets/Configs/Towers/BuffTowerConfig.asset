@@ -27,6 +27,7 @@ MonoBehaviour:
   buildEffectPrefab: {fileID: 7938384439400024403, guid: b6e54acc881a03c4a9719b161a25a3e3, type: 3}
   upgradeEffectPrefab: {fileID: 1684764806622204, guid: 3822f73d30b33274cbe39de907c35d29, type: 3}
   auraPrefab: {fileID: 1361995951083618, guid: acd1463ce2d63c34daa4daaaaab28fe4, type: 3}
+  muzzleFlashPrefab: {fileID: 0}
   upgradeTree:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
@@ -40,9 +41,9 @@ MonoBehaviour:
         range: 7
         projectileSpeed: 1
         splashDamage: 0
-        splashRadius: 0
+        splashRadius: 1.4
         slowEffect: 0
-        slowAmount: 0
+        slowAmount: 1.2
         slowDuration: 0
         pierce: 0
         maxPierceCount: 0
@@ -88,9 +89,9 @@ MonoBehaviour:
         range: 8
         projectileSpeed: 1
         splashDamage: 0
-        splashRadius: 0
+        splashRadius: 1.2
         slowEffect: 0
-        slowAmount: 0
+        slowAmount: 1.6
         slowDuration: 0
         pierce: 0
         maxPierceCount: 0
@@ -111,9 +112,9 @@ MonoBehaviour:
         range: 8
         projectileSpeed: 1
         splashDamage: 0
-        splashRadius: 0
+        splashRadius: 1.35
         slowEffect: 0
-        slowAmount: 0
+        slowAmount: 1.35
         slowDuration: 0
         pierce: 0
         maxPierceCount: 0

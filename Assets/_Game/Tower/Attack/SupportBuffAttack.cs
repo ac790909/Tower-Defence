@@ -40,6 +40,10 @@ namespace TowerDefense.Tower.Attack
             // 使用升级传入的 range（stats.range > 0 时覆盖预制体默认值）
             float effectiveRange = stats.range > 0f ? stats.range : buffRange;
 
+            // 使用升级传入的增益倍率（splashRadius → damage, slowAmount → fireRate）
+            float effectiveDmgMult = stats.splashRadius > 0f ? stats.splashRadius : damageMultiplier;
+            float effectiveRateMult = stats.slowAmount > 0f ? stats.slowAmount : fireRateMultiplier;
+
             // 查找范围内的友方炮塔
             Collider[] hits = Physics.OverlapSphere(self.transform.position, effectiveRange);
 
@@ -59,8 +63,8 @@ namespace TowerDefense.Tower.Attack
                 if (!buffedTowers.ContainsKey(targetController))
                 {
                     // 新 Buff：直接设置 TowerController 上的倍率
-                    targetController.BuffDamageMultiplier = damageMultiplier;
-                    targetController.BuffFireRateMultiplier = fireRateMultiplier;
+                    targetController.BuffDamageMultiplier = effectiveDmgMult;
+                    targetController.BuffFireRateMultiplier = effectiveRateMult;
                 }
                 buffedTowers[targetController] = now + buffInterval + 1f;
             }

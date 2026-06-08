@@ -90,11 +90,11 @@ MonoBehaviour:
         projectileSpeed: 28
         splashDamage: 0
         splashRadius: 0
-        slowEffect: 1
-        slowAmount: 3
+        slowEffect: 0
+        slowAmount: 0
         slowDuration: 0
-        pierce: 0
-        maxPierceCount: 0
+        pierce: 1
+        maxPierceCount: 3
         levelMaterial: {fileID: 0}
         modelScale: 1.8
       counterAbility: 0

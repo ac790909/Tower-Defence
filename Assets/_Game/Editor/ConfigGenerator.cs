@@ -262,7 +262,7 @@ public static class ConfigGen
         CreateTowerWithBranches("Arrow", "Arrow Tower", "Fast single-target", singleShot,
             new TowerBranchDef("速射", "攻速大幅提升", 80, new float[] { 25f, 1.8f, 8f, 25f, 0f, 0f, 0, 0f, 0f, 0f }),
             new TowerBranchDef("强弓", "伤害和射程提升", 80, new float[] { 37f, 1.5f, 10f, 25f, 0f, 0f, 0, 0f, 0f, 0f }),
-            new TowerBranchDef("连射", "极高攻速+穿透", 150, new float[] { 30f, 2.5f, 9f, 28f, 0f, 0f, 1, 3f, 0f, 0f }),
+            new TowerBranchDef("穿透箭", "极高攻速+穿透", 150, new float[] { 30f, 2.5f, 9f, 28f, 0f, 0f, 0, 0f, 0f, 3f }),
             new TowerBranchDef("狙击", "极高伤害+超远射程", 150, new float[] { 65f, 1.0f, 14f, 40f, 0f, 0f, 0, 0f, 0f, 0f }));
 
         // ========== Cannon Tower ==========
@@ -294,18 +294,19 @@ public static class ConfigGen
             new TowerBranchDef("冰封", "极强减速+伤害", 140, new float[] { 25f, 0.6f, 10f, 22f, 0, 0f, 1, 0.95f, 4f, 0f }));
 
         // ========== Buff Tower ==========
+        // splashRadius = 伤害倍率, slowAmount = 攻速倍率（用于无splash/slow的Buff塔承载增益数值）
         CreateTowerWithBranches("Buff", "Buff Tower", "Boosts nearby towers", buffAttack,
-            new TowerBranchDef("强化", "增益效果增强", 100, new float[] { 0f, 1f, 7f, 0f, 0, 0f, 0, 0f, 0f, 0f }),
-            new TowerBranchDef("范围", "增益范围扩大", 100, new float[] { 0f, 1f, 10f, 0f, 0, 0f, 0, 0f, 0f, 0f }),
-            new TowerBranchDef("狂热", "极高攻速加成", 200, new float[] { 0f, 1f, 8f, 0f, 0, 0f, 0, 0f, 0f, 0f }),
-            new TowerBranchDef("光辉", "全属性增益", 200, new float[] { 0f, 1f, 8f, 0f, 0, 0f, 0, 0f, 0f, 0f }));
+            new TowerBranchDef("强化", "增益效果增强", 100, new float[] { 0f, 1f, 7f, 0f, 0, 1.4f, 0, 1.2f, 0f, 0f }),
+            new TowerBranchDef("范围", "增益范围扩大", 100, new float[] { 0f, 1f, 10f, 0f, 0, 1.2f, 0, 1.15f, 0f, 0f }),
+            new TowerBranchDef("狂热", "极高攻速加成", 200, new float[] { 0f, 1f, 8f, 0f, 0, 1.2f, 0, 1.6f, 0f, 0f }),
+            new TowerBranchDef("光辉", "全属性增益", 200, new float[] { 0f, 1f, 8f, 0f, 0, 1.35f, 0, 1.35f, 0f, 0f }));
 
         // ========== Tesla Tower ==========
         CreateTowerWithBranches("Tesla", "Tesla Tower", "Chain lightning", chainAttack,
-            new TowerBranchDef("连锁", "弹射次数增加", 100, new float[] { 35f, 0.4f, 9f, 0f, 0, 0f, 0, 0f, 0f, 0f }),
+            new TowerBranchDef("连锁", "弹射次数增加", 100, new float[] { 35f, 0.4f, 9f, 0f, 0, 0f, 0, 0f, 0f, 7f }),
             new TowerBranchDef("高压", "伤害大幅提升", 100, new float[] { 55f, 0.4f, 9f, 0f, 0, 0f, 0, 0f, 0f, 0f }),
-            new TowerBranchDef("雷霆", "更多弹射+更高伤害", 200, new float[] { 60f, 0.5f, 10f, 0f, 0, 0f, 0, 0f, 0f, 0f }),
-            new TowerBranchDef("电击", "附带眩晕效果", 200, new float[] { 70f, 0.4f, 10f, 0f, 0, 0f, 0, 0f, 0f, 0f }));
+            new TowerBranchDef("雷霆", "更多弹射+更高伤害", 200, new float[] { 60f, 0.5f, 10f, 0f, 0, 0f, 0, 0f, 0f, 10f }),
+            new TowerBranchDef("高压电击", "极高伤害+弹射次数增加", 200, new float[] { 70f, 0.4f, 10f, 0f, 0, 0f, 0, 0f, 0f, 6f }));
     }
 
     /// <summary>
