@@ -25,17 +25,20 @@ namespace TowerDefense.Tower.Attack
 
             // 链式攻击：直接调用 ChainDamage 处理伤害 + 弹射
             // 不需要投射物（闪电瞬间命中）
-            ChainDamage(controller, target, stats.damage);
+            ChainDamage(controller, target, stats.damage, stats);
         }
 
-        private void ChainDamage(TowerController controller, Transform firstTarget, int baseDamage)
+        private void ChainDamage(TowerController controller, Transform firstTarget, int baseDamage, TowerConfig.TowerLevelStats stats)
         {
             Transform currentTarget = firstTarget;
             int currentDamage = baseDamage;
             Transform previousTarget = null;
             var counters = controller.ActiveCounters;
 
-            for (int i = 0; i < maxChainCount; i++)
+            // 弹射次数 = 升级传入的 pierceCount（>0）或默认 maxChainCount
+            int chainCount = (stats != null && stats.maxPierceCount > 0) ? stats.maxPierceCount : maxChainCount;
+
+            for (int i = 0; i < chainCount; i++)
             {
                 if (currentTarget == null) break;
 

@@ -273,10 +273,10 @@ public static class ConfigGen
             new TowerBranchDef("加农炮", "伤害+范围最大化", 180, new float[] { 100f, 0.5f, 9f, 15f, 1, 6f, 0, 0f, 0f, 0f }));
 
         // ========== Magic Tower ==========
-        CreateTowerWithBranches("Magic", "Magic Tower", "Slows enemies", singleShot,
-            new TowerBranchDef("冰冻术", "减速效果更强", 90, new float[] { 15f, 0.8f, 9f, 20f, 0, 0f, 1, 0.8f, 3f, 0f }),
+        CreateTowerWithBranches("Magic", "Magic Tower", "Chain lightning", chainAttack,
+            new TowerBranchDef("闪电链", "弹射次数增加", 90, new float[] { 15f, 0.8f, 9f, 20f, 0, 0f, 0, 0f, 0f, 5f }),
             new TowerBranchDef("奥术冲击", "伤害大幅提升", 90, new float[] { 40f, 0.7f, 10f, 22f, 0, 0f, 0, 0f, 0f, 0f }),
-            new TowerBranchDef("暴风雪", "范围冰冻伤害", 170, new float[] { 35f, 0.8f, 10f, 20f, 1, 4f, 1, 0.6f, 3f, 0f }),
+            new TowerBranchDef("连锁闪电", "更多弹射+更高伤害", 170, new float[] { 35f, 0.8f, 10f, 20f, 0, 0f, 0, 0f, 0f, 8f }),
             new TowerBranchDef("秘法射线", "穿透伤害", 170, new float[] { 60f, 0.6f, 11f, 25f, 0, 0f, 0, 0f, 0f, 0f }));
 
         // ========== Sniper Tower ==========

@@ -31,8 +31,8 @@ MonoBehaviour:
   upgradeTree:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
-    - branchName: "\u51B0\u51BB\u672F"
-      description: "\u51CF\u901F\u6548\u679C\u66F4\u5F3A"
+    - branchName: "\u95EA\u7535\u94FE"
+      description: "\u5F39\u5C04\u6B21\u6570\u589E\u52A0"
       icon: {fileID: 0}
       costOverride: 90
       stats:
@@ -45,8 +45,8 @@ MonoBehaviour:
         slowEffect: 1
         slowAmount: 0.8
         slowDuration: 3
-        pierce: 0
-        maxPierceCount: 0
+        pierce: 1
+        maxPierceCount: 5
         levelMaterial: {fileID: 0}
         modelScale: 1.2
       counterAbility: 4
@@ -79,8 +79,8 @@ MonoBehaviour:
       materialOverride: {fileID: 0}
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
-    - branchName: "\u66B4\u98CE\u96EA"
-      description: "\u8303\u56F4\u51B0\u51BB\u4F24\u5BB3"
+    - branchName: "\u8FDE\u9501\u95EA\u7535"
+      description: "\u66F4\u591A\u5F39\u5C04+\u66F4\u9AD8\u4F24\u5BB3"
       icon: {fileID: 0}
       costOverride: 170
       stats:
@@ -88,13 +88,13 @@ MonoBehaviour:
         fireRate: 0.8
         range: 10
         projectileSpeed: 20
-        splashDamage: 1
+        splashDamage: 0
         splashRadius: 4
         slowEffect: 1
         slowAmount: 0.6
         slowDuration: 3
-        pierce: 0
-        maxPierceCount: 0
+        pierce: 1
+        maxPierceCount: 8
         levelMaterial: {fileID: 0}
         modelScale: 1.8
       counterAbility: 1

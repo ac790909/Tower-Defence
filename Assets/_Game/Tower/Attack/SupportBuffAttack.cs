@@ -11,7 +11,7 @@ namespace TowerDefense.Tower.Attack
     public class SupportBuffAttack : TowerAttackStrategy
     {
         [Header("Buff 范围")]
-        [SerializeField] private float buffRange = 6f;
+        [SerializeField] private float buffRange = 6f;  // 默认（无升级数据时使用 stats.range）
 
         [Header("增益数值")]
         [SerializeField] private float damageMultiplier = 1.2f;
@@ -28,17 +28,20 @@ namespace TowerDefense.Tower.Attack
         public override void Execute(TowerController controller, Transform target, TowerConfig.TowerLevelStats stats)
         {
             if (controller == null) return;
-            var inRange = ApplyBuffs(controller);
+            var inRange = ApplyBuffs(controller, stats);
             // 每次 buff 脉冲时绘制连接线
             DrawBuffLines(controller.transform.position, inRange);
         }
 
-        private HashSet<TowerController> ApplyBuffs(TowerController self)
+        private HashSet<TowerController> ApplyBuffs(TowerController self, TowerConfig.TowerLevelStats stats)
         {
             float now = Time.time;
 
+            // 使用升级传入的 range（stats.range > 0 时覆盖预制体默认值）
+            float effectiveRange = stats.range > 0f ? stats.range : buffRange;
+
             // 查找范围内的友方炮塔
-            Collider[] hits = Physics.OverlapSphere(self.transform.position, buffRange);
+            Collider[] hits = Physics.OverlapSphere(self.transform.position, effectiveRange);
 
             HashSet<TowerController> inRange = new HashSet<TowerController>();
 

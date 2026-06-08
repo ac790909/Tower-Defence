@@ -45,8 +45,8 @@ MonoBehaviour:
         slowEffect: 0
         slowAmount: 0
         slowDuration: 0
-        pierce: 0
-        maxPierceCount: 0
+        pierce: 1
+        maxPierceCount: 7
         levelMaterial: {fileID: 0}
         modelScale: 1.2
       counterAbility: 2
@@ -93,8 +93,8 @@ MonoBehaviour:
         slowEffect: 0
         slowAmount: 0
         slowDuration: 0
-        pierce: 0
-        maxPierceCount: 0
+        pierce: 1
+        maxPierceCount: 10
         levelMaterial: {fileID: 0}
         modelScale: 1.8
       counterAbility: 0
