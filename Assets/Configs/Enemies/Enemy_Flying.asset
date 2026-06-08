@@ -22,7 +22,7 @@ MonoBehaviour:
   damageToBase: 1
   modelPrefab: {fileID: 9082610798359236079, guid: 67e9df0369c1da74b889f0d966e873f0, type: 3}
   deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
-  modelScale: {x: 1, y: 1, z: 1}
+  modelScale: {x: 1.5, y: 1.5, z: 1.5}
   materialOverride: {fileID: 0}
   isFlying: 1
   flyHeight: 3
