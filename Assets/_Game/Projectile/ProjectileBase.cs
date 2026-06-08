@@ -81,12 +81,20 @@ namespace TowerDefense.Projectile
         {
             if (target == null || !target.gameObject.activeInHierarchy)
             {
-                // 如果目标失效但有 pierce 的下一目标，则继续追踪
+                // 目标已销毁 → 如果有穿透则找下一目标，否则销毁
                 if (pierceEffect != null && pierceEffect.GetNextTarget() != null)
                 {
                     target = pierceEffect.GetNextTarget();
                     return;
                 }
+                ReturnOrDestroy();
+                return;
+            }
+
+            // 目标已死亡但对象仍在场景中（如 Demo 中 10s 后销毁）→ 停止追踪
+            var targetEnemy = target.GetComponent<EnemyBase>();
+            if (targetEnemy != null && targetEnemy.IsDead)
+            {
                 ReturnOrDestroy();
                 return;
             }
