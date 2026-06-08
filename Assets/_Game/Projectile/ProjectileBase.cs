@@ -191,20 +191,16 @@ namespace TowerDefense.Projectile
                     effect.OnHit(ctx);
             }
 
-            // 播放命中特效 — 优先激活预制体自带的 HitEffect 子粒子（跨平台可靠）
+            // 播放命中特效 — 激活预制体自带的 HitEffect 子粒子
             Transform hitEffectChild = transform.Find("HitEffect");
             if (hitEffectChild != null)
             {
                 hitEffectChild.gameObject.SetActive(true);
-                hitEffectChild.SetParent(null);  // 脱离父级，防止父级销毁切断粒子
+                hitEffectChild.SetParent(null);
                 Destroy(hitEffectChild.gameObject, 2f);
             }
-            // 同时使用外部 hitEffect 预制体（各塔独立配置，如加农炮的 Floball）
-            if (hitEffect != null)
-            {
-                var fx = Instantiate(hitEffect, transform.position, Quaternion.identity);
-                Destroy(fx, 2f);
-            }
+            // 低多边形风格命中粒子（平色，无2D纹理）
+            SpawnHitParticles(transform.position);
 
             if (hitSound != null)
             {
@@ -249,70 +245,51 @@ namespace TowerDefense.Projectile
         }
 
         /// <summary>根据弹道名称生成对应的击中特效</summary>
-        private GameObject SpawnHitEffect(string projName, Vector3 pos)
+        private void SpawnHitParticles(Vector3 pos)
         {
-#if UNITY_EDITOR
-            string path = null;
-            float scale = 0.5f;
-            if (projName.Contains("Arrow"))
-            {
-                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Glowing orbs.prefab";
-                scale = 0.35f;
-            }
-            else if (projName.Contains("Cannon"))
-            {
-                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Fireball.prefab";
-                scale = 0.4f;
-            }
-            else if (projName.Contains("Magic"))
-            {
-                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Dard magic shoot.prefab";
-                scale = 0.4f;
-            }
-            else if (projName.Contains("Sniper"))
-            {
-                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Glowing orbs.prefab";
-                scale = 0.25f;
-            }
-            else if (projName.Contains("Ice"))
-            {
-                path = "Assets/ErbGameArt/Fantasy effects pack/Prefabs/Ice arrow.prefab";
-                scale = 0.4f;
-            }
-            if (path != null)
-            {
-                var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (prefab != null)
-                {
-                    var go = Instantiate(prefab, pos, Quaternion.identity);
-                    go.transform.localScale = Vector3.one * scale;
-                    var anim = go.GetComponent<Animation>();
-                    if (anim != null) anim.wrapMode = WrapMode.Once;
-                    return go;
-                }
-            }
-#endif
-            return SpawnFallbackHitEffect(pos);
-        }
+            string projName = gameObject.name.Replace("(Clone)", "").Trim();
 
-        private GameObject SpawnFallbackHitEffect(Vector3 pos)
-        {
-            var go = new GameObject("HitSpark");
+            Color color;
+            int count;
+            float size;
+            float lifetime;
+
+            if (projName.Contains("Arrow"))
+                { color = new Color(1f, 0.75f, 0.2f); count = 8; size = 0.12f; lifetime = 0.3f; }
+            else if (projName.Contains("Cannon"))
+                { color = new Color(1f, 0.4f, 0.1f); count = 12; size = 0.2f; lifetime = 0.4f; }
+            else if (projName.Contains("Ice"))
+                { color = new Color(0.4f, 0.7f, 1f); count = 8; size = 0.12f; lifetime = 0.3f; }
+            else if (projName.Contains("Magic"))
+                { color = new Color(0.6f, 0.3f, 1f); count = 10; size = 0.14f; lifetime = 0.35f; }
+            else if (projName.Contains("Sniper"))
+                { color = new Color(0.5f, 0.8f, 1f); count = 6; size = 0.08f; lifetime = 0.3f; }
+            else
+                { color = new Color(0.7f, 0.7f, 0.7f); count = 6; size = 0.1f; lifetime = 0.3f; }
+
+            var go = new GameObject("HitParticles");
             go.transform.position = pos;
             var ps = go.AddComponent<ParticleSystem>();
             var main = ps.main;
-            main.startColor = new Color(1f, 0.95f, 0.7f, 0.9f);
-            main.startSize = 0.08f;
-            main.startLifetime = 0.25f;
-            main.maxParticles = 6;
+            main.startColor = color;
+            main.startSize = size;
+            main.startLifetime = lifetime;
+            main.maxParticles = count + 4;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.playOnAwake = true;
             var emit = ps.emission;
-            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 5) });
+            emit.enabled = true;
+            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)count) });
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.1f;
-            Destroy(go, 0.5f);
-            return go;
+            shape.radius = 0.15f;
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(-2f, 2f);
+            vel.y = new ParticleSystem.MinMaxCurve(0f, 3f);
+            vel.z = new ParticleSystem.MinMaxCurve(-2f, 2f);
+            Destroy(go, lifetime + 0.1f);
         }
     }
 }

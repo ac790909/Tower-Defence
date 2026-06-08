@@ -113,11 +113,10 @@ namespace TowerDefense.Tower
                 towerConfig.attackStrategy.Execute(this, currentTarget, effectiveStats);
                 fireCooldownTimer = 1f / effectiveStats.fireRate;
 
-                // 炮口闪光（前置已全部清除不存在的 POLYGON 引用）
-                if (towerConfig.muzzleFlashPrefab != null && towerBase.FirePoint != null)
+                // 低多边形风格炮口闪光（用代码粒子替代外部预制体2D纹理特效）
+                if (towerBase.FirePoint != null)
                 {
-                    var flash = Object.Instantiate(towerConfig.muzzleFlashPrefab, towerBase.FirePoint.position, towerBase.FirePoint.rotation);
-                    Object.Destroy(flash, 0.5f);
+                    SpawnMuzzleFlash(towerBase.FirePoint.position, towerConfig.attackType);
                 }
             }
         }
@@ -214,6 +213,44 @@ namespace TowerDefense.Tower
                 Gizmos.color = Color.yellow;
                 Gizmos.DrawWireSphere(transform.position, currentStats.range);
             }
+        }
+
+        /// <summary>低多边形风格炮口闪光（纯色代码粒子，无2D纹理）</summary>
+        private void SpawnMuzzleFlash(Vector3 pos, AttackType type)
+        {
+            Color color = type switch
+            {
+                AttackType.Physical => new Color(1f, 0.75f, 0.2f),  // 金色
+                AttackType.Explosive => new Color(1f, 0.4f, 0.1f),  // 橙红
+                AttackType.Magic => new Color(0.6f, 0.3f, 1f),      // 紫色
+                AttackType.Frost => new Color(0.4f, 0.7f, 1f),      // 冰蓝
+                _ => new Color(1f, 1f, 1f),
+            };
+
+            var go = new GameObject("MuzzleFlash");
+            go.transform.position = pos;
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startColor = color;
+            main.startSize = 0.1f;
+            main.startLifetime = 0.15f;
+            main.maxParticles = 10;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.playOnAwake = true;
+            var emit = ps.emission;
+            emit.enabled = true;
+            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)8) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 15f;
+            shape.radius = 0.05f;
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(-1f, 1f);
+            vel.y = new ParticleSystem.MinMaxCurve(0.5f, 2f);
+            vel.z = new ParticleSystem.MinMaxCurve(-1f, 1f);
+            Destroy(go, 0.25f);
         }
     }
 }

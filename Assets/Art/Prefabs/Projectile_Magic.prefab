@@ -14803,7 +14803,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifetime: 5
-  hitEffect: {fileID: 1105111623985532, guid: d03268a4406450646bbcdef70ee8ea3d, type: 3}
+  hitEffect: {fileID: 0}
   hitSound: {fileID: 0}
 --- !u!114 &-7268373580682516839
 MonoBehaviour:

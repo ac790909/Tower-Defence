@@ -329,16 +329,8 @@ namespace TowerDefense.Enemy
                 EconomyManager.Instance.EarnGold(_goldReward);
             EventBus.Publish(new EnemyKilledEvent { GoldReward = _goldReward, Position = transform.position });
 
-            // 死亡特效 — 使用配置预制体（带有完整的魔法阵/光环粒子）
-            if (Config != null && Config.deathEffectPrefab != null)
-            {
-                Instantiate(Config.deathEffectPrefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
-            }
-            else
-            {
-                // 回退：代码生成的粒子爆散
-                SpawnDeathParticles();
-            }
+            // 死亡特效 — 低多边形风格粒子爆散（按敌人类型区分颜色）
+            SpawnDeathParticles();
 
             ReturnToPoolOrDestroy();
         }
