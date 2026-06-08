@@ -225,12 +225,12 @@ namespace TowerDefense.Projectile
                 }
             }
 
-            // 非穿透子弹：立即返回对象池
+            // 非穿透子弹：直接销毁（不用对象池，避免 TrailRenderer GPU 缓冲延迟导致尾迹残影）
             if (pierceEffect == null)
             {
-                // 命中后禁用渲染器，防止返回池前尾迹残留一帧
-                if (meshRenderer != null) meshRenderer.enabled = false;
-                if (trailRenderer != null) { trailRenderer.Clear(); trailRenderer.enabled = false; }
+                if (trailRenderer != null) trailRenderer.Clear();
+                Destroy(gameObject);
+                return;
             }
 
             ReturnOrDestroy();
@@ -238,6 +238,7 @@ namespace TowerDefense.Projectile
 
         private void ReturnOrDestroy()
         {
+            // 穿透弹仍使用对象池（需要保持投射物状态）
             if (poolReference != null && !string.IsNullOrEmpty(poolKey))
                 poolReference.Return(poolKey, gameObject);
             else
