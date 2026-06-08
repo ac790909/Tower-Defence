@@ -19,7 +19,10 @@ namespace TowerDefense.Tower.Attack
 
             GameObject proj = Projectile.ProjectilePool.Instance != null
                 ? Projectile.ProjectilePool.Instance.Get(projPrefab.name)
-                : Object.Instantiate(projPrefab);
+                : null;
+
+            if (proj == null)
+                proj = Object.Instantiate(projPrefab, controller.FirePoint.position, controller.FirePoint.rotation);
 
             if (proj == null) return;
 

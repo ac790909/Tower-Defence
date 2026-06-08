@@ -154,6 +154,14 @@ namespace TowerDefense.Tower
 
             if (modelToUse != null)
             {
+                // 防止自嵌套：如果 modelPrefab 指向的预制体自身包含 TowerBase（即完整塔预制体），
+                // 说明不需要额外模型实例，跳过 Instantiate 避免无限递归。
+                if (modelToUse.GetComponent<TowerBase>() != null)
+                {
+                    currentModel = null;
+                    return;
+                }
+
                 currentModel = Instantiate(modelToUse, transform.position, transform.rotation, transform);
                 currentModel.transform.localScale = Vector3.one * currentStats.modelScale;
 
