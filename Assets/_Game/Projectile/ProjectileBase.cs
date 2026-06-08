@@ -121,7 +121,11 @@ namespace TowerDefense.Projectile
                 var mr = GetComponent<MeshRenderer>();
                 if (mr != null) mr.enabled = false;
                 var tr = GetComponent<TrailRenderer>();
-                if (tr != null) tr.enabled = false;
+                if (tr != null)
+                {
+                    tr.Clear();   // 立即清除尾迹轨迹
+                    tr.enabled = false;
+                }
             }
 
             var enemy = target.GetComponent<EnemyBase>();
