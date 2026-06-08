@@ -115,7 +115,8 @@ namespace TowerDefense.UI.Codex
 
         public void StartTowerDemo(CodexEntry entry)
         {
-            if (isPlaying) return;
+            // 停止任何正在运行的旧演示，清理残留对象
+            if (isPlaying) StopDemo();
             currentEntry = entry;
             isPlaying = true;
             EnsureArena();
@@ -173,7 +174,7 @@ namespace TowerDefense.UI.Codex
                     var arrowPrefab = arrowCfg != null ? arrowCfg.modelPrefab : null;
                     if (arrowPrefab != null)
                     {
-                        Vector3 friendPos = center + new Vector3(CELL, WALL_TOP_Y, 4f);
+                        Vector3 friendPos = center + new Vector3(CELL, WALL_TOP_Y, 2f);
                         var friend = Instantiate(arrowPrefab, friendPos, Quaternion.identity);
                         var friendTb = friend.GetComponent<TowerBase>();
                         if (friendTb != null)

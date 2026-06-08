@@ -162,6 +162,10 @@ namespace TowerDefense.Projectile
             if (hitEffect != null)
             {
                 impactFX = Instantiate(hitEffect, transform.position, Quaternion.identity);
+                // 加农炮爆炸特效放大，清晰展示溅射范围
+                string projName = gameObject.name.Replace("(Clone)", "").Trim();
+                if (projName.Contains("Cannon"))
+                    impactFX.transform.localScale = Vector3.one * 1.2f;
             }
             else
             {
