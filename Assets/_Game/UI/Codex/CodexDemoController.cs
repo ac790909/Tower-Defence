@@ -298,9 +298,6 @@ namespace TowerDefense.UI.Codex
                         return c;
             }
 
-            // 炮塔是否有破甲能力（升到2级选择对应分支）
-            bool hasArmorPierce = cs.Contains("破甲");
-
             // 根据攻击类型选择可以被展示的敌人（考虑塔能否杀死）
             EnemyConfig best = null;
             float bestMul = -1f;
@@ -309,8 +306,9 @@ namespace TowerDefense.UI.Codex
             {
                 if (c == null) continue;
 
-                // 跳过有装甲减伤能力的敌人（如果炮塔没有破甲）
-                if (!hasArmorPierce && HasDamageReductionAbility(c))
+                // 演示炮塔等级1，无升阶能力（CounterAbility=None）。
+                // 有伤害减免能力的敌人（ArmoredAbility）必须跳过，否则打不死。
+                if (HasDamageReductionAbility(c))
                     continue;
 
                 float mul = TowerController.GetArmorMultiplier(cfg.attackType, c.armorTypes);
