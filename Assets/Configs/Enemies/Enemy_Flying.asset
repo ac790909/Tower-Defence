@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Enemy_Flying
   m_EditorClassIdentifier: 
   enemyName: Enemy_Flying
-  displayName: "\u98DE\u9F99"
+  displayName: "\u5E7D\u6D6E"
   archetype: 3
-  description: "\u98DE\u884C\u5355\u4F4D\uFF0C\u65E0\u89C6\u5730\u9762\u969C\u788D\u7269\u3002\u53EA\u6709\u5BF9\u7A7A\u70AE\u5854\u624D\u80FD\u653B\u51FB\u5B83\u3002"
+  description: "\u5916\u661F\u98DE\u884C\u5668\uFF0C\u65E0\u89C6\u5730\u9762\u969C\u788D\u7269\u3002\u53EA\u6709\u5BF9\u7A7A\u70AE\u5854\u624D\u80FD\u653B\u51FB\u5B83\u3002"
   baseMoveSpeed: 3.9
   baseMaxHealth: 100
   goldReward: 20
