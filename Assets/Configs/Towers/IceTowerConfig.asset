@@ -43,7 +43,7 @@ MonoBehaviour:
         splashDamage: 0
         splashRadius: 0
         slowEffect: 1
-        slowAmount: 0.9
+        slowAmount: 0.3
         slowDuration: 3.5
         pierce: 0
         maxPierceCount: 0
@@ -66,7 +66,7 @@ MonoBehaviour:
         splashDamage: 0
         splashRadius: 0
         slowEffect: 1
-        slowAmount: 0.5
+        slowAmount: 0.35
         slowDuration: 2
         pierce: 0
         maxPierceCount: 0
@@ -91,7 +91,7 @@ MonoBehaviour:
         splashDamage: 1
         splashRadius: 4
         slowEffect: 1
-        slowAmount: 0.7
+        slowAmount: 0.2
         slowDuration: 3
         pierce: 0
         maxPierceCount: 0
@@ -114,7 +114,7 @@ MonoBehaviour:
         splashDamage: 0
         splashRadius: 0
         slowEffect: 1
-        slowAmount: 0.95
+        slowAmount: 0.1
         slowDuration: 4
         pierce: 0
         maxPierceCount: 0

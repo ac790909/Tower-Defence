@@ -283,14 +283,58 @@ namespace TowerDefense.UI.Codex
                 foreach (var c in database.enemyConfigs)
                     if (c != null && c.isFlying) return c;
 
-            // 根据攻击类型选择护甲乘数最高的敌人演示
+            // 如果有 counterAbility 能力（禁疗/破甲/反隐），优先选能展示该能力的敌人
+            var cs = tower.counters ?? "";
+            if (cs.Contains("禁疗"))
+            {
+                foreach (var c in database.enemyConfigs)
+                    if (c != null && (c.enemyName == "Enemy_Regen" || c.enemyName == "Enemy_Healer"))
+                        return c;
+            }
+            if (cs.Contains("反隐"))
+            {
+                foreach (var c in database.enemyConfigs)
+                    if (c != null && c.enemyName == "Enemy_Stealth")
+                        return c;
+            }
+
+            // 炮塔是否有破甲能力（升到2级选择对应分支）
+            bool hasArmorPierce = cs.Contains("破甲");
+
+            // 根据攻击类型选择可以被展示的敌人（考虑塔能否杀死）
             EnemyConfig best = null;
             float bestMul = -1f;
 
             foreach (var c in database.enemyConfigs)
             {
                 if (c == null) continue;
+
+                // 跳过有装甲减伤能力的敌人（如果炮塔没有破甲）
+                if (!hasArmorPierce && HasDamageReductionAbility(c))
+                    continue;
+
                 float mul = TowerController.GetArmorMultiplier(cfg.attackType, c.armorTypes);
+
+                // 检查炮塔能否在合理时间内击杀此敌人
+                var stats = cfg.GetStats(1);
+                if (stats != null && stats.damage > 0)
+                {
+                    float expectedDamage = stats.damage * mul;
+                    // 链式攻击（特斯拉）：算链击总伤害 = damage * (1 + 0.8 + 0.64 + ...) ≈ 5x
+                    if (cfg.attackStrategy != null && !cfg.attackStrategy.RequiresProjectile
+                        && cfg.attackStrategy.strategyName != null && cfg.attackStrategy.strategyName.Contains("链式"))
+                    {
+                        int chain = (stats.maxPierceCount > 0) ? stats.maxPierceCount : 5;
+                        float chainTotal = 0f;
+                        for (int i = 0; i < chain; i++)
+                            chainTotal += Mathf.Pow(0.8f, i);
+                        expectedDamage *= chainTotal;
+                    }
+                    // 如果预计伤害不足以击杀敌人，降低优先级
+                    if (expectedDamage < c.baseMaxHealth * 0.6f)
+                        mul *= 0.5f; // 大幅降低权重
+                }
+
                 if (mul > bestMul)
                 {
                     bestMul = mul;
@@ -298,21 +342,42 @@ namespace TowerDefense.UI.Codex
                 }
             }
 
-            // 如果有 counterAbility 能力（禁疗/破甲），优先选能展示该能力的敌人
-            var cs = tower.counters ?? "";
-            if (cs.Contains("禁疗") || cs.Contains("反隐"))
+            // 如果最佳目标仍然打不过，回退到 Basic
+            if (best != null)
             {
-                foreach (var c in database.enemyConfigs)
+                var stats = cfg.GetStats(1);
+                if (stats != null && stats.damage > 0)
                 {
-                    if (c == null) continue;
-                    if (cs.Contains("禁疗") && (c.enemyName == "Enemy_Regen" || c.enemyName == "Enemy_Healer"))
-                        return c;
-                    if (cs.Contains("反隐") && c.enemyName == "Enemy_Stealth")
-                        return c;
+                    float mul = TowerController.GetArmorMultiplier(cfg.attackType, best.armorTypes);
+                    float dmgPerHit = stats.damage * mul;
+                    // 链式攻击特殊计算
+                    if (cfg.attackStrategy != null && !cfg.attackStrategy.RequiresProjectile
+                        && cfg.attackStrategy.strategyName != null && cfg.attackStrategy.strategyName.Contains("链式"))
+                    {
+                        int chain = (stats.maxPierceCount > 0) ? stats.maxPierceCount : 5;
+                        dmgPerHit = 0f;
+                        for (int i = 0; i < chain; i++)
+                            dmgPerHit += stats.damage * mul * Mathf.Pow(0.8f, i);
+                    }
+                    if (dmgPerHit < best.baseMaxHealth * 0.5f)
+                        return FallbackEnemy();
                 }
             }
 
             return best ?? FallbackEnemy();
+        }
+
+        /// <summary>检查敌人是否有伤害减免能力（装甲能力）</summary>
+        private bool HasDamageReductionAbility(EnemyConfig cfg)
+        {
+            if (cfg.abilityPrefabs == null || cfg.abilityPrefabs.Length == 0) return false;
+            // 检查能力预制体名称是否包含 "Armored"
+            foreach (var prefab in cfg.abilityPrefabs)
+            {
+                if (prefab != null && prefab.name != null && prefab.name.Contains("Armored"))
+                    return true;
+            }
+            return false;
         }
 
         private EnemyConfig FallbackEnemy()
