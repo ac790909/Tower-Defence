@@ -34,9 +34,9 @@ namespace TowerDefense.Tower.Attack
         {
             if (controller == null) return;
 
-            // 增益塔自身光环（首次执行时创建）
-            if (selfVisual == null && controller.transform != null)
-                selfVisual = CreateSelfAura(controller.transform);
+            // 增益塔自身光环（首次执行时用预制体创建）
+            if (selfVisual == null && controller.transform != null && selfBuffPrefab != null)
+                selfVisual = Object.Instantiate(selfBuffPrefab, controller.transform.position, Quaternion.identity, controller.transform);
 
             ApplyBuffs(controller, stats);
         }
@@ -96,31 +96,6 @@ namespace TowerDefense.Tower.Attack
                     friendlyVisuals.Remove(tc);
                 }
             }
-        }
-
-        /// <summary>增益塔自身低多边形光环（上升粒子）</summary>
-        private GameObject CreateSelfAura(Transform parent)
-        {
-            var go = new GameObject("BuffSelfAura");
-            go.transform.SetParent(parent);
-            go.transform.localPosition = Vector3.zero;
-
-            var ps = go.AddComponent<ParticleSystem>();
-            var main = ps.main;
-            main.startColor = new Color(1f, 0.85f, 0.2f, 0.5f);
-            main.startSize = 0.08f;
-            main.startLifetime = 1.2f;
-            main.maxParticles = 10;
-            main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            main.playOnAwake = true;
-            var emit = ps.emission;
-            emit.enabled = true;
-            emit.rateOverTime = 4f;
-            var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.3f;
-            shape.radiusThickness = 0.2f;
-            return go;
         }
 
         public float GetDamageMultiplier(TowerController controller)

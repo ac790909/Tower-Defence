@@ -18,4 +18,4 @@ MonoBehaviour:
   fireRateMultiplier: 1.15
   buffInterval: 1
   friendlyBuffPrefab: {fileID: 1361995951083618, guid: acd1463ce2d63c34daa4daaaaab28fe4, type: 3}
-  selfBuffPrefab: {fileID: 0}
+  selfBuffPrefab: {fileID: 1684764806622204, guid: 3822f73d30b33274cbe39de907c35d29, type: 3}
