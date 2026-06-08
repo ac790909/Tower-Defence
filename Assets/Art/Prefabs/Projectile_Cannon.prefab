@@ -14736,6 +14736,7 @@ GameObject:
   - component: {fileID: 6741028940302139270}
   - component: {fileID: 7919535037750516825}
   - component: {fileID: 7293221256979554438}
+  - component: {fileID: 3657699224117377361}
   m_Layer: 0
   m_Name: Projectile_Cannon
   m_TagString: Untagged
@@ -14965,6 +14966,20 @@ TrailRenderer:
   m_Autodestruct: 1
   m_Emitting: 1
   m_ApplyActiveColorSpace: 1
+--- !u!114 &3657699224117377361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3565142586616871605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86162dc4c528af249bf41e6072e1e666, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  slowAmount: 0.5
+  duration: 2
 --- !u!1 &5109112836910948530
 GameObject:
   m_ObjectHideFlags: 0

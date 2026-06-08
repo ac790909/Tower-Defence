@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerName: "\u72D9\u51FB\u5854"
   towerType: Sniper
-  description: "\u6700\u8FDC\u5C04\u7A0B\uFF0C\u5355\u53D1\u4F24\u5BB3\u6700\u9AD8\u7684\u70AE\u5854\u3002\u5347\u7EA7\u83B7\u5F97\u7834\u7532\u80FD\u529B\uFF0C\u662FBoss\u548C\u88C5\u7532\u5355\u4F4D\u7684\u7EC8\u7ED3\u8005\u3002"
+  description: "\u6700\u8FDC\u5C04\u7A0B\uFF0C\u5355\u53D1\u4F24\u5BB3\u6700\u9AD8\u7684\u70AE\u5854\u3002\u5347\u7EA7\u83B7\u5F97\u7834\u7532\u548C\u7A7F\u900F\u80FD\u529B\uFF0C\u662F\u8F7B\u7532\u5355\u4F4D\u548C\u5BC6\u96C6\u654C\u9635\u7684\u7EC8\u7ED3\u8005\u3002"
   modelPrefab: {fileID: 3275840098031450935, guid: 9d5e8b0daf7c6694c9e5dc0f6e4972e7, type: 3}
   buildCost: 120
   attackStrategy: {fileID: 11400000, guid: e549e7b926ae89b48b609fcabd8a18bc, type: 2}

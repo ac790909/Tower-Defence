@@ -19,6 +19,11 @@ namespace TowerDefense.Projectile
         private AttackType attackType;
         private Tower.CounterAbility counters;
 
+        // 效果参数 — 由攻击策略从 TowerLevelStats 传入（覆盖预制体默认值）
+        private float splashRadius;
+        private float slowAmount;
+        private float slowDuration;
+
         // 效果组件缓存（自动收集）
         private List<IProjectileEffect> effects;
         private PierceEffect pierceEffect;  // 特殊处理：穿透需要重新寻的目标
@@ -44,15 +49,19 @@ namespace TowerDefense.Projectile
         }
 
         /// <summary>
-        /// 简化的初始化方法（推荐使用）
+        /// 初始化方法（推荐使用）
         /// </summary>
-        public void Initialize(Transform target, int damage, float speed, AttackType attackType = AttackType.Physical, Tower.CounterAbility counters = Tower.CounterAbility.None)
+        public void Initialize(Transform target, int damage, float speed, AttackType attackType = AttackType.Physical, Tower.CounterAbility counters = Tower.CounterAbility.None,
+            float splashRadius = 0f, float slowAmount = 0f, float slowDuration = 0f)
         {
             this.target = target;
             this.damage = damage;
             this.speed = speed;
             this.attackType = attackType;
             this.counters = counters;
+            this.splashRadius = splashRadius;
+            this.slowAmount = slowAmount;
+            this.slowDuration = slowDuration;
 
             poolReference = ProjectilePool.Instance;
             if (poolReference != null)
@@ -60,28 +69,6 @@ namespace TowerDefense.Projectile
 
             StopAllCoroutines();
             StartCoroutine(AutoDestroy());
-        }
-
-        /// <summary>
-        /// 旧的 10 参数初始化（向后兼容 — 不添加新效果，默认通过组件自动生效）
-        /// </summary>
-        public void Initialize(
-            Transform target,
-            int damage,
-            float speed,
-            bool splashDamage,
-            float splashRadius,
-            bool slowEffect,
-            float slowAmount,
-            float slowDuration,
-            bool pierce,
-            int maxPierceCount)
-        {
-            Initialize(target, damage, speed, AttackType.Physical, Tower.CounterAbility.None);
-
-            // 如果预制体上没有对应的效果组件，但旧参数要求这些效果，
-            // 说明是旧预制体，效果已通过组件附加在预制体上，无需额外操作。
-            // 新预制体应直接附加效果组件。
         }
 
         private IEnumerator AutoDestroy()
@@ -156,7 +143,10 @@ namespace TowerDefense.Projectile
                 damage = finalDamage,
                 projectileOwner = gameObject,
                 hitPoint = transform.position,
-                enemyLayer = -1  // 效果中使用自己的 LayerMask
+                enemyLayer = -1,
+                splashRadius = this.splashRadius,
+                slowAmount = this.slowAmount,
+                slowDuration = this.slowDuration,
             };
 
             // 执行所有效果组件

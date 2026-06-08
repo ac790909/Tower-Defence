@@ -8,14 +8,15 @@ namespace TowerDefense.Projectile.Effects
     /// </summary>
     public class SplashEffect : MonoBehaviour, IProjectileEffect
     {
-        [SerializeField] private float radius = 3f;
-        [SerializeField] private LayerMask enemyLayer = -1;
+        [SerializeField] private float radius = 3f;  // 预制体默认值（无升级数据时使用）
 
         public string DisplayName => $"溅射 ({radius}m)";
 
         public void OnHit(HitContext context)
         {
-            Collider[] hits = Physics.OverlapSphere(context.hitPoint, radius, context.enemyLayer);
+            // 使用升级传入的 radius（context.splashRadius > 0 时覆盖预制体默认值）
+            float finalRadius = context.splashRadius > 0f ? context.splashRadius : radius;
+            Collider[] hits = Physics.OverlapSphere(context.hitPoint, finalRadius, context.enemyLayer);
             HashSet<int> hitIds = new HashSet<int>();
 
             foreach (var col in hits)

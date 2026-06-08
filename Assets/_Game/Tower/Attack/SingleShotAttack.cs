@@ -32,7 +32,10 @@ namespace TowerDefense.Tower.Attack
             var projectile = proj.GetComponent<Projectile.ProjectileBase>();
             if (projectile != null)
             {
-                projectile.Initialize(target, stats.damage, stats.projectileSpeed, controller.TowerAttackType, controller.ActiveCounters);
+                float sr = stats.splashDamage ? stats.splashRadius : 0f;
+                float sa = stats.slowEffect ? stats.slowAmount : 0f;
+                float sd = stats.slowEffect ? stats.slowDuration : 0f;
+                projectile.Initialize(target, stats.damage, stats.projectileSpeed, controller.TowerAttackType, controller.ActiveCounters, sr, sa, sd);
             }
 
             // 播放攻击音效

@@ -12,6 +12,11 @@ namespace TowerDefense.Projectile.Effects
         public GameObject projectileOwner;
         public Vector3 hitPoint;
         public LayerMask enemyLayer;
+
+        // 升级属性 — 由 ProjectileBase 从 TowerLevelStats 传入（覆盖预制体默认值）
+        public float splashRadius;
+        public float slowAmount;
+        public float slowDuration;
     }
 
     /// <summary>

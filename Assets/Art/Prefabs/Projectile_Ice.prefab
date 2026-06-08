@@ -5004,6 +5004,7 @@ GameObject:
   - component: {fileID: 9072338544572711423}
   - component: {fileID: 2138459225127819282}
   - component: {fileID: 3963671945411257924}
+  - component: {fileID: 5934837369444782275}
   m_Layer: 0
   m_Name: Projectile_Ice
   m_TagString: Untagged
@@ -5231,6 +5232,19 @@ TrailRenderer:
   m_Autodestruct: 1
   m_Emitting: 1
   m_ApplyActiveColorSpace: 1
+--- !u!114 &5934837369444782275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1382883841987250940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab33c9d46844a0941a6f646e567ee27a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  radius: 3
 --- !u!1 &4885721029998820588
 GameObject:
   m_ObjectHideFlags: 0

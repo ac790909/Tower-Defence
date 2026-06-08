@@ -7,7 +7,7 @@ namespace TowerDefense.Projectile.Effects
     /// </summary>
     public class SlowEffect : MonoBehaviour, IProjectileEffect
     {
-        [SerializeField] private float slowAmount = 0.5f;   // 减速百分比（0.5 = 减半速度）
+        [SerializeField] private float slowAmount = 0.5f;   // 预制体默认值（无升级数据时使用）
         [SerializeField] private float duration = 2f;
 
         public string DisplayName => $"减速 {slowAmount * 100:F0}%";
@@ -15,10 +15,13 @@ namespace TowerDefense.Projectile.Effects
         public void OnHit(HitContext context)
         {
             if (context.target == null) return;
+            // 使用升级传入的值（context.slowAmount > 0 时覆盖预制体默认值）
+            float amt = context.slowAmount > 0f ? context.slowAmount : slowAmount;
+            float dur = context.slowDuration > 0f ? context.slowDuration : duration;
             var enemy = context.target.GetComponent<Enemy.EnemyBase>();
             if (enemy != null)
             {
-                enemy.ApplySlow(slowAmount, duration);
+                enemy.ApplySlow(amt, dur);
                 // 减速视觉 — 冰环
                 SpawnSlowRing(context.hitPoint, duration);
             }
