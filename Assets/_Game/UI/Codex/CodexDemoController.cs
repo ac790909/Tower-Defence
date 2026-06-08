@@ -158,6 +158,7 @@ namespace TowerDefense.UI.Codex
             {
                 Vector3 towerPos = center + new Vector3(-CELL, WALL_TOP_Y, 3f);
                 spawnedTower = Instantiate(entry.towerConfig.modelPrefab, towerPos, Quaternion.identity);
+                spawnedTower.tag = "Tower";
 
                 var tb = spawnedTower.GetComponent<TowerBase>();
                 if (tb != null)
@@ -176,6 +177,7 @@ namespace TowerDefense.UI.Codex
                     {
                         Vector3 friendPos = center + new Vector3(CELL, WALL_TOP_Y, 1f);
                         var friend = Instantiate(arrowPrefab, friendPos, Quaternion.identity);
+                        friend.tag = "Tower";
                         var friendTb = friend.GetComponent<TowerBase>();
                         if (friendTb != null)
                         {

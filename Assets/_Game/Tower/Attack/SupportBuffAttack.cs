@@ -22,14 +22,15 @@ namespace TowerDefense.Tower.Attack
 
         public override bool RequiresProjectile => false;
 
-        // 记录当前受影响的炮塔，用于 Buff 过期清理
+        // 记录当前受影响的炮塔，用于 Buff 过期清理 + 护盾特效
         private Dictionary<TowerController, float> buffedTowers = new Dictionary<TowerController, float>();
+        private Dictionary<TowerController, GameObject> buffedVisuals = new Dictionary<TowerController, GameObject>();
 
         public override void Execute(TowerController controller, Transform target, TowerConfig.TowerLevelStats stats)
         {
             if (controller == null) return;
             var inRange = ApplyBuffs(controller, stats);
-            // 每次 buff 脉冲时绘制连接线
+            // 每次 buff 脉冲时绘制连接线（持续更久确保可见）
             DrawBuffLines(controller.transform.position, inRange);
         }
 
@@ -62,9 +63,14 @@ namespace TowerDefense.Tower.Attack
 
                 if (!buffedTowers.ContainsKey(targetController))
                 {
-                    // 新 Buff：直接设置 TowerController 上的倍率
+                    // 新 Buff：设置倍率
                     targetController.BuffDamageMultiplier = effectiveDmgMult;
                     targetController.BuffFireRateMultiplier = effectiveRateMult;
+
+                    // 在被增益的友方塔上生成护盾环绕特效
+                    var shield = CreateBuffShield(col.transform);
+                    if (shield != null)
+                        buffedVisuals[targetController] = shield;
                 }
                 buffedTowers[targetController] = now + buffInterval + 1f;
             }
@@ -81,9 +87,44 @@ namespace TowerDefense.Tower.Attack
                 tc.BuffDamageMultiplier = 1f;
                 tc.BuffFireRateMultiplier = 1f;
                 buffedTowers.Remove(tc);
+
+                // 清理护盾特效
+                if (buffedVisuals.ContainsKey(tc))
+                {
+                    Object.Destroy(buffedVisuals[tc]);
+                    buffedVisuals.Remove(tc);
+                }
             }
 
             return inRange;
+        }
+
+        /// <summary>在被增益塔上生成低多边形护盾环绕效果（无2D纹理）</summary>
+        private GameObject CreateBuffShield(Transform targetTower)
+        {
+            var go = new GameObject("BuffShield");
+            go.transform.SetParent(targetTower);
+            go.transform.localPosition = Vector3.zero;
+
+            // 快速旋转的粒子环
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startColor = new Color(1f, 0.85f, 0.3f, 0.6f);
+            main.startSize = 0.15f;
+            main.startLifetime = 1.5f;
+            main.maxParticles = 12;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.playOnAwake = true;
+            var emit = ps.emission;
+            emit.enabled = true;
+            emit.rateOverTime = 8f;
+            emit.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)8) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.6f;
+            shape.arc = 360f;
+            shape.radiusThickness = 0.1f;
+            return go;
         }
 
         /// <summary>绘制 Buff 连接线 — 从增益塔到每个被增益的友方炮塔</summary>
@@ -99,14 +140,14 @@ namespace TowerDefense.Tower.Attack
                 lr.positionCount = 2;
                 lr.SetPosition(0, origin + Vector3.up * 0.5f);
                 lr.SetPosition(1, tc.transform.position + Vector3.up * 1f);
-                lr.startWidth = 0.06f;
-                lr.endWidth = 0.02f;
-                lr.startColor = new Color(1f, 0.9f, 0.3f, 0.7f);
-                lr.endColor = new Color(1f, 0.7f, 0.1f, 0.3f);
+                lr.startWidth = 0.08f;
+                lr.endWidth = 0.04f;
+                lr.startColor = new Color(1f, 0.9f, 0.3f, 0.8f);
+                lr.endColor = new Color(1f, 0.7f, 0.1f, 0.4f);
                 var mat = new Material(Shader.Find("Sprites/Default"));
-                mat.color = new Color(1f, 0.9f, 0.3f, 0.6f);
+                mat.color = new Color(1f, 0.9f, 0.3f, 0.7f);
                 lr.material = mat;
-                Object.Destroy(go, 0.3f);
+                Object.Destroy(go, 1.2f);
             }
         }
 

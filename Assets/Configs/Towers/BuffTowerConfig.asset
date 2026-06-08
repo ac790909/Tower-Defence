@@ -26,7 +26,7 @@ MonoBehaviour:
   upgradeSound: {fileID: 0}
   buildEffectPrefab: {fileID: 7938384439400024403, guid: b6e54acc881a03c4a9719b161a25a3e3, type: 3}
   upgradeEffectPrefab: {fileID: 1684764806622204, guid: 3822f73d30b33274cbe39de907c35d29, type: 3}
-  auraPrefab: {fileID: 1361995951083618, guid: acd1463ce2d63c34daa4daaaaab28fe4, type: 3}
+  auraPrefab: {fileID: 0}
   muzzleFlashPrefab: {fileID: 0}
   upgradeTree:
   - levelName: "Lv.1 \u2192 Lv.2"
