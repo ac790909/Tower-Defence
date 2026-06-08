@@ -14823,7 +14823,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifetime: 5
-  hitEffect: {fileID: 1390970239964818, guid: 1e410ee1c03555a44b7d83b23405c806, type: 3}
+  hitEffect: {fileID: 1427244075889090, guid: 5ada718ad8eefc341a11217c754bc91a, type: 3}
   hitSound: {fileID: 0}
 --- !u!114 &6741028940302139270
 MonoBehaviour:
@@ -14838,9 +14838,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   radius: 3
-  enemyLayer:
-    serializedVersion: 2
-    m_Bits: 4294967295
 --- !u!114 &7919535037750516825
 MonoBehaviour:
   m_ObjectHideFlags: 0

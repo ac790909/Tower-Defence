@@ -196,8 +196,7 @@ namespace TowerDefense.Projectile
             {
                 var fx = Instantiate(hitEffect, transform.position, Quaternion.identity);
                 string projName = gameObject.name.Replace("(Clone)", "").Trim();
-                if (projName.Contains("Cannon"))
-                    fx.transform.localScale = Vector3.one * 1.2f;
+                // 加农炮命中特效改在 prefab 的 hitEffect 字段设置，这里不做特殊处理
                 Destroy(fx, 2f);
             }
             else
