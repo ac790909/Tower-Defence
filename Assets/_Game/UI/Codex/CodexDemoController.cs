@@ -111,7 +111,7 @@ namespace TowerDefense.UI.Codex
             return go;
         }
 
-        private Camera mainCam;
+        private UnityEngine.Camera mainCam;
         private Transform mainCamTransform;
         private Vector3 savedCamPos;
         private Quaternion savedCamRot;
@@ -419,7 +419,7 @@ namespace TowerDefense.UI.Codex
 
         private void SaveCameraState()
         {
-            mainCam = Camera.main;
+            mainCam = UnityEngine.Camera.main;
             if (mainCam == null) { savedCamState = false; return; }
             mainCamTransform = mainCam.transform;
             savedCamPos = mainCamTransform.position;
