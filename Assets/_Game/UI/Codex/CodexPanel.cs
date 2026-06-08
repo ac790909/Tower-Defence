@@ -263,27 +263,14 @@ namespace TowerDefense.UI.Codex
             if (previewImage != null) previewImage.texture = null;
         }
 
-        private void EnsureDemo()
-        {
-            if (demo == null) { var dg = new GameObject("CodexDemo"); demo = dg.AddComponent<CodexDemoController>(); demo.database = database; }
-        }
-
-        public System.Action OnBeforeDemo;
-        public System.Action OnAfterDemo;
-
         private void OnAttackDemo()
         {
             if (currentEntry == null || !currentEntry.IsTower) return;
-            EnsureDemo();
+            // 设置跨场景传递条目 + 返回场景名
+            DemoEntry.PendingEntry = currentEntry;
+            DemoEntry.ReturnSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             Hide();
-            // 通知外部（如 MainMenu）隐藏覆盖层，让演示竞技场可见
-            OnBeforeDemo?.Invoke();
-            demo.OnDemoComplete = () =>
-            {
-                if (!IsVisible) Show();
-                OnAfterDemo?.Invoke();
-            };
-            demo.StartTowerDemo(currentEntry);
+            UnityEngine.SceneManagement.SceneManager.LoadScene("DemoArena");
         }
 
         // ── UI 辅助 ──

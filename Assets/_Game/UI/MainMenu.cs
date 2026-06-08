@@ -2,7 +2,6 @@
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TowerDefense.UI.Codex;
-using TowerDefense.Core;
 
 namespace TowerDefense.UI
 {
@@ -15,7 +14,6 @@ namespace TowerDefense.UI
 
         private CodexPanel codexPanel;
         private AchievementPanel achievementPanel;
-        private Canvas mainCanvas;
 
         private void Start()
         {
@@ -105,14 +103,6 @@ namespace TowerDefense.UI
                     System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
                 if (field != null && codexDatabase != null)
                     field.SetValue(codexPanel, codexDatabase);
-
-                // 缓存主 Canvas 引用（ScreenSpaceOverlay 会遮挡演示竞技场）
-                if (mainCanvas == null)
-                    mainCanvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>() ?? FindObjectOfType<Canvas>();
-
-                // Attack Demo 时隐藏主菜单 Canvas 让演示可见，完成后恢复
-                codexPanel.OnBeforeDemo = () => { if (mainCanvas != null) mainCanvas.gameObject.SetActive(false); };
-                codexPanel.OnAfterDemo = () => { if (mainCanvas != null) mainCanvas.gameObject.SetActive(true); };
             }
             codexPanel.Show();
         }
