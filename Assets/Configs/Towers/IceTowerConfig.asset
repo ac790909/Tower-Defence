@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerName: "\u51B0\u971C\u5854"
   towerType: Ice
-  description: "\u5F3A\u529B\u51CF\u901F\u63A7\u573A\u70AE\u5854\uFF0C\u8BA9\u654C\u4EBA\u5BF8\u6B65\u96BE\u884C\u3002\u65E0\u6CD5\u5BF9\u7A7A\uFF0C\u5FC5\u987B\u642D\u914D\u5176\u4ED6\u70AE\u5854\u5E94\u5BF9\u98DE\u9F99\u3002"
+  description: "\u5F3A\u529B\u51CF\u901F\u63A7\u573A\u70AE\u5854\uFF0C\u8BA9\u654C\u4EBA\u5BF8\u6B65\u96BE\u884C\u3002\u65E0\u6CD5\u5BF9\u7A7A\uFF0C\u5FC5\u987B\u642D\u914D\u5176\u4ED6\u70AE\u5854\u5E94\u5BF9\u5E7D\u6D6E\u3002"
   modelPrefab: {fileID: 8550870908241760543, guid: cf29999d0d02c604f9a0585d1192894c, type: 3}
   buildCost: 70
   attackStrategy: {fileID: 11400000, guid: e549e7b926ae89b48b609fcabd8a18bc, type: 2}
