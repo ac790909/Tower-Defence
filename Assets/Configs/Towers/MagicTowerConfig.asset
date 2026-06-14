@@ -32,7 +32,7 @@ MonoBehaviour:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
     - branchName: "\u7A7F\u900F\u5F39"
-      description: "\u7A7F\u900F\u6B21\u6570+\u51CF\u901F + \u7981\u7597"
+      description: "\u7A7F\u900F5\u6B21+\u51CF\u901F3\u79D2 \u2192 \u83B7\u5F97\u3010\u7981\u7597\u3011\uFF1A\u547D\u4E2D\u654C\u4EBA5\u79D2\u5185\u65E0\u6CD5\u88AB\u6CBB\u7597"
       icon: {fileID: 0}
       costOverride: 90
       stats:
@@ -55,7 +55,7 @@ MonoBehaviour:
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
     - branchName: "\u5965\u672F\u51B2\u51FB"
-      description: "\u4F24\u5BB3\u5927\u5E45\u63D0\u5347"
+      description: "\u4F24\u5BB3\u5927\u5E45\u63D0\u5347\u81F340\uFF0C\u65E0\u7279\u6B8A\u80FD\u529B"
       icon: {fileID: 0}
       costOverride: 90
       stats:
@@ -80,7 +80,7 @@ MonoBehaviour:
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
     - branchName: "\u591A\u91CD\u7A7F\u900F"
-      description: "\u66F4\u591A\u7A7F\u900F+\u51CF\u901F + \u53CD\u9690"
+      description: "\u7A7F\u900F8\u6B21+\u51CF\u901F3\u79D2 \u2192 \u83B7\u5F97\u3010\u53CD\u9690\u3011\uFF1A\u53EF\u53D1\u73B0\u5E76\u653B\u51FB\u9690\u8EAB\u5355\u4F4D"
       icon: {fileID: 0}
       costOverride: 170
       stats:
@@ -103,7 +103,7 @@ MonoBehaviour:
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
     - branchName: "\u5965\u672F\u7206\u7834"
-      description: "\u6781\u9AD8\u5355\u4F53\u4F24\u5BB3"
+      description: "\u6781\u9AD8\u5355\u4F53\u4F24\u5BB360\uFF0C\u653E\u5F03\u7A7F\u900F\u548C\u51CF\u901F\u7684\u7EAF\u7CB9\u8F93\u51FA"
       icon: {fileID: 0}
       costOverride: 170
       stats:
