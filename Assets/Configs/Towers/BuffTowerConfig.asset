@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerName: "\u589E\u76CA\u5854"
   towerType: Buff
-  description: "\u4E0D\u76F4\u63A5\u653B\u51FB\uFF0C\u4E3A\u53CB\u65B9\u70AE\u5854\u63D0\u4F9B\u653B\u901F\u548C\u4F24\u5BB3\u52A0\u6210\u3002Lv.2\u9009\u62E9\u5F3A\u5316\u589E\u76CA\u6548\u679C\u6216\u6269\u5927\u5F71\u54CD\u8303\u56F4\uFF1BLv.3\u4E13\u653B\u6781\u81F4\u653B\u901F\u6216\u5168\u5C5E\u6027\u5747\u8861\u3002\u81EA\u8EAB\u96F6\u8F93\u51FA\uFF0C\u5FC5\u987B\u642D\u914D\u653B\u51FB\u578B\u70AE\u5854\u4F7F\u7528\u3002"
+  description: "\u4E0D\u76F4\u63A5\u653B\u51FB\uFF0C\u4E3A\u53CB\u65B9\u70AE\u5854\u63D0\u4F9B\u653B\u901F\u548C\u4F24\u5BB3\u52A0\u6210\u3002\u81EA\u8EAB\u96F6\u8F93\u51FA\uFF0C\u5FC5\u987B\u642D\u914D\u653B\u51FB\u578B\u70AE\u5854\u4F7F\u7528\u3002"
   modelPrefab: {fileID: 4737953817960343781, guid: 268aff8f10b889246b9b18552b91c3f7, type: 3}
   buildCost: 100
   attackStrategy: {fileID: 11400000, guid: 40ac96e00822e0443a73634a3c69040a, type: 2}
@@ -32,7 +32,7 @@ MonoBehaviour:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
     - branchName: "\u5F3A\u5316"
-      description: "\u589E\u76CA\u6548\u679C\u589E\u5F3A\uFF1A\u4F24\u5BB3+40%\uFF0C\u653B\u901F+20%\uFF08\u539F+20%/+15%\uFF09"
+      description: "\u8303\u56F47m \u589E\u4F24+40% \u653B\u901F+20%"
       icon: {fileID: 0}
       costOverride: 100
       stats:
@@ -55,7 +55,7 @@ MonoBehaviour:
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
     - branchName: "\u8303\u56F4"
-      description: "\u589E\u76CA\u8303\u56F4\u6269\u5927\u81F310m\uFF08\u539F6m\uFF09\uFF0C\u8986\u76D6\u66F4\u591A\u53CB\u65B9\u70AE\u5854"
+      description: "\u8303\u56F410m \u589E\u4F24+20% \u653B\u901F+15%"
       icon: {fileID: 0}
       costOverride: 100
       stats:
@@ -80,7 +80,7 @@ MonoBehaviour:
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
     - branchName: "\u72C2\u70ED"
-      description: "\u6781\u81F4\u653B\u901F\u52A0\u6210\uFF1A\u4F24\u5BB3+20%\uFF0C\u653B\u901F+60%\uFF0C\u8BA9\u53CB\u65B9\u75AF\u72C2\u5F00\u706B"
+      description: "\u8303\u56F48m \u589E\u4F24+20% \u653B\u901F+60%"
       icon: {fileID: 0}
       costOverride: 200
       stats:
@@ -103,7 +103,7 @@ MonoBehaviour:
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
     - branchName: "\u5149\u8F89"
-      description: "\u5168\u5C5E\u6027\u5747\u8861\u589E\u76CA\uFF1A\u4F24\u5BB3+35%\uFF0C\u653B\u901F+35%"
+      description: "\u8303\u56F48m \u589E\u4F24+35% \u653B\u901F+35%"
       icon: {fileID: 0}
       costOverride: 200
       stats:

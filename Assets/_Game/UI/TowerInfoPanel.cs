@@ -165,8 +165,8 @@ namespace TowerDefense.UI
             var uaRT = upgradeArea.AddComponent<RectTransform>();
             uaRT.anchorMin = new Vector2(0, 0);
             uaRT.anchorMax = new Vector2(1, 0);
-            uaRT.sizeDelta = new Vector2(-16, 48);
-            uaRT.anchoredPosition = new Vector2(0, 54);
+            uaRT.sizeDelta = new Vector2(-16, 60);
+            uaRT.anchoredPosition = new Vector2(0, 48);
 
             // ── 出售按钮 ──
             var sellGO = new GameObject("SellBtn");
@@ -325,12 +325,12 @@ namespace TowerDefense.UI
                     img.color = canAfford ? new Color(0.2f, 0.45f, 0.8f) : new Color(0.3f, 0.3f, 0.35f);
                     btn.interactable = canAfford;
 
-                    // 分支名 + 花费
+                    // 分支名 + 花费 + 描述
                     MakeLabel(btnGO, "Label",
-                        $"{branch.branchName}\n{cost}G",
-                        13, FontStyles.Normal, TextAlignmentOptions.Center,
+                        $"{branch.branchName}\n{cost}G\n<size=10>{branch.description}</size>",
+                        12, FontStyles.Normal, TextAlignmentOptions.Center,
                         canAfford ? Color.white : new Color(0.6f, 0.6f, 0.6f),
-                        0, 0, btnWidth, 46);
+                        0, 0, btnWidth + 20, 56);
 
                     // 悬停显示描述（Tooltip 简化：直接加到 Label 中）
                     btn.onClick.AddListener(() =>
@@ -361,7 +361,7 @@ namespace TowerDefense.UI
 
                 MakeLabel(btnGO, "Label",
                     $"升级\n{cost}G",
-                    15, FontStyles.Normal, TextAlignmentOptions.Center,
+                    14, FontStyles.Normal, TextAlignmentOptions.Center,
                     canAfford ? Color.white : new Color(0.6f, 0.6f, 0.6f),
                     0, 0, 180, 46);
 
