@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerName: "\u9B54\u6CD5\u5854"
   towerType: Magic
-  description: "\u9B54\u6CD5\u5F39\u9053\u653B\u51FB\uFF0C\u7A7F\u900F+\u51CF\u901F\u3002Lv.2\u7A7F\u900F\u5F39\u2192\u7981\u7597\uFF1BLv.3\u591A\u91CD\u7A7F\u900F\u2192\u53CD\u9690\u3002"
+  description: "\u9B54\u6CD5\u5F39\u9053\u653B\u51FB\uFF0C\u7A7F\u900F+\u51CF\u901F\u3002Lv.2\u3010\u7981\u7597\u5F39\u3011\u2192\u7981\u7597\uFF1BLv.3\u3010\u53CD\u9690\u5F39\u3011\u2192\u53EF\u53D1\u73B0\u9690\u8EAB\u5355\u4F4D\u3002"
   modelPrefab: {fileID: 1686596879184506926, guid: ac9466a511f71d84f9ef2afabafbadc3, type: 3}
   buildCost: 60
   attackStrategy: {fileID: 11400000, guid: e549e7b926ae89b48b609fcabd8a18bc, type: 2}
@@ -31,7 +31,7 @@ MonoBehaviour:
   upgradeTree:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
-    - branchName: "\u7A7F\u900F\u5F39"
+    - branchName: "\u7981\u7597\u5F39"
       description: "\u4F24\u5BB315 \u653B\u901F0.8 \u5C04\u7A0B9 \u7A7F\u900F5 \u51CF\u901F20%/3s
         \u7981\u7597"
       icon: {fileID: 0}
@@ -80,7 +80,7 @@ MonoBehaviour:
       materialOverride: {fileID: 0}
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
-    - branchName: "\u591A\u91CD\u7A7F\u900F"
+    - branchName: "\u53CD\u9690\u5F39"
       description: "\u4F24\u5BB335 \u653B\u901F0.8 \u5C04\u7A0B10 \u7A7F\u900F8 \u51CF\u901F40%/3s
         \u53CD\u9690"
       icon: {fileID: 0}
