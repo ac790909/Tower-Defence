@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88318f048b842f24881fb6973f2bf3c2, type: 3}
+  m_Name: TestLevel_Config
+  m_EditorClassIdentifier: 
+  levelName: "\u70AE\u5854\u6D4B\u8BD5\u573A"
+  levelIndex: 0
+  sceneName: TestLevel
+  description: All towers, all enemies
+  previewImage: {fileID: 0}
+  startGold: 9999
+  baseLives: 99
+  endlessMode: 0
+  requiredStarsToUnlock: 0
+  previousLevelIndex: 0
+  availableTowerTypes:
+  - Arrow
+  - Cannon
+  - Magic
+  - Sniper
+  - Ice
+  - Buff
+  - Tesla
+  difficultySettings:
+  - enemyHpMultiplier: 0.7
+    enemySpeedMultiplier: 0.85
+    towerCostMultiplier: 1.2
+    rewardMultiplier: 1.2
+    startGoldModifier: 50
+    extraLivesModifier: 10
+  - enemyHpMultiplier: 1
+    enemySpeedMultiplier: 1
+    towerCostMultiplier: 1
+    rewardMultiplier: 1
+    startGoldModifier: 0
+    extraLivesModifier: 0
+  - enemyHpMultiplier: 1.4
+    enemySpeedMultiplier: 1.2
+    towerCostMultiplier: 0.85
+    rewardMultiplier: 0.75
+    startGoldModifier: -50
+    extraLivesModifier: -5
+  waves:
+  - {fileID: 11400000, guid: 22f6a3aa1e593cb4b95755eaa6147d19, type: 2}
+  waveCompletionBonus: 100
+  passiveIncomePerWave: 0
+  interestRate: 0
+  interestCap: 500
+  starsOneLivesRemaining: 1
+  starsTwoLivesRemaining: 10
+  starsThreeLivesRemaining: 18
