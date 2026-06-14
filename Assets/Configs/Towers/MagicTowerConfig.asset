@@ -54,7 +54,7 @@ MonoBehaviour:
       targetingModeOverride: 0
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
-    - branchName: "\u5F3A\u653B"
+    - branchName: "\u5965\u51B2"
       description: "\u4F24\u5BB315\u219240\uFF0C\u7EAF\u8F93\u51FA\u8DEF\u7EBF\uFF0C\u653E\u5F03\u7279\u6B8A\u80FD\u529B"
       icon: {fileID: 0}
       costOverride: 90
@@ -102,7 +102,7 @@ MonoBehaviour:
       targetingModeOverride: 0
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
-    - branchName: "\u7206\u4F24"
+    - branchName: "\u5965\u7206"
       description: "\u4F24\u5BB335\u219260\uFF0C\u653E\u5F03\u7A7F\u900F\u548C\u51CF\u901F\u7684\u7EAF\u7CB9\u5355\u4F53\u7206\u53D1"
       icon: {fileID: 0}
       costOverride: 170
