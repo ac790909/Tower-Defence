@@ -95,11 +95,18 @@ namespace TowerDefense.Tower
         {
             if (towerConfig != null) return; // 已初始化
             towerConfig = config;
+            // 同时保证 towerBase 引用（Start() 可能还没执行）
+            if (towerBase == null)
+                towerBase = GetComponent<TowerBase>();
         }
 
         private void Update()
         {
-            if (towerBase == null) return;
+            if (towerBase == null)
+            {
+                towerBase = GetComponent<TowerBase>();
+                if (towerBase == null) return;
+            }
 
             // 延迟初始化：TowerBase.Initialize() 可能在 Start() 之后调用
             if (towerConfig == null || currentStats == null)
