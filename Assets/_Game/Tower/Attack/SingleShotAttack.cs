@@ -16,13 +16,8 @@ namespace TowerDefense.Tower.Attack
             GameObject projPrefab = controller.ProjectilePrefab;
             if (projPrefab == null) return;
 
-            // 从对象池获取或实例化
-            GameObject proj = Projectile.ProjectilePool.Instance != null
-                ? Projectile.ProjectilePool.Instance.Get(projPrefab.name)
-                : null;
-
-            if (proj == null)
-                proj = Object.Instantiate(projPrefab, controller.FirePoint.position, controller.FirePoint.rotation);
+            // 直接从预制体实例化（绕过对象池，避免池化导致的 Update 行为异常）
+            GameObject proj = Object.Instantiate(projPrefab, controller.FirePoint.position, controller.FirePoint.rotation);
 
             if (proj == null) return;
 

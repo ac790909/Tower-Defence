@@ -82,6 +82,9 @@ namespace TowerDefense.Projectile
             this.slowAmount = slowAmount;
             this.slowDuration = slowDuration;
             hasHit = false;
+            // 直接实例化的投射物不使用对象池（避免池化复用导致的 Update 行为异常）
+            poolReference = null;
+            poolKey = null;
 
             // ── 重置视觉状态（对象池复用后恢复） ──
             if (meshRenderer != null) meshRenderer.enabled = true;
@@ -171,7 +174,6 @@ namespace TowerDefense.Projectile
                 float mul = TowerController.GetArmorMultiplier(attackType, enemy.Config.armorTypes);
                 finalDamage = Mathf.RoundToInt(damage * mul);
             }
-
             var ctx = new HitContext
             {
                 target = target != null ? target.gameObject : null,
