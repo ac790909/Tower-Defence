@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerName: "\u7BAD\u5854"
   towerType: Arrow
-  description: "\u7CBE\u51C6\u901F\u5C04\uFF0C\u552F\u4E00\u5148\u5929\u5BF9\u7A7A\u70AE\u5854\u3002Lv.2\u3010\u83B7\u5F97\u53CD\u9690\u3011\u53CD\u9690\uFF1BLv.3\u3010\u83B7\u5F97\u7A7F\u900F\u3011\u76F4\u7EBF\u8D2F\u7A7F\u6700\u591A3\u4E2A\u76EE\u6807\uFF0C\u6216\u3010\u4F24\u5BB3\u63D0\u5347\u3011\u8F6C\u4E3A\u8D85\u8FDC\u7A0B\u9AD8\u4F24\u70B9\u6740\u3002"
+  description: "\u7CBE\u51C6\u901F\u5C04\uFF0C\u552F\u4E00\u5148\u5929\u5BF9\u7A7A\u70AE\u5854\u3002\u5347\u7EA7\u8DEF\u7EBF\uFF1A\u83B7\u5F97\u53CD\u9690\u2192\u83B7\u5F97\u7A7F\u900F\uFF0C\u662F\u5E7D\u6D6E\u548C\u9690\u8EAB\u5355\u4F4D\u7684\u5929\u7136\u514B\u661F\u3002"
   modelPrefab: {fileID: 4367588978035802829, guid: 2e1c5cae3c6a7054ab5e5bf188b5c4ce, type: 3}
   buildCost: 50
   attackStrategy: {fileID: 11400000, guid: e549e7b926ae89b48b609fcabd8a18bc, type: 2}
@@ -54,29 +54,6 @@ MonoBehaviour:
       targetingModeOverride: 0
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
-    - branchName: "\u5C04\u7A0B\u6269\u5927"
-      description: "\u4F24\u5BB3\u63D0\u534725\u219237\uFF0C\u5C04\u7A0B8\u219210\uFF0C\u65E0\u7279\u6B8A\u80FD\u529B"
-      icon: {fileID: 0}
-      costOverride: 80
-      stats:
-        damage: 37
-        fireRate: 1.5
-        range: 10
-        projectileSpeed: 25
-        splashDamage: 0
-        splashRadius: 0
-        slowEffect: 0
-        slowAmount: 0
-        slowDuration: 0
-        pierce: 0
-        maxPierceCount: 0
-        levelMaterial: {fileID: 0}
-        modelScale: 1.5
-      counterAbility: 0
-      attackStrategyOverride: {fileID: 0}
-      targetingModeOverride: 0
-      modelPrefab: {fileID: 0}
-      materialOverride: {fileID: 0}
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
     - branchName: "\u83B7\u5F97\u7A7F\u900F"
@@ -97,29 +74,6 @@ MonoBehaviour:
         maxPierceCount: 3
         levelMaterial: {fileID: 0}
         modelScale: 1.8
-      counterAbility: 0
-      attackStrategyOverride: {fileID: 0}
-      targetingModeOverride: 0
-      modelPrefab: {fileID: 0}
-      materialOverride: {fileID: 0}
-    - branchName: "\u4F24\u5BB3\u63D0\u5347"
-      description: "\u4F24\u5BB325\u219265\uFF0C\u5C04\u7A0B8\u219214\uFF0C\u8F6C\u4E3A\u8D85\u8FDC\u7A0B\u72D9\u51FB\u6A21\u5F0F"
-      icon: {fileID: 0}
-      costOverride: 150
-      stats:
-        damage: 65
-        fireRate: 1
-        range: 14
-        projectileSpeed: 40
-        splashDamage: 0
-        splashRadius: 0
-        slowEffect: 0
-        slowAmount: 0
-        slowDuration: 0
-        pierce: 0
-        maxPierceCount: 0
-        levelMaterial: {fileID: 0}
-        modelScale: 2
       counterAbility: 0
       attackStrategyOverride: {fileID: 0}
       targetingModeOverride: 0
