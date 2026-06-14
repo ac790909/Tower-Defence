@@ -4,19 +4,19 @@ using System.Collections.Generic;
 namespace TowerDefense.Projectile.Effects
 {
     /// <summary>
-    /// 溅射伤害效果 — 在命中点周围造成范围伤害。
+    /// 溅射伤害效果 — 在命中点周围造成范围伤害，并可选施加减速。
+    /// 仅当升级树的 splashDamage=true 时激活（splashRadius>0 为半径）。
     /// </summary>
     public class SplashEffect : MonoBehaviour, IProjectileEffect
     {
-        [SerializeField] private float radius = 3f;  // 预制体默认值（无升级数据时使用）
-
-        public string DisplayName => $"溅射 ({radius}m)";
+        public string DisplayName => "溅射";
 
         public void OnHit(HitContext context)
         {
-            // 使用升级传入的 radius（context.splashRadius > 0 时覆盖预制体默认值）
-            float finalRadius = context.splashRadius > 0f ? context.splashRadius : radius;
-            Collider[] hits = Physics.OverlapSphere(context.hitPoint, finalRadius, context.enemyLayer);
+            // 仅当升级树明确启用溅射时才生效（splashDamage=true → splashRadius>0）
+            if (context.splashRadius <= 0f) return;
+
+            Collider[] hits = Physics.OverlapSphere(context.hitPoint, context.splashRadius, context.enemyLayer);
             HashSet<int> hitIds = new HashSet<int>();
 
             foreach (var col in hits)
@@ -26,8 +26,14 @@ namespace TowerDefense.Projectile.Effects
                 if (!hitIds.Add(col.gameObject.GetInstanceID())) continue;
 
                 var enemy = col.GetComponent<Enemy.EnemyBase>();
-                if (enemy != null)
-                    enemy.TakeDamage(context.damage);
+                if (enemy == null) continue;
+
+                // 溅射伤害
+                enemy.TakeDamage(context.damage);
+
+                // 溅射范围内所有敌人同样受到减速
+                if (context.slowAmount > 0f && context.slowDuration > 0f)
+                    enemy.ApplySlow(context.slowAmount, context.slowDuration);
             }
         }
     }
