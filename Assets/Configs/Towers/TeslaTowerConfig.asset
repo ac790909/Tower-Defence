@@ -32,7 +32,7 @@ MonoBehaviour:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
     - branchName: "\u8FDE\u9501"
-      description: "\u5F39\u5C04\u6B21\u6570\u589E\u52A0"
+      description: "\u5F39\u5C04\u6B21\u6570\u589E\u52A0 + \u7834\u7532"
       icon: {fileID: 0}
       costOverride: 100
       stats:
