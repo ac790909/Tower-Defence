@@ -22,6 +22,7 @@ namespace TowerDefense.Projectile.Effects
             var enemy = context.target.GetComponent<Enemy.EnemyBase>();
             if (enemy != null)
             {
+                Debug.Log($"[SlowEffect] slow={amt} dur={dur} target={enemy.name} HP={enemy.CurrentHealth}");
                 enemy.ApplySlow(amt, dur);
                 // 减速视觉 — 在敌人身上生成光环特效（可选，无预制体时只应用逻辑减速）
                 if (slowVfxPrefab != null)

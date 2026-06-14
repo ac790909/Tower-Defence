@@ -14,7 +14,11 @@ namespace TowerDefense.Projectile.Effects
             if (context.target == null) return;
             var enemy = context.target.GetComponent<Enemy.EnemyBase>();
             if (enemy != null)
+            {
+                Debug.Log($"[DamageEffect] dmg={context.damage} target={enemy.name} HP_before={enemy.CurrentHealth}");
                 enemy.TakeDamage(context.damage);
+                Debug.Log($"[DamageEffect] HP_after={enemy.CurrentHealth}");
+            }
         }
     }
 }
