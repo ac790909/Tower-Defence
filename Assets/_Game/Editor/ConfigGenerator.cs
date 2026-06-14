@@ -742,6 +742,12 @@ public static class ConfigGen
             BlockTerrainGenerator.MAZE_6,
         };
 
+        // Each level: (spawnX, spawnY, destX, destY)
+        var sd = new (int sx, int sy, int dx, int dy)[] {
+            (0, 5, 14, 5), (0, 1, 14, 1), (0, 1, 14, 1),
+            (0, 6, 14, 3), (0, 1, 14, 11), (0, 6, 14, 6),
+        };
+
         for (int i = 0; i < mazes.Length; i++)
         {
             string assetPath = $"{mazePath}/Level_{i+1}_Maze.asset";
@@ -751,8 +757,10 @@ public static class ConfigGen
 
             var mc = ScriptableObject.CreateInstance<MazeConfig>();
             mc.rows = ConvertGridToStrings(mazes[i], 15, 13);
+            mc.spawnPoints = new Vector2Int[] { new Vector2Int(sd[i].sx, sd[i].sy) };
+            mc.destinations = new Vector2Int[] { new Vector2Int(sd[i].dx, sd[i].dy) };
             AssetDatabase.CreateAsset(mc, assetPath);
-            Debug.Log($"Created {assetPath}");
+            Debug.Log($"Created {assetPath} spawn=({sd[i].sx},{sd[i].sy}) dest=({sd[i].dx},{sd[i].dy})");
         }
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();

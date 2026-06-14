@@ -1,19 +1,19 @@
 using UnityEngine;
+using TowerDefense.Tower;
 
 namespace TowerDefense.Enemy.Abilities
 {
     /// <summary>
-    /// 隐身能力 — 敌人进入炮塔范围时才显形，脱离范围一段时间后重新隐形。
-    /// 受反隐（RevealStealth）命中后强制显形 3 秒。
-    /// 隐身状态禁用 Collider → 无法被炮塔锁定。
+    /// 隐身能力 — 全程隐形(禁用Collider)，仅在具备反隐能力(RevealStealth)的炮塔
+    /// 范围内才显形可被攻击。被反隐投射物命中后持续显形3秒。
     /// </summary>
     public class StealthAbility : MonoBehaviour, IEnemyAbility
     {
-        [SerializeField] private float revealRadius = 8f;
+        [SerializeField] private float revealRadius = 5f;
         [SerializeField] private float rehideDelay = 1.5f;
         [SerializeField] private LayerMask towerLayer = -1;
 
-        private bool isRevealed = false;
+        private bool isRevealed;
         private float timeSinceLastSeen;
         private Renderer[] renderers;
         private Collider[] colliders;
@@ -36,19 +36,30 @@ namespace TowerDefense.Enemy.Abilities
 
         public void OnUpdate(EnemyBase owner)
         {
-            // 反隐强制显形覆盖
+            // 反隐命中强制显形覆盖
             if (owner.IsRevealedOverride)
             {
                 SetVisibility(true);
                 SetCollidersActive(true);
+                timeSinceLastSeen = rehideDelay;
                 return;
             }
 
-            Collider[] towers = Physics.OverlapSphere(
-                owner.transform.position, revealRadius, towerLayer
-            );
+            // 检查附近是否有具备反隐能力的炮塔
+            Collider[] towers = Physics.OverlapSphere(owner.transform.position, revealRadius, towerLayer);
+            bool hasRevealTower = false;
+            foreach (var col in towers)
+            {
+                if (col == null || !col.CompareTag("Tower")) continue;
+                var tc = col.GetComponent<TowerController>();
+                if (tc != null && (tc.ActiveCounters & CounterAbility.RevealStealth) != CounterAbility.None)
+                {
+                    hasRevealTower = true;
+                    break;
+                }
+            }
 
-            if (towers.Length > 0)
+            if (hasRevealTower)
             {
                 if (!isRevealed)
                 {
@@ -68,23 +79,21 @@ namespace TowerDefense.Enemy.Abilities
                     SetCollidersActive(false);
                 }
             }
+            else
+            {
+                SetVisibility(false);
+                SetCollidersActive(false);
+            }
         }
 
         public void OnTakeDamage(EnemyBase owner, ref int damage)
         {
-            // 受伤时立即显形
-            if (!isRevealed)
-            {
-                isRevealed = true;
-                SetVisibility(true);
-                SetCollidersActive(true);
-                timeSinceLastSeen = rehideDelay; // 短暂延迟后重新隐身
-            }
+            // 不因单纯受伤显形
         }
 
         public void OnDeath(EnemyBase owner)
         {
-            SetVisibility(true); // 死亡时确保可见（播放死亡特效）
+            SetVisibility(true);
             SetCollidersActive(true);
         }
 
