@@ -18,6 +18,7 @@ namespace TowerDefense.Tower
 
         public bool CanUpgrade()
         {
+            if (towerBase == null) towerBase = GetComponent<TowerBase>();
             if (towerBase == null) return false;
             if (!towerBase.CanUpgrade()) return false;
 
@@ -28,6 +29,7 @@ namespace TowerDefense.Tower
         /// <summary>检查是否可以升级到指定分支</summary>
         public bool CanUpgradeToBranch(int branchIndex)
         {
+            if (towerBase == null) towerBase = GetComponent<TowerBase>();
             if (towerBase == null) return false;
             if (!towerBase.CanUpgrade()) return false;
 
@@ -44,6 +46,7 @@ namespace TowerDefense.Tower
         /// <summary>分支升级</summary>
         public void Upgrade(int branchIndex)
         {
+            if (towerBase == null) towerBase = GetComponent<TowerBase>();
             if (towerBase == null) return;
             if (!CanUpgradeToBranch(branchIndex)) return;
 
