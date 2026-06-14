@@ -32,7 +32,7 @@ MonoBehaviour:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
     - branchName: "\u83B7\u5F97\u7981\u7597"
-      description: "\u83B7\u5F97\u3010\u7981\u7597\u3011\u2192\u547D\u4E2D\u654C\u4EBA5\u79D2\u5185\u65E0\u6CD5\u88AB\u6CBB\u7597\uFF1B\u7A7F\u900F5\u6B21+\u51CF\u901F20%"
+      description: "\u83B7\u5F97\u3010\u7981\u7597\u3011\u2192\u547D\u4E2D\u654C\u4EBA5\u79D2\u5185\u65E0\u6CD5\u88AB\u6CBB\u7597\uFF1B\u7A7F\u900F5\u6B21+\u51CF\u901F60%"
       icon: {fileID: 0}
       costOverride: 90
       stats:
@@ -43,7 +43,7 @@ MonoBehaviour:
         splashDamage: 0
         splashRadius: 0
         slowEffect: 1
-        slowAmount: 0.8
+        slowAmount: 0.4
         slowDuration: 3
         pierce: 1
         maxPierceCount: 5
@@ -57,7 +57,7 @@ MonoBehaviour:
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
     - branchName: "\u83B7\u5F97\u53CD\u9690"
-      description: "\u83B7\u5F97\u3010\u53CD\u9690\u3011\u2192\u53EF\u53D1\u73B0\u5E76\u653B\u51FB\u9690\u8EAB\u654C\u4EBA\uFF1B\u7A7F\u900F8\u6B21+\u51CF\u901F40%"
+      description: "\u83B7\u5F97\u3010\u53CD\u9690\u3011\u2192\u53EF\u53D1\u73B0\u5E76\u653B\u51FB\u9690\u8EAB\u654C\u4EBA\uFF1B\u7A7F\u900F8\u6B21+\u51CF\u901F65%"
       icon: {fileID: 0}
       costOverride: 170
       stats:
@@ -68,7 +68,7 @@ MonoBehaviour:
         splashDamage: 0
         splashRadius: 4
         slowEffect: 1
-        slowAmount: 0.6
+        slowAmount: 0.35
         slowDuration: 3
         pierce: 1
         maxPierceCount: 8
