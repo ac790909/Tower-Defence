@@ -31,8 +31,8 @@ MonoBehaviour:
   upgradeTree:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
-    - branchName: "\u95EA\u7535\u94FE"
-      description: "\u5F39\u5C04\u6B21\u6570\u589E\u52A0"
+    - branchName: "\u7A7F\u900F\u5F39"
+      description: "\u7A7F\u900F\u6B21\u6570+\u51CF\u901F"
       icon: {fileID: 0}
       costOverride: 90
       stats:
@@ -79,8 +79,8 @@ MonoBehaviour:
       materialOverride: {fileID: 0}
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
-    - branchName: "\u8FDE\u9501\u95EA\u7535"
-      description: "\u66F4\u591A\u5F39\u5C04+\u66F4\u9AD8\u4F24\u5BB3"
+    - branchName: "\u591A\u91CD\u7A7F\u900F"
+      description: "\u66F4\u591A\u7A7F\u900F+\u66F4\u5E7F\u6E85\u5C04"
       icon: {fileID: 0}
       costOverride: 170
       stats:
@@ -102,8 +102,8 @@ MonoBehaviour:
       targetingModeOverride: 0
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
-    - branchName: "\u79D8\u6CD5\u5C04\u7EBF"
-      description: "\u7A7F\u900F\u4F24\u5BB3"
+    - branchName: "\u5965\u672F\u7206\u7834"
+      description: "\u6781\u9AD8\u5355\u4F53\u4F24\u5BB3"
       icon: {fileID: 0}
       costOverride: 170
       stats:

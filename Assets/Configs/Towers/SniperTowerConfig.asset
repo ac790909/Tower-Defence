@@ -42,7 +42,7 @@ MonoBehaviour:
         projectileSpeed: 40
         splashDamage: 0
         splashRadius: 0
-        slowEffect: 1
+        slowEffect: 0
         slowAmount: 0
         slowDuration: 0
         pierce: 1
@@ -90,7 +90,7 @@ MonoBehaviour:
         projectileSpeed: 45
         splashDamage: 0
         splashRadius: 0
-        slowEffect: 1
+        slowEffect: 0
         slowAmount: 0
         slowDuration: 0
         pierce: 1
@@ -103,7 +103,7 @@ MonoBehaviour:
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
     - branchName: "\u7784\u51C6\u955C"
-      description: "\u8D85\u8FDC\u5C04\u7A0B+\u66B4\u51FB"
+      description: "\u8D85\u8FDC\u5C04\u7A0B+\u6781\u9AD8\u4F24\u5BB3"
       icon: {fileID: 0}
       costOverride: 220
       stats:

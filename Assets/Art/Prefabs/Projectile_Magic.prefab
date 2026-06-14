@@ -14718,6 +14718,7 @@ GameObject:
   - component: {fileID: -7268373580682516839}
   - component: {fileID: 2594483023740125791}
   - component: {fileID: 8658774536725604377}
+  - component: {fileID: 1992941954349347400}
   m_Layer: 0
   m_Name: Projectile_Magic
   m_TagString: Untagged
@@ -14948,6 +14949,21 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1992941954349347400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2206746074693414890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86162dc4c528af249bf41e6072e1e666, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  slowAmount: 0.5
+  duration: 2
+  slowVfxPrefab: {fileID: 0}
 --- !u!1 &2393174089839694212
 GameObject:
   m_ObjectHideFlags: 0
