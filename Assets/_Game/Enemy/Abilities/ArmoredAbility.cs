@@ -20,11 +20,16 @@ namespace TowerDefense.Enemy.Abilities
         {
             // 破甲效果：跳过护甲减伤
             if (owner != null && owner.ConsumeArmorPierce())
+            {
+                Debug.Log($"[ARMOR] PIERCED: damage={damage} (no reduction)");
                 return;
+            }
 
-            int reduced = Mathf.RoundToInt(damage * (1f - damageReductionPercent));
-            int min = Mathf.Max(1, Mathf.RoundToInt(damage * minDamagePercent));
+            int original = damage;
+            int reduced = Mathf.RoundToInt(original * (1f - damageReductionPercent));
+            int min = Mathf.Max(1, Mathf.RoundToInt(original * minDamagePercent));
             damage = Mathf.Max(min, reduced);
+            Debug.Log($"[ARMOR] REDUCED: {original}->{damage} ({damageReductionPercent*100}% reduction)");
         }
 
         public void OnDeath(EnemyBase owner) { }
