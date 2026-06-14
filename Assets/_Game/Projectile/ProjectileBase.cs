@@ -36,11 +36,18 @@ namespace TowerDefense.Projectile
         private List<IProjectileEffect> effects;
         private PierceEffect pierceEffect;
 
-        private ProjectilePool poolReference;
-        private string poolKey;
-
-        // 防止同一投射物命中两次
+        // 非穿透模式：单目标追踪
         private bool hasHit;
+
+        // 穿透模式：直线飞行 + OverlapSphere 检测
+        private Vector3 flyDirection;
+        private bool isPiercing;
+        private System.Collections.Generic.HashSet<int> hitEnemyIds;
+
+        // 命中检测半径
+        private const float HIT_RADIUS = 0.6f;
+        private const float OVERLAP_CHECK_INTERVAL = 0.1f;
+        private float overlapTimer;
 
         [Header("VFX")]
         [SerializeField] private GameObject hitEffect;
@@ -83,14 +90,27 @@ namespace TowerDefense.Projectile
             this.slowAmount = slowAmount;
             this.slowDuration = slowDuration;
             hasHit = false;
-            // 直接实例化的投射物不使用对象池（避免池化复用导致的 Update 行为异常）
-            poolReference = null;
-            poolKey = null;
+            isPiercing = false;
+            hitEnemyIds = null;
+            flyDirection = Vector3.zero;
+            overlapTimer = 0f;
 
             // ── 根据炮塔属性设置穿透次数（0 = 不穿透） ──
             int finalPierce = pierceCount > 0 ? maxPierceCount : 0;
             if (pierceEffect != null)
+            {
                 pierceEffect.Init(finalPierce);
+                if (finalPierce > 0)
+                {
+                    isPiercing = true;
+                    hitEnemyIds = new System.Collections.Generic.HashSet<int>();
+                    // 穿透弹：立即计算飞行方向（朝初始目标直线飞行）
+                    if (target != null)
+                        flyDirection = (target.position - transform.position).normalized;
+                    else
+                        flyDirection = transform.forward;
+                }
+            }
 
             // ── 重置视觉状态 ──
             if (meshRenderer != null) meshRenderer.enabled = true;
@@ -115,23 +135,18 @@ namespace TowerDefense.Projectile
 
         private void Update()
         {
+            if (isPiercing)
+                UpdatePiercing();
+            else
+                UpdateTracking();
+        }
+
+        /// <summary>非穿透模式：追踪目标，命中后停止</summary>
+        private void UpdateTracking()
+        {
             if (hasHit) return;
 
-            if (target == null || !target.gameObject.activeInHierarchy)
-            {
-                // 目标已销毁 → 如果有穿透则找下一目标，否则销毁
-                if (pierceEffect != null && pierceEffect.GetNextTarget() != null)
-                {
-                    target = pierceEffect.GetNextTarget();
-                    return;
-                }
-                ReturnOrDestroy();
-                return;
-            }
-
-            // 目标已死亡（但对象仍在场景中等待销毁）→ 停止追踪
-            var targetEnemy = target.GetComponent<EnemyBase>();
-            if (targetEnemy != null && targetEnemy.IsDead)
+            if (target == null || !target.gameObject.activeInHierarchy || target.GetComponent<EnemyBase>()?.IsDead == true)
             {
                 ReturnOrDestroy();
                 return;
@@ -139,16 +154,64 @@ namespace TowerDefense.Projectile
 
             Vector3 direction = (target.position - transform.position).normalized;
             transform.position += direction * speed * Time.deltaTime;
-
             if (direction != Vector3.zero)
                 transform.rotation = Quaternion.LookRotation(direction);
 
             if (Vector3.Distance(transform.position, target.position) < 0.5f)
-            {
                 HitTarget();
+        }
+
+        /// <summary>穿透模式：直线飞行，OverlapSphere 检测路径上的敌人</summary>
+        private void UpdatePiercing()
+        {
+            if (pierceEffect == null || pierceEffect.IsExhausted)
+            {
+                ReturnOrDestroy();
+                return;
+            }
+
+            // 直线飞行
+            transform.position += flyDirection * speed * Time.deltaTime;
+            transform.rotation = Quaternion.LookRotation(flyDirection);
+
+            // 间隔检测（避免同一帧多次命中同一目标）
+            overlapTimer += Time.deltaTime;
+            if (overlapTimer < OVERLAP_CHECK_INTERVAL) return;
+            overlapTimer = 0f;
+
+            Collider[] hits = Physics.OverlapSphere(transform.position, HIT_RADIUS);
+            foreach (var col in hits)
+            {
+                if (col == null) continue;
+                if (!col.CompareTag("Enemy")) continue;
+
+                int id = col.gameObject.GetInstanceID();
+                if (hitEnemyIds.Contains(id)) continue;
+
+                var enemy = col.GetComponent<EnemyBase>();
+                if (enemy == null || enemy.IsDead) continue;
+
+                // 命中这个敌人
+                hitEnemyIds.Add(id);
+                target = enemy.transform; // 给 HitTarget 作为 context
+                HitTargetPierce();
+                return; // 每帧最多命中一个
             }
         }
 
+        /// <summary>穿透命中 — 不销毁，只应用伤害+效果，继续飞行</summary>
+        private void HitTargetPierce()
+        {
+            if (target == null) return;
+
+            var enemy = target.GetComponent<EnemyBase>();
+            ApplyHitEffects(enemy);
+            bool canContinue = pierceEffect != null && !pierceEffect.IsExhausted;
+            if (!canContinue)
+                ReturnOrDestroy();
+        }
+
+        /// <summary>非穿透模式命中 — 停止追踪并销毁</summary>
         private void HitTarget()
         {
             if (hasHit) return;
@@ -157,7 +220,18 @@ namespace TowerDefense.Projectile
             if (target == null) { ReturnOrDestroy(); return; }
 
             var enemy = target.GetComponent<EnemyBase>();
+            ApplyHitEffects(enemy);
 
+            // 禁用渲染后销毁
+            transform.position = new Vector3(0, -9999, 0);
+            if (meshRenderer != null) meshRenderer.enabled = false;
+            if (trailRenderer != null) { trailRenderer.Clear(); trailRenderer.enabled = false; }
+            ReturnOrDestroy();
+        }
+
+        /// <summary>通用命中逻辑：CounterAbility + 伤害计算 + 效果组件 + 视觉</summary>
+        private void ApplyHitEffects(EnemyBase enemy)
+        {
             // ── 应用 CounterAbility 效果 ──
             if (enemy != null)
             {
@@ -176,6 +250,7 @@ namespace TowerDefense.Projectile
                 float mul = TowerController.GetArmorMultiplier(attackType, enemy.Config.armorTypes);
                 finalDamage = Mathf.RoundToInt(damage * mul);
             }
+
             var ctx = new HitContext
             {
                 target = target != null ? target.gameObject : null,
@@ -188,14 +263,18 @@ namespace TowerDefense.Projectile
                 slowDuration = this.slowDuration,
             };
 
-            // 执行所有效果组件（溅射/减速/穿透等）
+            // 执行所有效果组件（DamageEffect / SlowEffect / SplashEffect / PierceEffect）
             foreach (var effect in effects)
             {
                 if (effect != null)
                     effect.OnHit(ctx);
             }
 
-            // 播放命中特效 — 激活预制体自带的 HitEffect 子粒子
+            // 穿透计数（在效果组件 OnHit 之后）
+            if (isPiercing && pierceEffect != null)
+                pierceEffect.RegisterHit();
+
+            // 播放命中特效
             Transform hitEffectChild = transform.Find("HitEffect");
             if (hitEffectChild != null)
             {
@@ -203,7 +282,6 @@ namespace TowerDefense.Projectile
                 hitEffectChild.SetParent(null);
                 Destroy(hitEffectChild.gameObject, 2f);
             }
-            // 低多边形风格命中粒子（平色，无2D纹理）
             SpawnHitParticles(transform.position);
 
             if (hitSound != null)
@@ -211,41 +289,11 @@ namespace TowerDefense.Projectile
                 var audioMgr = Audio.AudioManager.Instance;
                 if (audioMgr != null) audioMgr.PlaySFX(hitSound);
             }
-
-            // 穿透效果：如果有下一目标则继续飞行（不返回池）
-            if (pierceEffect != null)
-            {
-                Transform nextTarget = pierceEffect.GetNextTarget();
-                if (nextTarget != null)
-                {
-                    target = nextTarget;
-                    hasHit = false; // 允许继续命中下一目标
-                    return;
-                }
-            }
-
-            // 非穿透子弹：禁用渲染 + 回池（与穿透弹走相同路径，避免特殊处理导致的不一致）
-            if (pierceEffect == null)
-            {
-                transform.position = new Vector3(0, -9999, 0);
-                if (meshRenderer != null) meshRenderer.enabled = false;
-                if (trailRenderer != null)
-                {
-                    trailRenderer.Clear();
-                    trailRenderer.enabled = false;
-                }
-            }
-
-            ReturnOrDestroy();
         }
 
         private void ReturnOrDestroy()
         {
-            // 穿透弹仍使用对象池（需要保持投射物状态）
-            if (poolReference != null && !string.IsNullOrEmpty(poolKey))
-                poolReference.Return(poolKey, gameObject);
-            else
-                Destroy(gameObject);
+            Destroy(gameObject);
         }
 
         /// <summary>根据弹道名称生成对应的击中特效</summary>
