@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerName: "\u9B54\u6CD5\u5854"
   towerType: Magic
-  description: "\u9B54\u6CD5\u5F39\u9053\u653B\u51FB\uFF0C\u7A7F\u900F+\u51CF\u901F\u3002\u5347\u7EA7\u8DEF\u7EBF\uFF1A\u83B7\u5F97\u7981\u7597\u2192\u83B7\u5F97\u53CD\u9690\uFF0C\u662F\u91CD\u7532\u5355\u4F4D\u3001\u6CBB\u7597\u8005\u548C\u9690\u8EAB\u523A\u5BA2\u7684\u514B\u661F\u3002"
+  description: "\u94FE\u5F0F\u95EA\u7535\u653B\u51FB\uFF0C\u65E0\u89C6\u62A4\u7532\u7C7B\u578B\u3002Lv.2\u83B7\u5F97\u7981\u7597\u2192\u963B\u6B62\u654C\u4EBA\u88AB\u6CBB\u7597\uFF1BLv.3\u83B7\u5F97\u53CD\u9690\u2192\u53EF\u53D1\u73B0\u9690\u8EAB\u5355\u4F4D\u3002\u662F\u91CD\u7532\u5355\u4F4D\u3001\u6CBB\u7597\u8005\u548C\u9690\u8EAB\u523A\u5BA2\u7684\u514B\u661F\u3002"
   modelPrefab: {fileID: 1686596879184506926, guid: ac9466a511f71d84f9ef2afabafbadc3, type: 3}
   buildCost: 60
-  attackStrategy: {fileID: 11400000, guid: e549e7b926ae89b48b609fcabd8a18bc, type: 2}
+  attackStrategy: {fileID: 11400000, guid: 4a7498af48c4c074b9699e19e541ad53, type: 2}
   targetingMode: 0
   attackType: 1
   canAttackAir: 0
-  projectilePrefab: {fileID: 2206746074693414890, guid: 52bc37abc46bd6d4e8a9e6d88fcaa204, type: 3}
+  projectilePrefab: {fileID: 0}
   attackSound: {fileID: 0}
   upgradeSound: {fileID: 0}
   buildEffectPrefab: {fileID: 4033412786151888123, guid: 49057b33ea71fbb4da4e8f02a8db9f28, type: 3}
@@ -32,7 +32,7 @@ MonoBehaviour:
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
     - branchName: "\u83B7\u5F97\u7981\u7597"
-      description: "\u83B7\u5F97\u3010\u7981\u7597\u3011\u2192\u547D\u4E2D\u654C\u4EBA5\u79D2\u5185\u65E0\u6CD5\u88AB\u6CBB\u7597\uFF1B\u7A7F\u900F5\u6B21+\u51CF\u901F60%"
+      description: "\u83B7\u5F97\u3010\u7981\u7597\u3011\u2192\u547D\u4E2D\u654C\u4EBA5\u79D2\u5185\u65E0\u6CD5\u88AB\u6CBB\u7597\uFF1B\u94FE\u5F0F\u5F39\u5C045\u6B21"
       icon: {fileID: 0}
       costOverride: 90
       stats:
@@ -42,7 +42,7 @@ MonoBehaviour:
         projectileSpeed: 20
         splashDamage: 0
         splashRadius: 0
-        slowEffect: 1
+        slowEffect: 0
         slowAmount: 0.4
         slowDuration: 3
         pierce: 1
@@ -57,7 +57,7 @@ MonoBehaviour:
   - levelName: "Lv.2 \u2192 Lv.3"
     branches:
     - branchName: "\u83B7\u5F97\u53CD\u9690"
-      description: "\u83B7\u5F97\u3010\u53CD\u9690\u3011\u2192\u53EF\u53D1\u73B0\u5E76\u653B\u51FB\u9690\u8EAB\u654C\u4EBA\uFF1B\u7A7F\u900F8\u6B21+\u51CF\u901F65%"
+      description: "\u83B7\u5F97\u3010\u53CD\u9690\u3011\u2192\u53EF\u53D1\u73B0\u5E76\u653B\u51FB\u9690\u8EAB\u654C\u4EBA\uFF1B\u94FE\u5F0F\u5F39\u5C048\u6B21"
       icon: {fileID: 0}
       costOverride: 170
       stats:
@@ -67,7 +67,7 @@ MonoBehaviour:
         projectileSpeed: 20
         splashDamage: 0
         splashRadius: 4
-        slowEffect: 1
+        slowEffect: 0
         slowAmount: 0.35
         slowDuration: 3
         pierce: 1
