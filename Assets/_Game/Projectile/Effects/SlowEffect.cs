@@ -23,9 +23,12 @@ namespace TowerDefense.Projectile.Effects
             if (enemy != null)
             {
                 enemy.ApplySlow(amt, dur);
-                // 减速视觉 — 在敌人身上生成光环特效
-                var vfx = Object.Instantiate(slowVfxPrefab, context.target.transform.position, Quaternion.identity, context.target.transform);
-                Object.Destroy(vfx, dur);
+                // 减速视觉 — 在敌人身上生成光环特效（可选，无预制体时只应用逻辑减速）
+                if (slowVfxPrefab != null)
+                {
+                    var vfx = Object.Instantiate(slowVfxPrefab, context.target.transform.position, Quaternion.identity, context.target.transform);
+                    Object.Destroy(vfx, dur);
+                }
             }
         }
     }
