@@ -53,6 +53,10 @@ namespace TowerDefense.Tower
             selectedBranches.Clear();
             ApplyStats();
             EnsureClickCollider();
+
+            // 直接通知 TowerController（避免脚本执行顺序导致 Start() 中读不到 config）
+            var tc = GetComponent<TowerController>();
+            if (tc != null) tc.OnConfigReady(config);
         }
 
         public void OnPlaced()

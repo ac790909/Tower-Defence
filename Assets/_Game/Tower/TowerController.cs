@@ -90,6 +90,13 @@ namespace TowerDefense.Tower
             towerConfig.attackStrategy.Execute(this, null, GetEffectiveStats(currentStats));
         }
 
+        /// <summary>由 TowerBase.Initialize() 调用，确保 config 不会因脚本执行顺序而丢失</summary>
+        public void OnConfigReady(TowerConfig config)
+        {
+            if (towerConfig != null) return; // 已初始化
+            towerConfig = config;
+        }
+
         private void Update()
         {
             if (towerBase == null) return;
@@ -98,7 +105,13 @@ namespace TowerDefense.Tower
             if (towerConfig == null || currentStats == null)
             {
                 towerConfig = towerBase.Config;
-                if (towerConfig == null) return;
+                if (towerConfig == null)
+                {
+                    // 如果从 towerBase 读取失败，直接通过组件获取
+                    var fallback = GetComponent<TowerBase>();
+                    if (fallback != null) towerConfig = fallback.Config;
+                    if (towerConfig == null) return;
+                }
                 Debug.Log($"[TowerController:{name}] Delayed init OK. strategy={towerConfig.attackStrategy?.strategyName}");
 
                 // 非投射物策略（增益塔）：设置独立定时器 + 首次 Execute
