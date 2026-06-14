@@ -42,6 +42,7 @@ namespace TowerDefense.UI
                     new LevelInfo{levelName="钢铁防线",   sceneName="Level_3", description="Armored enemies"},
                     new LevelInfo{levelName="暗夜侵袭",   sceneName="Level_4", description="Night Fog"},
                     new LevelInfo{levelName="终极试炼",   sceneName="Level_5", description="Boss Rush"},
+                    new LevelInfo{levelName="炮塔测试场", sceneName="Level_6", description="Tower testing ground"},
                 };
 
             canvas = GetComponent<Canvas>();
@@ -152,7 +153,7 @@ namespace TowerDefense.UI
             if (selIdx < 0) return;
             bool ok = IsUnlocked(selIdx);
             int st = stars.GetValueOrDefault(selIdx, 0);
-            string rl = selIdx switch { 0 => "TUTORIAL", 2 => "ARMORED", 3 => "NIGHT FOG", 4 => "BOSS RUSH", _ => "" };
+            string rl = selIdx switch { 0 => "TUTORIAL", 2 => "ARMORED", 3 => "NIGHT FOG", 4 => "BOSS RUSH", 5 => "TEST GROUND", _ => "" };
             var lv = levels[selIdx];
             if (infoTitle != null) infoTitle.text = ok ? lv.levelName : "";
             if (infoDesc != null) infoDesc.text = ok ? lv.description : "";

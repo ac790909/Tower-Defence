@@ -121,6 +121,25 @@ public static class BlockTerrainGenerator
         { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },  // extra wall for spacing
     };
 
+    // ── Level 6: 测试关卡 — 简单直线路径 ──
+    public static int[,] MAZE_6 = {
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 },  // 直线路径
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+        { 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 },
+    };
+
     private static int MAZE_W = 15;
     private static int MAZE_H = 13;
     private static float CELL = 2f;
@@ -254,6 +273,7 @@ public static class BlockTerrainGenerator
             case 3: GenerateMaze(terrainGO.transform, MAZE_3, MAZE_W, MAZE_H); MazeGrid = MAZE_3; break;
             case 4: GenerateMaze(terrainGO.transform, MAZE_4, MAZE_W, MAZE_H); MazeGrid = MAZE_4; break;
             case 5: GenerateMaze(terrainGO.transform, MAZE_5, MAZE_W, MAZE_H); MazeGrid = MAZE_5; break;
+            case 6: GenerateMaze(terrainGO.transform, MAZE_6, MAZE_W, MAZE_H); MazeGrid = MAZE_6; break;
             default: GenerateFlat(terrainGO.transform); break;
         }
         if (MazeGrid != null)

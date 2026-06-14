@@ -10,18 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 88318f048b842f24881fb6973f2bf3c2, type: 3}
-  m_Name: TestLevel_Config
+  m_Name: Level_6_Config
   m_EditorClassIdentifier: 
   levelName: "\u70AE\u5854\u6D4B\u8BD5\u573A"
-  levelIndex: 0
-  sceneName: TestLevel
-  description: All towers, all enemies
+  levelIndex: 6
+  sceneName: Level_6
+  description: "\u70AE\u5854\u9010\u4E2A\u9A8C\u8BC1+\u5347\u7EA7\u80FD\u529B\u6D4B\u8BD5"
   previewImage: {fileID: 0}
   startGold: 9999
   baseLives: 99
   endlessMode: 0
   requiredStarsToUnlock: 0
-  previousLevelIndex: 0
+  previousLevelIndex: 5
   availableTowerTypes:
   - Arrow
   - Cannon
@@ -50,11 +50,15 @@ MonoBehaviour:
     startGoldModifier: -50
     extraLivesModifier: -5
   waves:
-  - {fileID: 11400000, guid: 22f6a3aa1e593cb4b95755eaa6147d19, type: 2}
-  waveCompletionBonus: 100
+  - {fileID: 11400000, guid: f48a8d9a2398d474da9c6ee6cb5a0394, type: 2}
+  - {fileID: 11400000, guid: 0b52985622cdc3e40bf9f5cc137f6719, type: 2}
+  - {fileID: 11400000, guid: 528e9db1bcc87b047b5c975addf72ea3, type: 2}
+  - {fileID: 11400000, guid: 3fa6c4f0ee8a2b4459ffd9509d14f706, type: 2}
+  - {fileID: 11400000, guid: c1e87287b3ef6ed478448258a3a5c22a, type: 2}
+  waveCompletionBonus: 50
   passiveIncomePerWave: 0
   interestRate: 0
   interestCap: 500
   starsOneLivesRemaining: 1
   starsTwoLivesRemaining: 10
-  starsThreeLivesRemaining: 18
+  starsThreeLivesRemaining: 15

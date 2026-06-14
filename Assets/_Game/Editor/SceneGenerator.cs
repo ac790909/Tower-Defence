@@ -24,7 +24,7 @@ public static class SceneGen
     public static void DeleteAndRegenerateAll()
     {
         // Delete old level scenes so they can be regenerated with latest maze data
-        for (int i = 1; i <= 5; i++)
+        for (int i = 1; i <= 6; i++)
         {
             string path = $"Assets/Scenes/Level_{i}.unity";
             if (File.Exists(path))
@@ -47,7 +47,7 @@ public static class SceneGen
     public static void CreateAll()
     {
         CreateMainMenu(); CreateLevelSelect();
-        for (int i = 1; i <= 5; i++) CreateLevel(i);
+        for (int i = 1; i <= 6; i++) CreateLevel(i);
         AddToBuild(); Debug.Log("All scenes created.");
     }
 
@@ -129,13 +129,13 @@ public static class SceneGen
         float lx1 = 0.015f, lx2 = 0.30f;
         float ly1 = 0.015f, ly2 = 0.885f;
         float listH = ly2 - ly1;
-        float slotH = listH / 5f;
+        float slotH = listH / 6f;
         float btnH = slotH * 0.82f;
         float gapV = slotH * 0.18f;
         float yTop = ly2 - gapV / 2f;
         float xPad = 0.008f;
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 6; i++)
         {
             float yBot = yTop - btnH;
             var btnTr = RectBtn(canvas.transform, "B" + i, lx1 + xPad, yBot, lx2 - xPad, yTop, btnNorm);
@@ -776,7 +776,7 @@ public static class SceneGen
 
     public static void AddToBuild()
     {
-        var names = new[] { "MainMenu", "LevelSelect", "Level_1", "Level_2", "Level_3", "Level_4", "Level_5" };
+        var names = new[] { "MainMenu", "LevelSelect", "Level_1", "Level_2", "Level_3", "Level_4", "Level_5", "Level_6" };
         var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         foreach (var n in names) { string p = $"Assets/Scenes/{n}.unity"; if (File.Exists(p) && !list.Exists(s => s.path == p)) list.Add(new EditorBuildSettingsScene(p, true)); }
         EditorBuildSettings.scenes = list.ToArray();
@@ -883,7 +883,7 @@ public static class SceneGen
     /// </summary>
     public static void FixSceneTowerPlacer()
     {
-        for (int lvl = 1; lvl <= 5; lvl++)
+        for (int lvl = 1; lvl <= 6; lvl++)
         {
             string path = $"Assets/Scenes/Level_{lvl}.unity";
             if (!File.Exists(path))
@@ -941,7 +941,7 @@ public static class SceneGen
     /// </summary>
     public static void FixSceneBuildMenu()
     {
-        for (int lvl = 1; lvl <= 5; lvl++)
+        for (int lvl = 1; lvl <= 6; lvl++)
         {
             string path = $"Assets/Scenes/Level_{lvl}.unity";
             if (!File.Exists(path)) continue;

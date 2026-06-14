@@ -549,6 +549,7 @@ public static class ConfigGen
             (3, "钢铁防线", "Split path", 300, 20, new[]{"Arrow","Cannon","Magic","Sniper","Ice"}, 7),
             (4, "暗夜侵袭", "Winding + Boss", 350, 20, new[]{"Arrow","Cannon","Magic","Sniper","Ice","Buff"}, 8),
             (5, "终极试炼", "Final challenge", 400, 20, new[]{"Arrow","Cannon","Magic","Sniper","Ice","Buff","Tesla"}, 10),
+            (6, "炮塔测试场", "炮塔逐个验证+升级能力测试", 9999, 99, new[]{"Arrow","Cannon","Magic","Sniper","Ice","Buff","Tesla"}, 5),
         };
         foreach (var (idx, name, desc, gold, lives, towers, waves) in data)
         {
@@ -607,6 +608,12 @@ public static class ConfigGen
             (5,8,"Wave 8",225,4,"Stealth","Healer","Flying", 16,0.4f),
             (5,9,"Wave 9",250,3,"Armored","Regen","Boss", 14,0.3f),
             (5,10,"Boss Wave",400,2,"Boss","Heavy","Basic", 4,0.3f),
+            // Level 6: 炮塔测试场 — 每种敌人2只，方便逐塔验证
+            (6,1,"Test: Basic",100,1,"Basic","Basic","Basic", 3,1f),
+            (6,2,"Test: Fast+Stealth",100,2,"Fast","Stealth","Fast", 3,1f),
+            (6,3,"Test: Flying",100,1,"Flying","Flying","Flying", 3,1f),
+            (6,4,"Test: Armored+Boss",200,2,"Armored","Boss","Armored", 2,1f),
+            (6,5,"Test: Healer+Regen+Boss",200,3,"Healer","Regen","Boss", 2,1f),
         };
         foreach (var (lvl, wnum, wname, bonus, groups, t0, t1, t2, count, interval) in data)
         {
@@ -642,8 +649,8 @@ public static class ConfigGen
 
     public static void LinkWavesToLevels()
     {
-        int[] counts = { 0, 3, 5, 7, 8, 10 };
-        for (int lvl = 1; lvl <= 5; lvl++)
+        int[] counts = { 0, 3, 5, 7, 8, 10, 5 };
+        for (int lvl = 1; lvl <= 6; lvl++)
         {
             var lc = AssetDatabase.LoadAssetAtPath<LevelConfig>($"{path}/Levels/Level_{lvl}_Config.asset");
             if (lc == null) continue;
@@ -668,6 +675,7 @@ public static class ConfigGen
             { 3, new[]{"Arrow","Cannon","Magic","Sniper","Ice"} },
             { 4, new[]{"Arrow","Cannon","Magic","Sniper","Ice","Buff"} },
             { 5, new[]{"Arrow","Cannon","Magic","Sniper","Ice","Buff","Tesla"} },
+            { 6, new[]{"Arrow","Cannon","Magic","Sniper","Ice","Buff","Tesla"} },
         };
         foreach (var kv in typesByLevel)
         {
@@ -731,6 +739,7 @@ public static class ConfigGen
             BlockTerrainGenerator.MAZE_3,
             BlockTerrainGenerator.MAZE_4,
             BlockTerrainGenerator.MAZE_5,
+            BlockTerrainGenerator.MAZE_6,
         };
 
         for (int i = 0; i < mazes.Length; i++)
