@@ -22,20 +22,15 @@ namespace TowerDefense.Projectile.Effects
             currentTarget = null;
         }
 
+        /// <summary>由 ProjectileBase 在发射时调用，根据炮塔属性设置穿透次数</summary>
+        public void Init(int maxPierceCount) { maxPierce = maxPierceCount; OnEnable(); }
+
         public void OnHit(HitContext context)
         {
-            // 对当前目标造成伤害
-            if (context.target != null)
-            {
-                var enemy = context.target.GetComponent<Enemy.EnemyBase>();
-                if (enemy != null)
-                    enemy.TakeDamage(context.damage);
-            }
-
             hitCount++;
             if (hitCount >= maxPierce) return;
 
-            // 搜索新目标
+            // 搜索新目标（伤害已由 DamageEffect 处理）
             Collider[] hits = Physics.OverlapSphere(context.hitPoint, searchRadius, context.enemyLayer);
             Transform newTarget = null;
             float closest = float.MaxValue;

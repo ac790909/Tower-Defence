@@ -71,7 +71,8 @@ namespace TowerDefense.Projectile
         /// 由攻击策略调用，初始化投射物并重置所有状态
         /// </summary>
         public void Initialize(Transform target, int damage, float speed, AttackType attackType = AttackType.Physical, Tower.CounterAbility counters = Tower.CounterAbility.None,
-            float splashRadius = 0f, float slowAmount = 0f, float slowDuration = 0f)
+            float splashRadius = 0f, float slowAmount = 0f, float slowDuration = 0f,
+            int pierceCount = 0, int maxPierceCount = 0)
         {
             this.target = target;
             this.damage = damage;
@@ -86,13 +87,14 @@ namespace TowerDefense.Projectile
             poolReference = null;
             poolKey = null;
 
-            // ── 重置视觉状态（对象池复用后恢复） ──
+            // ── 根据炮塔属性设置穿透次数（0 = 不穿透） ──
+            int finalPierce = pierceCount > 0 ? maxPierceCount : 0;
+            if (pierceEffect != null)
+                pierceEffect.Init(finalPierce);
+
+            // ── 重置视觉状态 ──
             if (meshRenderer != null) meshRenderer.enabled = true;
             if (trailRenderer != null) { trailRenderer.Clear(); trailRenderer.enabled = true; }
-
-            poolReference = ProjectilePool.Instance;
-            if (poolReference != null)
-                poolKey = gameObject.name;
 
             StopAllCoroutines();
             StartCoroutine(AutoDestroy());

@@ -30,7 +30,8 @@ namespace TowerDefense.Tower.Attack
                 float sr = stats.splashDamage ? stats.splashRadius : 0f;
                 float sa = stats.slowEffect ? stats.slowAmount : 0f;
                 float sd = stats.slowEffect ? stats.slowDuration : 0f;
-                projectile.Initialize(target, stats.damage, stats.projectileSpeed, controller.TowerAttackType, controller.ActiveCounters, sr, sa, sd);
+                projectile.Initialize(target, stats.damage, stats.projectileSpeed, controller.TowerAttackType, controller.ActiveCounters,
+                    sr, sa, sd, stats.pierce ? stats.maxPierceCount : 0, stats.maxPierceCount);
             }
 
             var audioMgr = Audio.AudioManager.Instance;
