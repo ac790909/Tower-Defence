@@ -102,7 +102,7 @@ MonoBehaviour:
       targetingModeOverride: 0
       modelPrefab: {fileID: 0}
       materialOverride: {fileID: 0}
-    - branchName: "\u7BAD\u96E8"
+    - branchName: "\u72D9\u51FB"
       description: "\u6781\u9AD8\u4F24\u5BB3+\u8D85\u8FDC\u5C04\u7A0B"
       icon: {fileID: 0}
       costOverride: 150
