@@ -42,6 +42,8 @@ namespace TowerDefense.Level
         private int aliveEnemyCount = 0;
         private bool isWaveActive = false;
         private bool firstWaveAutoScheduled = false;
+        /// <summary>由外部测试脚本设置，阻止波次结束后自动进入下一波</summary>
+        public bool blockAutoNextWave = false;
         private int totalWaves => levelConfig != null ? levelConfig.waves.Length : 0;
         public int CurrentWaveIndex => currentWaveIndex;
         public int TotalWaves => totalWaves;
@@ -208,7 +210,7 @@ namespace TowerDefense.Level
 
         private void Update()
         {
-            if (firstWaveAutoScheduled && currentWaveIndex < 0)
+            if (firstWaveAutoScheduled && currentWaveIndex < 0 && !blockAutoNextWave)
             {
                 autoStartTimer += Time.unscaledDeltaTime;
                 if (autoStartTimer >= 1.5f)
@@ -328,10 +330,11 @@ namespace TowerDefense.Level
 
             isWaveActive = false;
 
-            if (!AllWavesComplete && GameManager.Instance?.CurrentState != GameState.Defeat)
+            if (!AllWavesComplete && GameManager.Instance?.CurrentState != GameState.Defeat
+                && !blockAutoNextWave)
             {
                 yield return new WaitForSeconds(3f);
-                if (GameManager.Instance?.CurrentState == GameState.Playing)
+                if (GameManager.Instance?.CurrentState == GameState.Playing && !blockAutoNextWave)
                     StartNextWave();
             }
         }
@@ -502,10 +505,15 @@ namespace TowerDefense.Level
         {
             if (config == null || config.modelPrefab == null) return false;
 
-            // Round-robin across all spawn points for variety.
+            // 使用波次配表中指定的出生点索引（wave group.spawnPointIndex）
+            // 仅当索引有效时才使用指定出生点，否则 fallback 到 round-robin
             int numSpawns = spawnPoints != null && spawnPoints.Length > 0 ? spawnPoints.Length : 1;
-            int actualSpawn = enemySpawnCounter % numSpawns;
-            enemySpawnCounter = (enemySpawnCounter + 1) % numSpawns;
+            int actualSpawn = spawnIndex;
+            if (actualSpawn < 0 || actualSpawn >= numSpawns)
+            {
+                actualSpawn = enemySpawnCounter % numSpawns;
+                enemySpawnCounter = (enemySpawnCounter + 1) % numSpawns;
+            }
 
             Vector3 spawnPos = GetSpawnPosition(actualSpawn);
             Debug.Log($"[Spawn] {config.enemyName} (archetype={config.archetype}, spawn={actualSpawn}) wave {CurrentWaveIndex + 1}");
@@ -668,24 +676,41 @@ namespace TowerDefense.Level
                 destCells);
 
             // Draw visualization of all paths from each spawn
-            if (spawnPoints != null)
-            {
-                for (int i = 0; i < spawnPoints.Length; i++)
-                {
-                    var fullPath = MazePathfinder.GetFullPath(spawnPoints[i].position);
-                    if (fullPath == null || fullPath.Count < 2) continue;
-                    fullPath.Insert(0, spawnPoints[i].position);
+            DrawPathHints();
+        }
 
-                    var visGO = new GameObject($"BFSPath_{i}");
-                    var lr = visGO.AddComponent<LineRenderer>();
-                    lr.positionCount = fullPath.Count;
-                    lr.startWidth = 0.08f; lr.endWidth = 0.08f;
-                    lr.startColor = new Color(0.2f, 0.8f, 0.2f, 0.5f);
-                    lr.endColor = new Color(1f, 0.2f, 0.2f, 0.5f);
-                    var mat = new Material(Shader.Find("Sprites/Default"));
-                    lr.material = mat;
-                    for (int j = 0; j < fullPath.Count; j++)
-                        lr.SetPosition(j, fullPath[j]);
+        /// <summary>
+        /// 绘制路径提示线 — 从每个出生点到终点的可视化引导。
+        /// 出生点紧邻终点时也能正确绘制，线宽加大确保可见。
+        /// </summary>
+        private void DrawPathHints()
+        {
+            if (spawnPoints == null) return;
+
+            var mat = new Material(Shader.Find("Sprites/Default"));
+
+            for (int i = 0; i < spawnPoints.Length; i++)
+            {
+                if (spawnPoints[i] == null) continue;
+
+                var points = MazePathfinder.GetFullPath(spawnPoints[i].position);
+                if (points == null || points.Count < 2) continue;
+                points.Insert(0, spawnPoints[i].position);
+
+                var visGO = new GameObject($"PathHint_{i}");
+                var lr = visGO.AddComponent<LineRenderer>();
+                lr.positionCount = points.Count;
+                lr.startWidth = 0.8f; lr.endWidth = 0.8f;
+                lr.startColor = new Color(0.2f, 0.9f, 0.2f, 0.9f);
+                lr.endColor = new Color(1f, 0.2f, 0.2f, 0.8f);
+                lr.material = mat;
+                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lr.receiveShadows = false;
+                for (int j = 0; j < points.Count; j++)
+                {
+                    var p = points[j];
+                    p.y = 0.1f;
+                    lr.SetPosition(j, p);
                 }
             }
         }

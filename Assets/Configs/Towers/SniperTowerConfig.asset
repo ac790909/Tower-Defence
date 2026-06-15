@@ -29,6 +29,33 @@ MonoBehaviour:
   auraPrefab: {fileID: 0}
   muzzleFlashPrefab: {fileID: 0}
   upgradeTree:
+  - levelName: "Lv.1 \u57FA\u7840"
+    branches:
+    - branchName: "Lv.1 \u57FA\u7840"
+      description: 
+      icon: {fileID: 0}
+      costOverride: 0
+      stats:
+        damage: 80
+        fireRate: 0.4
+        range: 14
+        projectileSpeed: 40
+        splashDamage: 0
+        splashRadius: 3
+        slowEffect: 0
+        slowAmount: 0.5
+        slowDuration: 2
+        pierce: 1
+        maxPierceCount: 5
+        levelMaterial: {fileID: 0}
+        modelScale: 1.2
+        buffDamageMultiplier: 1
+        buffFireRateMultiplier: 1
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
     - branchName: "\u83B7\u5F97\u7834\u7532"
@@ -36,7 +63,7 @@ MonoBehaviour:
       icon: {fileID: 0}
       costOverride: 120
       stats:
-        damage: 80
+        damage: 100
         fireRate: 0.4
         range: 14
         projectileSpeed: 40
@@ -49,6 +76,8 @@ MonoBehaviour:
         maxPierceCount: 5
         levelMaterial: {fileID: 0}
         modelScale: 1.2
+        buffDamageMultiplier: 1
+        buffFireRateMultiplier: 1
       counterAbility: 2
       attackStrategyOverride: {fileID: 0}
       targetingModeOverride: 0
@@ -74,6 +103,8 @@ MonoBehaviour:
         maxPierceCount: 8
         levelMaterial: {fileID: 0}
         modelScale: 1.8
+        buffDamageMultiplier: 1
+        buffFireRateMultiplier: 1
       counterAbility: 0
       attackStrategyOverride: {fileID: 0}
       targetingModeOverride: 0

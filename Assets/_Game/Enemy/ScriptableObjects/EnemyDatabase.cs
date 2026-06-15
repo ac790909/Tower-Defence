@@ -7,7 +7,7 @@ namespace TowerDefense.Enemy
     /// 敌人配置数据库 — 通过名称或 Archetype 查找 EnemyConfig。
     /// 作为全局查找表使用，由 GameBootstrap 或 ConfigGenerator 填充。
     /// </summary>
-    [CreateAssetMenu(fileName = "EnemyDatabase", menuName = "塔防游戏/敌人/敌人数据库")]
+    [CreateAssetMenu(fileName = "EnemyDatabase", menuName = "Tower Defense/Enemy/Enemy Database")]
     public class EnemyDatabase : ScriptableObject
     {
         private static EnemyDatabase _instance;

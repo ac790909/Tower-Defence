@@ -39,14 +39,13 @@ namespace TowerDefense.Projectile
         // 非穿透模式：单目标追踪
         private bool hasHit;
 
-        // 穿透模式：直线飞行 + OverlapSphere 检测
+        // 穿透模式
         private Vector3 flyDirection;
         private bool isPiercing;
-        private System.Collections.Generic.HashSet<int> hitEnemyIds;
 
-        // 命中检测半径
-        private const float HIT_RADIUS = 0.6f;
-        private const float OVERLAP_CHECK_INTERVAL = 0.1f;
+        // 命中检测半径（穿透弹用较大半径覆盖走廊宽度 2m）
+        private const float HIT_RADIUS = 1.0f;
+        private const float OVERLAP_CHECK_INTERVAL = 0.03f;
         private float overlapTimer;
 
         [Header("VFX")]
@@ -91,26 +90,13 @@ namespace TowerDefense.Projectile
             this.slowDuration = slowDuration;
             hasHit = false;
             isPiercing = false;
-            hitEnemyIds = null;
             flyDirection = Vector3.zero;
             overlapTimer = 0f;
 
             // ── 根据炮塔属性设置穿透次数（0 = 不穿透） ──
             int finalPierce = pierceCount > 0 ? maxPierceCount : 0;
             if (pierceEffect != null)
-            {
                 pierceEffect.Init(finalPierce);
-                if (finalPierce > 0)
-                {
-                    isPiercing = true;
-                    hitEnemyIds = new System.Collections.Generic.HashSet<int>();
-                    // 穿透弹：立即计算飞行方向（朝初始目标直线飞行）
-                    if (target != null)
-                        flyDirection = (target.position - transform.position).normalized;
-                    else
-                        flyDirection = transform.forward;
-                }
-            }
 
             // ── 重置视觉状态 ──
             if (meshRenderer != null) meshRenderer.enabled = true;
@@ -161,42 +147,16 @@ namespace TowerDefense.Projectile
                 HitTarget();
         }
 
-        /// <summary>穿透模式：直线飞行，OverlapSphere 检测路径上的敌人</summary>
+        /// <summary>穿透模式：纯视觉飞行（伤害已在 TowerAttackStrategy 中处理）</summary>
         private void UpdatePiercing()
         {
-            if (pierceEffect == null || pierceEffect.IsExhausted)
-            {
-                ReturnOrDestroy();
-                return;
-            }
-
-            // 直线飞行
+            // 子弹沿路径方向飞行
             transform.position += flyDirection * speed * Time.deltaTime;
             transform.rotation = Quaternion.LookRotation(flyDirection);
 
-            // 间隔检测（避免同一帧多次命中同一目标）
-            overlapTimer += Time.deltaTime;
-            if (overlapTimer < OVERLAP_CHECK_INTERVAL) return;
-            overlapTimer = 0f;
-
-            Collider[] hits = Physics.OverlapSphere(transform.position, HIT_RADIUS);
-            foreach (var col in hits)
-            {
-                if (col == null) continue;
-                if (!col.CompareTag("Enemy")) continue;
-
-                int id = col.gameObject.GetInstanceID();
-                if (hitEnemyIds.Contains(id)) continue;
-
-                var enemy = col.GetComponent<EnemyBase>();
-                if (enemy == null || enemy.IsDead) continue;
-
-                // 命中这个敌人
-                hitEnemyIds.Add(id);
-                target = enemy.transform; // 给 HitTarget 作为 context
-                HitTargetPierce();
-                return; // 每帧最多命中一个
-            }
+            // 飞远后自动销毁
+            if (Vector3.Distance(transform.position, Vector3.zero) > 50f)
+                ReturnOrDestroy();
         }
 
         /// <summary>穿透命中 — 不销毁，只应用伤害+效果，继续飞行</summary>

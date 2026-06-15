@@ -15,7 +15,7 @@ namespace TowerDefense.Editor
     /// </summary>
     public static class CodexSceneGen
     {
-        [MenuItem("Tools/图鉴/1. 生成数据库")]
+        [MenuItem("Tower Defense/Codex/1. Generate Database")]
         public static void CreateDatabase()
         {
             string path = "Assets/Configs/CodexDatabase.asset";
@@ -74,13 +74,13 @@ namespace TowerDefense.Editor
             }
         }
 
-        [MenuItem("Tools/图鉴/2. 生成图鉴场景")]
+        [MenuItem("Tower Defense/Codex/2. Generate Scene")]
         public static void CreateCodexScene()
         {
             EnsurePreviewLayer(); // 必须先确保 Layer 8 存在
 
             EnsureFolder("Assets/Scenes");
-            string path = "Assets/Scenes/VFX_Codex.unity";
+            string path = "Assets/Scenes/Codex.unity";
 
             // 先确保数据库存在
             var db = AssetDatabase.LoadAssetAtPath<CodexDatabase>("Assets/Configs/CodexDatabase.asset");
@@ -88,7 +88,7 @@ namespace TowerDefense.Editor
             db = AssetDatabase.LoadAssetAtPath<CodexDatabase>("Assets/Configs/CodexDatabase.asset");
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            scene.name = "VFX_Codex";
+            scene.name = "Codex";
 
             // ── 简化天空盒 ──
             var starSky = AssetDatabase.LoadAssetAtPath<Material>(
@@ -166,7 +166,7 @@ namespace TowerDefense.Editor
             Debug.Log($"Codex scene created at {path}");
         }
 
-        [MenuItem("Tools/图鉴/3. 生成全部")]
+        [MenuItem("Tower Defense/Codex/3. Generate All")]
         public static void CreateAll()
         {
             CreateDatabase();

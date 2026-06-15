@@ -29,7 +29,7 @@ namespace TowerDefense.Tower
         Frost,       // 冰霜
     }
 
-    [CreateAssetMenu(fileName = "TowerConfig", menuName = "塔防游戏/配置/炮塔配置")]
+    [CreateAssetMenu(fileName = "TowerConfig", menuName = "Tower Defense/Config/Tower Config")]
     public class TowerConfig : ScriptableObject
     {
         [Header("基本信息")]
@@ -88,6 +88,10 @@ namespace TowerDefense.Tower
             public int maxPierceCount = 0;
             public Material levelMaterial;
             public float modelScale = 1f;
+
+            // 增益塔专用字段（0 = 使用策略默认值）
+            public float buffDamageMultiplier = 0f;
+            public float buffFireRateMultiplier = 0f;
         }
 
         [System.Serializable]
@@ -121,20 +125,24 @@ namespace TowerDefense.Tower
             public Material materialOverride;
         }
 
-        /// <summary>获取指定等级的分支数组</summary>
+        /// <summary>
+        /// 获取指定等级下次升级的分支选项。
+        /// level 1 → upgradeTree[1]（Lv.1→Lv.2），level 2 → upgradeTree[2]（Lv.2→Lv.3）
+        /// upgradeTree[0] 为 Lv.1 基础属性（无分支选择）。
+        /// </summary>
         public UpgradeBranch[] GetBranchesForLevel(int level)
         {
             if (upgradeTree == null) return null;
-            int index = level - 1;
+            int index = level; // level 1→1, level 2→2 (skip upgradeTree[0]=base)
             if (index < 0 || index >= upgradeTree.Length) return null;
             return upgradeTree[index]?.branches;
         }
 
         /// <summary>
-        /// 兼容接口：获取指定等级的属性（使用第一个分支属性）。
-        /// level 1 = 使用 upgradeTree[0] 的 branches[0].stats 作为参考值
-        /// level 2 = upgradeTree[0].branches[chosen].stats
-        /// level 3 = upgradeTree[1].branches[chosen].stats
+        /// 获取指定等级的属性（使用第一个分支属性）。
+        /// upgradeTree[0] = Lv.1 基础（单分支）
+        /// upgradeTree[1] = Lv.2 升级分支
+        /// upgradeTree[2] = Lv.3 升级分支
         /// </summary>
         public TowerLevelStats GetStats(int level)
         {
@@ -144,7 +152,7 @@ namespace TowerDefense.Tower
                 return null;
             }
 
-            // Level 1: base level — 使用第一次升级的第一个分支的属性作为预览
+            // Level 1: upgradeTree[0] 为 Lv.1 基础
             if (level == 1)
             {
                 var b0 = upgradeTree[0]?.branches;
@@ -153,8 +161,8 @@ namespace TowerDefense.Tower
                 return null;
             }
 
-            // Level 2+: 属性来自产生这个等级的升级分支（upgradeTree[level-2]）
-            int treeIndex = level - 2;
+            // Level 2+: upgradeTree[level-1] 为对应等级的升级分支
+            int treeIndex = level - 1; // Lv.2→1, Lv.3→2
             if (treeIndex < upgradeTree.Length)
             {
                 var branches = upgradeTree[treeIndex]?.branches;
@@ -175,7 +183,7 @@ namespace TowerDefense.Tower
             return branches[branchIndex]?.stats;
         }
 
-        /// <summary>最大等级 = upgradeTree 等级数 + 1（基础等级）</summary>
+        /// <summary>最大等级 = upgradeTree 等级数（upgradeTree[0] 为 Lv.1 基础）</summary>
         public int MaxLevel
         {
             get
@@ -185,20 +193,20 @@ namespace TowerDefense.Tower
                     Debug.LogError($"TowerConfig '{towerName}': upgradeTree is null or empty!");
                     return 0;
                 }
-                return upgradeTree.Length + 1;
+                return upgradeTree.Length;
             }
         }
 
 #if UNITY_EDITOR
         /// <summary>
         /// 从等级数自动生成初始分支树。
-        /// 例：设置 LevelCount=3 生成 2 棵升级树（1→2, 2→3），每棵 1 个分支。
-        /// 然后在 Inspector 中手动修改属性和增加分支数量。
+        /// upgradeTree[0] = Lv.1 基础（单分支）
+        /// upgradeTree[1] = Lv.1→Lv.2 升级分支
+        /// upgradeTree[2] = Lv.2→Lv.3 升级分支
         /// </summary>
         [ContextMenu("Initialize Branch Tree")]
         public void InitializeBranchTree()
         {
-            // 尝试从已有的 upgradeTree 读取等级数，否则默认 3 级
             int currentBranchCount = (upgradeTree != null) ? upgradeTree.Length : 0;
             if (currentBranchCount > 0)
             {
@@ -206,14 +214,27 @@ namespace TowerDefense.Tower
                 return;
             }
 
-            // 默认 3 级炮塔 → 2 次升级（1→2, 2→3）
             int levelCount = 3;
-            upgradeTree = new UpgradeLevel[levelCount - 1];
+            upgradeTree = new UpgradeLevel[levelCount];
+            var baseDefaults = new TowerLevelStats { damage = 10, fireRate = 1f, range = 7f, modelScale = 1f };
+
+            upgradeTree[0] = new UpgradeLevel
+            {
+                levelName = "Lv.1 基础",
+                branches = new UpgradeBranch[]
+                {
+                    new UpgradeBranch
+                    {
+                        branchName = "Lv.1 基础",
+                        stats = baseDefaults
+                    }
+                }
+            };
 
             for (int i = 0; i < levelCount - 1; i++)
             {
                 int lvl = i + 2;
-                upgradeTree[i] = new UpgradeLevel
+                upgradeTree[i + 1] = new UpgradeLevel
                 {
                     levelName = $"Lv.{lvl - 1} → Lv.{lvl}",
                     branches = new UpgradeBranch[]
@@ -227,7 +248,6 @@ namespace TowerDefense.Tower
                                 damage = 20 + i * 10,
                                 fireRate = 1f + i * 0.1f,
                                 range = 8f + i * 1f,
-                                projectileSpeed = 20f,
                                 modelScale = 1f + i * 0.15f
                             }
                         }

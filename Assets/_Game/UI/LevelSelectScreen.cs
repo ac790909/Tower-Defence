@@ -104,6 +104,11 @@ namespace TowerDefense.UI
 
             // Play button
             playBtn = root.Find("PlayBtn")?.GetComponent<Button>();
+            if (playBtn != null)
+                playBtn.onClick.AddListener(() => {
+                    if (selIdx >= 0 && selIdx < levels.Length)
+                        SceneManager.LoadScene(levels[selIdx].sceneName);
+                });
 
             // Lock overlay
             lockOverlay = root.Find("LockOverlay")?.gameObject;
@@ -178,15 +183,29 @@ namespace TowerDefense.UI
         }
 
         bool IsUnlocked(int i) => i == 0 || stars.GetValueOrDefault(i - 1, 0) >= 1;
-        void LoadStars() { for (int i = 0; i < (levels?.Length ?? 0); i++) stars[i] = PlayerPrefs.GetInt("L" + i + "S", 0); }
+        void LoadStars()
+        {
+            var save = SaveManager.Load();
+            for (int i = 0; i < (levels?.Length ?? 0); i++)
+                stars[i] = save.GetStars(i);
+        }
 
         void OnEnable()  { EventBus.Subscribe<LevelCompletedEvent>(OnDone); }
         void OnDisable() { EventBus.Unsubscribe<LevelCompletedEvent>(OnDone); }
         void OnDone(LevelCompletedEvent e)
         {
-            if (stars.ContainsKey(e.LevelIndex)) { if (e.Stars > stars[e.LevelIndex]) { stars[e.LevelIndex] = e.Stars; PlayerPrefs.SetInt("L" + e.LevelIndex + "S", e.Stars); } }
-            else { stars[e.LevelIndex] = e.Stars; PlayerPrefs.SetInt("L" + e.LevelIndex + "S", e.Stars); }
-            PlayerPrefs.Save();
+            var save = SaveManager.Load();
+            save.SetStars(e.LevelIndex, e.Stars);
+            SaveManager.Save(save);
+            if (stars.ContainsKey(e.LevelIndex))
+            {
+                if (e.Stars > stars[e.LevelIndex])
+                    stars[e.LevelIndex] = e.Stars;
+            }
+            else
+            {
+                stars[e.LevelIndex] = e.Stars;
+            }
         }
     }
 }

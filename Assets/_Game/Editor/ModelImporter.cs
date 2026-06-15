@@ -103,7 +103,7 @@ namespace TowerDefense.Editor
         // 入口
         // ──────────────────────────────────────────────
 
-        [MenuItem("塔防游戏/资源/导入 Kenney 模型包")]
+        [MenuItem("Tower Defense/Assets/Import Kenney Model Pack")]
         public static void ImportAll()
         {
             if (!Directory.Exists(KENNEY_SRC))
@@ -439,7 +439,7 @@ namespace TowerDefense.Editor
             }
         }
 
-        [MenuItem("塔防游戏/资源/清除临时模型 (保留预制体)")]
+        [MenuItem("Tower Defense/Assets/Cleanup Temp Models")]
         public static void CleanupModelCopies()
         {
             foreach (var dir in new[] { $"{MODEL_DIR}/Towers", $"{MODEL_DIR}/Enemies", $"{MODEL_DIR}/Projectiles" })

@@ -85,7 +85,7 @@ namespace TowerDefense.UI
 
         public void OnOpenCodex()
         {
-            SceneManager.LoadScene("VFX_Codex");
+            SceneManager.LoadScene("Codex");
         }
 
         public void OnOpenAchievement()

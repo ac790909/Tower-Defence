@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TowerDefense.Economy
 {
-    [CreateAssetMenu(fileName = "CostConfig", menuName = "塔防游戏/配置/经济配置")]
+    [CreateAssetMenu(fileName = "CostConfig", menuName = "Tower Defense/Config/Economy Config")]
     public class CostConfig : ScriptableObject
     {
         [Header("出售退款")]

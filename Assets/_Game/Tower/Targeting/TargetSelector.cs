@@ -22,7 +22,7 @@ namespace TowerDefense.Tower.Targeting
     /// </summary>
     public static class TargetSelector
     {
-        private static readonly Collider[] candidates = new Collider[256];
+        private static readonly Collider[] candidates = new Collider[1024];
 
         public static Transform FindTarget(
             Vector3 towerPos,

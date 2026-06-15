@@ -40,8 +40,8 @@ namespace TowerDefense.Tower.Attack
             float now = Time.time;
 
             float effectiveRange = stats.range > 0f ? stats.range : buffRange;
-            float effectiveDmgMult = stats.splashRadius > 0f ? stats.splashRadius : damageMultiplier;
-            float effectiveRateMult = stats.slowAmount > 0f ? stats.slowAmount : fireRateMultiplier;
+            float effectiveDmgMult = stats.buffDamageMultiplier > 0f ? stats.buffDamageMultiplier : damageMultiplier;
+            float effectiveRateMult = stats.buffFireRateMultiplier > 0f ? stats.buffFireRateMultiplier : fireRateMultiplier;
 
             // 查找范围内的友方炮塔（用 Tag 遍历代替 Physics.OverlapSphere，避免物理更新时序问题）
             HashSet<TowerController> inRange = new HashSet<TowerController>();
@@ -59,16 +59,16 @@ namespace TowerDefense.Tower.Attack
 
                 if (!buffedTowers.ContainsKey(targetController))
                 {
-                    targetController.BuffDamageMultiplier = effectiveDmgMult;
-                    targetController.BuffFireRateMultiplier = effectiveRateMult;
-
-                    // 在被增益的友方塔上生成护盾特效
+                    // 被增益友方塔上生成护盾特效（仅首次）
                     if (friendlyBuffPrefab != null)
                     {
                         var fx = Object.Instantiate(friendlyBuffPrefab, go.transform.position, Quaternion.identity, go.transform);
                         friendlyVisuals[targetController] = fx;
                     }
                 }
+                // 每次 BuffTick 都更新倍率，支持升级后即时生效
+                targetController.BuffDamageMultiplier = effectiveDmgMult;
+                targetController.BuffFireRateMultiplier = effectiveRateMult;
                 buffedTowers[targetController] = now + buffInterval + 1f;
             }
 

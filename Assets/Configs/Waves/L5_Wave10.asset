@@ -12,17 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d53d220628332e47aae6d44fd90d658, type: 3}
   m_Name: L5_Wave10
   m_EditorClassIdentifier: 
-  waveName: Boss Wave
-  waveBonus: 400
+  waveName: "\u7EC8\u5C40\u4E4B\u6218"
+  waveBonus: 100
   enemyGroups:
   - enemyConfig: {fileID: 11400000, guid: b58f8b4b316c93a43a1a3a1a03b916eb, type: 2}
     count: 4
-    spawnInterval: 0.3
+    spawnInterval: 0.4
     delayBeforeGroup: 1
     spawnPointIndex: 0
   - enemyConfig: {fileID: 11400000, guid: 1cc05747b71ae5a419f534745b15cd9d, type: 2}
+    count: 6
+    spawnInterval: 0.4
+    delayBeforeGroup: 0.5
+    spawnPointIndex: 1
+  - enemyConfig: {fileID: 11400000, guid: 4f69eabfc85791f4fbc5b0af63616d2c, type: 2}
     count: 4
-    spawnInterval: 0.3
-    delayBeforeGroup: 1
-    spawnPointIndex: 0
+    spawnInterval: 0.4
+    delayBeforeGroup: 0.5
+    spawnPointIndex: 2
   events: []

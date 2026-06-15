@@ -6,7 +6,7 @@ namespace TowerDefense.Enemy
     /// 波次数值缩放配置 — 控制敌人在后续波次中的属性增长。
     /// 支持指数缩放和预算制两种模式。
     /// </summary>
-    [CreateAssetMenu(fileName = "WaveScalingConfig", menuName = "塔防游戏/配置/波次缩放配置")]
+    [CreateAssetMenu(fileName = "WaveScalingConfig", menuName = "Tower Defense/Config/Wave Scaling Config")]
     public class WaveScalingConfig : ScriptableObject
     {
         [Header("指数缩放系数")]

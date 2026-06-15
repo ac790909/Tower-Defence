@@ -29,6 +29,33 @@ MonoBehaviour:
   auraPrefab: {fileID: 1684764806622204, guid: 3822f73d30b33274cbe39de907c35d29, type: 3}
   muzzleFlashPrefab: {fileID: 0}
   upgradeTree:
+  - levelName: "Lv.1 \u57FA\u7840"
+    branches:
+    - branchName: "Lv.1 \u57FA\u7840"
+      description: 
+      icon: {fileID: 0}
+      costOverride: 0
+      stats:
+        damage: 0
+        fireRate: 1
+        range: 7
+        projectileSpeed: 1
+        splashDamage: 0
+        splashRadius: 3
+        slowEffect: 0
+        slowAmount: 0.5
+        slowDuration: 2
+        pierce: 0
+        maxPierceCount: 0
+        levelMaterial: {fileID: 0}
+        modelScale: 1.2
+        buffDamageMultiplier: 1.4
+        buffFireRateMultiplier: 1.2
+      counterAbility: 0
+      attackStrategyOverride: {fileID: 0}
+      targetingModeOverride: 0
+      modelPrefab: {fileID: 0}
+      materialOverride: {fileID: 0}
   - levelName: "Lv.1 \u2192 Lv.2"
     branches:
     - branchName: "\u6548\u679C\u63D0\u5347"
@@ -41,14 +68,16 @@ MonoBehaviour:
         range: 7
         projectileSpeed: 1
         splashDamage: 0
-        splashRadius: 1.4
+        splashRadius: 0
         slowEffect: 0
-        slowAmount: 1.2
+        slowAmount: 0
         slowDuration: 0
         pierce: 0
         maxPierceCount: 0
         levelMaterial: {fileID: 0}
         modelScale: 1.2
+        buffDamageMultiplier: 1.4
+        buffFireRateMultiplier: 1.2
       counterAbility: 0
       attackStrategyOverride: {fileID: 0}
       targetingModeOverride: 0
@@ -72,6 +101,8 @@ MonoBehaviour:
         maxPierceCount: 0
         levelMaterial: {fileID: 0}
         modelScale: 1.5
+        buffDamageMultiplier: 0
+        buffFireRateMultiplier: 0
       counterAbility: 0
       attackStrategyOverride: {fileID: 0}
       targetingModeOverride: 0
@@ -89,14 +120,16 @@ MonoBehaviour:
         range: 8
         projectileSpeed: 1
         splashDamage: 0
-        splashRadius: 1.2
+        splashRadius: 0
         slowEffect: 0
-        slowAmount: 1.6
+        slowAmount: 0
         slowDuration: 0
         pierce: 0
         maxPierceCount: 0
         levelMaterial: {fileID: 0}
         modelScale: 1.8
+        buffDamageMultiplier: 1.2
+        buffFireRateMultiplier: 1.6
       counterAbility: 0
       attackStrategyOverride: {fileID: 0}
       targetingModeOverride: 0
@@ -112,14 +145,16 @@ MonoBehaviour:
         range: 8
         projectileSpeed: 1
         splashDamage: 0
-        splashRadius: 1.35
+        splashRadius: 0
         slowEffect: 0
-        slowAmount: 1.35
+        slowAmount: 0
         slowDuration: 0
         pierce: 0
         maxPierceCount: 0
         levelMaterial: {fileID: 0}
         modelScale: 2
+        buffDamageMultiplier: 1.35
+        buffFireRateMultiplier: 1.35
       counterAbility: 0
       attackStrategyOverride: {fileID: 0}
       targetingModeOverride: 0

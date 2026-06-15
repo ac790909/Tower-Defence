@@ -358,10 +358,18 @@ namespace TowerDefense.Tower
                 }
             }
 
+            // 检测炮塔碰撞：用 OverlapSphere 找"Tower"标签对象，但用格子距离防止相邻格被点击碰撞体阻挡
             Collider[] colliders = Physics.OverlapSphere(position, radius);
             foreach (var col in colliders)
             {
-                if (col != null && col.CompareTag("Tower"))
+                if (col == null) continue;
+                if (!col.CompareTag("Tower")) continue;
+                // 排除预览炮塔自身
+                if (previewTower != null && col.gameObject == previewTower) continue;
+
+                // 检查实际格子中心距离：CELL=2m，1.5m 阈值允许相邻但禁止同一格
+                float gridDist = Vector3.Distance(position, col.transform.position);
+                if (gridDist < 1.5f)
                     return false;
             }
             return true;

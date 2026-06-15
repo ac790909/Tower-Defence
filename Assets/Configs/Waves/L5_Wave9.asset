@@ -12,22 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d53d220628332e47aae6d44fd90d658, type: 3}
   m_Name: L5_Wave9
   m_EditorClassIdentifier: 
-  waveName: Wave 9
-  waveBonus: 250
+  waveName: "\u7CBE\u82F1\u7A81\u88AD"
+  waveBonus: 100
   enemyGroups:
   - enemyConfig: {fileID: 11400000, guid: c6ba747ffc8ba944b9f25ea840766a51, type: 2}
-    count: 14
-    spawnInterval: 0.3
+    count: 6
+    spawnInterval: 0.4
     delayBeforeGroup: 1
     spawnPointIndex: 0
   - enemyConfig: {fileID: 11400000, guid: 4222f209778048e44a8df5bd59c053df, type: 2}
-    count: 14
-    spawnInterval: 0.3
-    delayBeforeGroup: 1
-    spawnPointIndex: 0
+    count: 4
+    spawnInterval: 0.4
+    delayBeforeGroup: 0.5
+    spawnPointIndex: 1
   - enemyConfig: {fileID: 11400000, guid: b58f8b4b316c93a43a1a3a1a03b916eb, type: 2}
-    count: 14
-    spawnInterval: 0.3
-    delayBeforeGroup: 1
-    spawnPointIndex: 0
+    count: 2
+    spawnInterval: 0.4
+    delayBeforeGroup: 0.5
+    spawnPointIndex: 2
   events: []

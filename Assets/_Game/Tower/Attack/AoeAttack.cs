@@ -6,7 +6,7 @@ namespace TowerDefense.Tower.Attack
     /// 范围溅射攻击 — 向目标位置发射投射物，命中后造成范围伤害。
     /// 适用于炮兵/加农炮。
     /// </summary>
-    [CreateAssetMenu(fileName = "AoeAttack", menuName = "塔防游戏/攻击策略/范围溅射")]
+    [CreateAssetMenu(fileName = "AoeAttack", menuName = "Tower Defense/Strategy/AOE Attack")]
     public class AoeAttack : TowerAttackStrategy
     {
         // 溅射由投射物上的 SplashEffect 组件处理，此处不单独使用半径字段

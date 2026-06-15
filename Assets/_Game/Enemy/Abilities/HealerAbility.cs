@@ -4,6 +4,7 @@ namespace TowerDefense.Enemy.Abilities
 {
     /// <summary>
     /// 治疗能力 — 每隔数秒治疗附近敌人。
+    /// 被禁疗时隐藏 HealingAura 视觉特效。
     /// </summary>
     public class HealerAbility : MonoBehaviour, IEnemyAbility
     {
@@ -14,6 +15,7 @@ namespace TowerDefense.Enemy.Abilities
 
         private float timer;
         private EnemyBase owner;
+        private GameObject healingAura;
 
         public int Priority => 20;
 
@@ -21,10 +23,30 @@ namespace TowerDefense.Enemy.Abilities
         {
             this.owner = owner;
             timer = healInterval;
+            // 查找子对象 HealingAura 用于视觉反馈
+            foreach (Transform child in transform)
+            {
+                if (child.name == "HealingAura")
+                {
+                    healingAura = child.gameObject;
+                    break;
+                }
+            }
         }
 
         public void OnUpdate(EnemyBase owner)
         {
+            // 被禁疗时隐藏光环+停止治疗
+            if (owner.IsAntiHealed)
+            {
+                if (healingAura != null && healingAura.activeSelf)
+                    healingAura.SetActive(false);
+                return;
+            }
+
+            if (healingAura != null && !healingAura.activeSelf)
+                healingAura.SetActive(true);
+
             timer -= Time.deltaTime;
             if (timer > 0f) return;
 

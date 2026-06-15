@@ -19,7 +19,7 @@ namespace TowerDefense.Level
         public int extraLivesModifier = 0;
     }
 
-    [CreateAssetMenu(fileName = "LevelConfig", menuName = "塔防游戏/配置/关卡配置")]
+    [CreateAssetMenu(fileName = "LevelConfig", menuName = "Tower Defense/Config/Level Config")]
     public class LevelConfig : ScriptableObject
     {
         [Header("基本信息")]

@@ -7,7 +7,7 @@ namespace TowerDefense.Level
     /// Stores a 15x13 maze grid with explicit spawn points and destination.
     /// 0=path, 1=wall. Custom MazeConfigEditor provides visual editing.
     /// </summary>
-    [CreateAssetMenu(fileName = "NewMaze", menuName = "塔防游戏/配置/迷宫配置")]
+    [CreateAssetMenu(fileName = "NewMaze", menuName = "Tower Defense/Config/Maze Config")]
     public class MazeConfig : ScriptableObject
     {
         // Public so the custom editor can use SerializedProperty to save changes properly

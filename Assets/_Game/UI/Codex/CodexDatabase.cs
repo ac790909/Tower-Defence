@@ -9,7 +9,7 @@ namespace TowerDefense.UI.Codex
     /// <summary>
     /// 图鉴数据库 — ScriptableObject，在场景生成时填充。
     /// </summary>
-    [CreateAssetMenu(fileName = "CodexDatabase", menuName = "塔防游戏/UI/图鉴数据库")]
+    [CreateAssetMenu(fileName = "CodexDatabase", menuName = "Tower Defense/UI/Codex Database")]
     public class CodexDatabase : ScriptableObject
     {
         public TowerConfig[] towerConfigs;

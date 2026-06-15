@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 
 namespace TowerDefense.Level
@@ -368,174 +368,18 @@ public static class BlockTerrainGenerator
 
                 if (maze[z, x] == 1)
                 {
-                    int sx = x % 15;
-                    int sz = z % 13;
-                    bool isHigh = heightSeed[sz, sx] == 1;
-
-                    // ── 墙 = 三层结构：深石基座 + 暖棕墙身 + 浅黄墙帽 + 绿色顶冠 ──
-                    float wallBaseY = 0f;
-                    float bodyH = 0.65f;
-                    float capH = 0.2f;
-
-                    // 基座（地面到 0.3）
-                    var baseBlock = CreateBlock(parent, $"WallBase_{x}_{z}",
-                        new Vector3(wx, 0.15f, wz),
-                        new Vector3(CELL, 0.3f, CELL),
-                        _wallMat);
-                    baseBlock.tag = "TerrainBlock";
-
-                    // 墙身（0.3 ~ 1.0）
-                    var bodyBlock = CreateBlock(parent, $"WallBody_{x}_{z}",
-                        new Vector3(wx, 0.65f, wz),
-                        new Vector3(CELL, bodyH, CELL),
+                    // ── 简化墙体：纯色墙身 + 绿草顶面（炮塔平台） ──
+                    var body = CreateBlock(parent, $"Wall_{x}_{z}",
+                        new Vector3(wx, 0.6f, wz),
+                        new Vector3(CELL, 1.2f, CELL),
                         _wallBodyMat);
-                    bodyBlock.tag = "TerrainBlock";
+                    body.tag = "TerrainBlock";
 
-                    // ── 墙角装饰柱（四角浅色石条，显结构层次）──
-                    float trimW = 0.12f;
-                    float trimH = 0.6f;
-                    bool openL = x > 0     && maze[z, x-1] == 0;
-                    bool openR = x < w - 1 && maze[z, x+1] == 0;
-                    bool openD = z > 0     && maze[z-1, x] == 0;
-                    bool openU = z < h - 1 && maze[z+1, x] == 0;
-                    Vector3 ct = new Vector3(trimW, trimH, trimW);
-                    if (openL || openD) {
-                        var tr = CreateBlock(parent, $"Trim_{x}_{z}_TL",
-                            new Vector3(wx - 0.88f, 0.6f, wz - 0.88f), ct, _trimMat);
-                        Object.DestroyImmediate(tr.GetComponent<BoxCollider>());
-                    }
-                    if (openR || openD) {
-                        var tr = CreateBlock(parent, $"Trim_{x}_{z}_TR",
-                            new Vector3(wx + 0.88f, 0.6f, wz - 0.88f), ct, _trimMat);
-                        Object.DestroyImmediate(tr.GetComponent<BoxCollider>());
-                    }
-                    if (openL || openU) {
-                        var tr = CreateBlock(parent, $"Trim_{x}_{z}_BL",
-                            new Vector3(wx - 0.88f, 0.6f, wz + 0.88f), ct, _trimMat);
-                        Object.DestroyImmediate(tr.GetComponent<BoxCollider>());
-                    }
-                    if (openR || openU) {
-                        var tr = CreateBlock(parent, $"Trim_{x}_{z}_BR",
-                            new Vector3(wx + 0.88f, 0.6f, wz + 0.88f), ct, _trimMat);
-                        Object.DestroyImmediate(tr.GetComponent<BoxCollider>());
-                    }
-
-                    // ── 墙面藤蔓（沿墙根，8%概率）──
-                    if (_ivyPrefab != null && rng.Next(12) == 0)
-                    {
-                        int[] sides = { 0, 1, 2, 3 };
-                        int si = rng.Next(4);
-                        float ox = 0f, oz = 0f;
-                        if (sides[si] == 0 && openL) { ox = -0.8f; oz = (float)(rng.NextDouble()-0.5)*1.2f; }
-                        else if (sides[si] == 1 && openR) { ox = 0.8f; oz = (float)(rng.NextDouble()-0.5)*1.2f; }
-                        else if (sides[si] == 2 && openD) { oz = -0.8f; ox = (float)(rng.NextDouble()-0.5)*1.2f; }
-                        else if (sides[si] == 3 && openU) { oz = 0.8f; ox = (float)(rng.NextDouble()-0.5)*1.2f; }
-                        if (ox != 0f || oz != 0f)
-                        {
-                            var vine = Object.Instantiate(_ivyPrefab,
-                                new Vector3(wx+ox, 0.2f, wz+oz),
-                                Quaternion.Euler(0f, rng.Next(360), 0), parent);
-                            vine.transform.localScale = Vector3.one * 0.55f;
-                            DestroyColliders(vine);
-                        }
-                    }
-
-                    // 墙帽（1.0 ~ 1.15）— 加宽突出，俯瞰可见米白边框
-                    var capBlock = CreateBlock(parent, $"WallCap_{x}_{z}",
-                        new Vector3(wx, 1.075f, wz),
-                        new Vector3(CELL + 0.5f, capH, CELL + 0.5f),
-                        _wallCapMat);
-                    Object.DestroyImmediate(capBlock.GetComponent<BoxCollider>());
-                    capBlock.tag = "TerrainBlock";
-
-                    // 顶部草冠（居中，比墙帽小一圈，绿草炮塔平台）
-                    var canopyTop = CreateBlock(parent, $"WallTop_{x}_{z}",
+                    var top = CreateBlock(parent, $"WallTop_{x}_{z}",
                         new Vector3(wx, 1.2f, wz),
-                        new Vector3(CELL - 0.3f, 0.1f, CELL - 0.3f),
+                        new Vector3(CELL, 0.1f, CELL),
                         _canopyMat);
-                    // ← 保留碰撞体供炮塔放置检测
-                    canopyTop.tag = "TerrainBlock";
-
-                    // 墙身侧面点缀：随机小石块/灌木（仅装饰，无碰撞）
-                    float sideDeco = (float)rng.NextDouble();
-                    if (sideDeco < 0.12f && _aurynRocks != null)
-                    {
-                        int ri = rng.Next(_aurynRocks.Length);
-                        if (_aurynRocks[ri] != null)
-                        {
-                            float ox = (float)(rng.NextDouble() - 0.5) * 1.2f;
-                            float oz = (float)(rng.NextDouble() - 0.5) * 1.2f;
-                            var deco = Object.Instantiate(_aurynRocks[ri],
-                                new Vector3(wx + ox, 0.8f, wz + oz),
-                                Quaternion.Euler(0, rng.Next(360), 0), parent);
-                            deco.transform.localScale = Vector3.one * 0.25f;
-                            DestroyColliders(deco);
-                        }
-                    }
-
-                    // 高坡墙：在低墙（高1.25）之上再叠加一层
-                    if (isHigh)
-                    {
-                        // 第二层墙身（坐落在低墙草冠顶部 y=1.25 之上）
-                        var highBody = CreateBlock(parent, $"WallHighBody_{x}_{z}",
-                            new Vector3(wx, 1.6f, wz),
-                            new Vector3(CELL, 0.7f, CELL),
-                            _wallBodyMat);
-                        highBody.tag = "TerrainBlock";
-
-                        // 第二层墙帽
-                        var highCap = CreateBlock(parent, $"WallHighCap_{x}_{z}",
-                            new Vector3(wx, 2.025f, wz),
-                            new Vector3(CELL + 0.5f, 0.15f, CELL + 0.5f),
-                            _wallCapMat);
-                        Object.DestroyImmediate(highCap.GetComponent<BoxCollider>());
-                        highCap.tag = "TerrainBlock";
-
-                        // 顶部草冠
-                        var highTop = CreateBlock(parent, $"WallHighTop_{x}_{z}",
-                            new Vector3(wx, 2.15f, wz),
-                            new Vector3(CELL, 0.1f, CELL),
-                            _canopyMat);
-                        // ← 保留碰撞体，炮塔可放置
-                        highTop.tag = "TerrainBlock";
-
-                        // 高墙特殊装饰：火盆（4%概率在墙顶）
-                        if (_brazierPrefab != null && rng.Next(25) == 0)
-                        {
-                            var fire = Object.Instantiate(_brazierPrefab,
-                                new Vector3(wx, 2.3f, wz),
-                                Quaternion.Euler(-90, 0, 0), parent);
-                            fire.transform.localScale = Vector3.one * 0.6f;
-                            DestroyColliders(fire);
-                        }
-                    }
-                    else
-                    {
-                        // 矮墙顶部装饰：石块（15%）/ 灌木（8%）
-                        float topDeco = (float)rng.NextDouble();
-                        if (topDeco < 0.15f)
-                        {
-                            // 随机选一种岩石
-                            var rockPrefab = (rng.Next(2) == 0 && _rockPrefab != null) ? _rockPrefab
-                                : (_aurynRocks != null && _aurynRocks.Length > 0 ? _aurynRocks[rng.Next(_aurynRocks.Length)] : null);
-                            if (rockPrefab != null)
-                            {
-                                var rock = Object.Instantiate(rockPrefab,
-                                    new Vector3(wx, 1.3f, wz),
-                                    Quaternion.Euler(0, rng.Next(360), 0), parent);
-                                rock.transform.localScale = Vector3.one * (0.35f + (float)rng.NextDouble() * 0.25f);
-                                DestroyColliders(rock);
-                            }
-                        }
-                        else if (topDeco < 0.23f && _shrubPrefab != null)
-                        {
-                            var shrub = Object.Instantiate(_shrubPrefab,
-                                new Vector3(wx, 1.3f, wz),
-                                Quaternion.Euler(0, rng.Next(360), 0), parent);
-                            shrub.transform.localScale = Vector3.one * 0.5f;
-                            DestroyColliders(shrub);
-                        }
-                    }
+                    top.tag = "TerrainBlock";
                 }
                 else
                 {

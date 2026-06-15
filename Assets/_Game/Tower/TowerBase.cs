@@ -51,6 +51,16 @@ namespace TowerDefense.Tower
             totalSpent = config.buildCost;
             isPlaced = true;
             selectedBranches.Clear();
+
+            // 初始化基础等级的反制能力（upgradeTree[0] 的 Lv.1 分支）
+            activeCounters = CounterAbility.None;
+            if (towerConfig != null && towerConfig.upgradeTree != null && towerConfig.upgradeTree.Length > 0)
+            {
+                var baseBranch = towerConfig.upgradeTree[0]?.branches;
+                if (baseBranch != null && baseBranch.Length > 0 && baseBranch[0] != null)
+                    activeCounters = baseBranch[0].counterAbility;
+            }
+
             ApplyStats();
             EnsureClickCollider();
 

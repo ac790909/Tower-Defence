@@ -6,6 +6,9 @@ namespace TowerDefense.Enemy.Abilities
     /// <summary>
     /// 隐身能力 — 全程隐形(禁用Collider)，仅在具备反隐能力(RevealStealth)的炮塔
     /// 范围内才显形可被攻击。被反隐投射物命中后持续显形3秒。
+    ///
+    /// 注意: 本组件挂在能力预制体(Ability_Stealth)上，是敌人子对象。
+    /// 操作敌人根对象的 renderers/colliders 需要从 owner 获取。
     /// </summary>
     public class StealthAbility : MonoBehaviour, IEnemyAbility
     {
@@ -15,23 +18,17 @@ namespace TowerDefense.Enemy.Abilities
 
         private bool isRevealed;
         private float timeSinceLastSeen;
-        private Renderer[] renderers;
-        private Collider[] colliders;
+        private EnemyBase cachedOwner;
 
         public int Priority => 10;
 
-        private void Awake()
-        {
-            renderers = GetComponentsInChildren<Renderer>(true);
-            colliders = GetComponentsInChildren<Collider>(true);
-        }
-
         public void OnSpawn(EnemyBase owner)
         {
+            cachedOwner = owner;
             isRevealed = false;
             timeSinceLastSeen = 0f;
-            SetVisibility(false);
-            SetCollidersActive(false);
+            SetOwnerVisibility(false);
+            SetOwnerCollidersActive(false);
         }
 
         public void OnUpdate(EnemyBase owner)
@@ -39,8 +36,8 @@ namespace TowerDefense.Enemy.Abilities
             // 反隐命中强制显形覆盖
             if (owner.IsRevealedOverride)
             {
-                SetVisibility(true);
-                SetCollidersActive(true);
+                SetOwnerVisibility(true);
+                SetOwnerCollidersActive(true);
                 timeSinceLastSeen = rehideDelay;
                 return;
             }
@@ -51,8 +48,8 @@ namespace TowerDefense.Enemy.Abilities
             foreach (var col in towers)
             {
                 if (col == null || !col.CompareTag("Tower")) continue;
-                var tc = col.GetComponent<TowerController>();
-                if (tc != null && (tc.ActiveCounters & CounterAbility.RevealStealth) != CounterAbility.None)
+                var tb = col.GetComponent<TowerBase>();
+                if (tb != null && (tb.ActiveCounters & CounterAbility.RevealStealth) != CounterAbility.None)
                 {
                     hasRevealTower = true;
                     break;
@@ -64,8 +61,8 @@ namespace TowerDefense.Enemy.Abilities
                 if (!isRevealed)
                 {
                     isRevealed = true;
-                    SetVisibility(true);
-                    SetCollidersActive(true);
+                    SetOwnerVisibility(true);
+                    SetOwnerCollidersActive(true);
                 }
                 timeSinceLastSeen = 0f;
             }
@@ -75,14 +72,14 @@ namespace TowerDefense.Enemy.Abilities
                 if (timeSinceLastSeen >= rehideDelay)
                 {
                     isRevealed = false;
-                    SetVisibility(false);
-                    SetCollidersActive(false);
+                    SetOwnerVisibility(false);
+                    SetOwnerCollidersActive(false);
                 }
             }
             else
             {
-                SetVisibility(false);
-                SetCollidersActive(false);
+                SetOwnerVisibility(false);
+                SetOwnerCollidersActive(false);
             }
         }
 
@@ -93,20 +90,22 @@ namespace TowerDefense.Enemy.Abilities
 
         public void OnDeath(EnemyBase owner)
         {
-            SetVisibility(true);
-            SetCollidersActive(true);
+            SetOwnerVisibility(true);
+            SetOwnerCollidersActive(true);
         }
 
-        private void SetVisibility(bool visible)
+        private void SetOwnerVisibility(bool visible)
         {
-            if (renderers == null) return;
+            if (cachedOwner == null) return;
+            var renderers = cachedOwner.GetComponentsInChildren<Renderer>(true);
             foreach (var r in renderers)
                 if (r != null) r.enabled = visible;
         }
 
-        private void SetCollidersActive(bool active)
+        private void SetOwnerCollidersActive(bool active)
         {
-            if (colliders == null) return;
+            if (cachedOwner == null) return;
+            var colliders = cachedOwner.GetComponentsInChildren<Collider>(true);
             foreach (var c in colliders)
                 if (c != null && !c.isTrigger)
                     c.enabled = active;
@@ -115,7 +114,8 @@ namespace TowerDefense.Enemy.Abilities
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(0, 0, 1, 0.2f);
-            Gizmos.DrawWireSphere(transform.position, revealRadius);
+            if (cachedOwner != null)
+                Gizmos.DrawWireSphere(cachedOwner.transform.position, revealRadius);
         }
     }
 }

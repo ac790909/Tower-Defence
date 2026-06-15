@@ -51,7 +51,9 @@ namespace TowerDefense.Core
 
         private void Start()
         {
-            ChangeState(GameState.Menu);
+            // 如果在关卡场景（有 LevelManager），不自动进入 Menu
+            if (FindObjectOfType<Level.LevelManager>() == null)
+                ChangeState(GameState.Menu);
         }
 
         private void OnEnable()

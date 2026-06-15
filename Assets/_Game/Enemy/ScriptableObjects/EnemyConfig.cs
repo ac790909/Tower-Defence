@@ -38,7 +38,7 @@ namespace TowerDefense.Enemy
     /// 所有敌人属性在此定义，EnemyBase 运行时只读此配置。
     /// 添加新敌人类型只需创建 .asset + 预制体，无需修改 C# 代码。
     /// </summary>
-    [CreateAssetMenu(fileName = "NewEnemyConfig", menuName = "塔防游戏/敌人/敌人配置")]
+    [CreateAssetMenu(fileName = "NewEnemyConfig", menuName = "Tower Defense/Enemy/Enemy Config")]
     public class EnemyConfig : ScriptableObject
     {
         [Header("基础标识")]

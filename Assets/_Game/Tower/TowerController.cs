@@ -16,6 +16,7 @@ namespace TowerDefense.Tower
         private Transform currentTarget;
         private float fireCooldownTimer;
         private float lastBuffTime = -999f;  // 初始负值确保首次无条件触发
+        private float forceFireTimer;        // 累积未开火时间，超时强制开火
         private TowerConfig towerConfig;
         private TowerConfig.TowerLevelStats currentStats;
 
@@ -136,6 +137,10 @@ namespace TowerDefense.Tower
 
             fireCooldownTimer -= Time.deltaTime;
 
+            // 计算有效对空能力：配置原生对空 + 升级解锁对空（CounterAbility.EnableAir）
+            bool effectiveCanAttackAir = towerConfig.canAttackAir
+                || (ActiveCounters & Tower.CounterAbility.EnableAir) != Tower.CounterAbility.None;
+
             // 使用配置的瞄准策略寻找目标（带入对空过滤）
             currentTarget = TargetSelector.FindTarget(
                 transform.position,
@@ -143,7 +148,7 @@ namespace TowerDefense.Tower
                 enemyLayer,
                 towerConfig.targetingMode,
                 currentTarget,
-                towerConfig.canAttackAir
+                effectiveCanAttackAir
             );
 
             if (currentTarget == null)
@@ -163,7 +168,18 @@ namespace TowerDefense.Tower
 
             RotateTowardsTarget();
 
-            if (fireCooldownTimer <= 0f)
+            // 开火前置检查：炮塔朝向必须在目标 ±45° 以内，避免第一发仓促开火脱靶
+            Vector3 toTarget = (currentTarget.position - transform.position).normalized;
+            toTarget.y = 0f;
+            bool facingTarget = Vector3.Angle(transform.forward, toTarget) < 45f;
+
+            // 强制开火超时：有目标但长时间未开火（如旋转卡住），超过 1s 后绕过朝向检查
+            if (!facingTarget)
+                forceFireTimer += Time.deltaTime;
+            else
+                forceFireTimer = 0f;
+
+            if (fireCooldownTimer <= 0f && (facingTarget || forceFireTimer >= 1f))
             {
                 // 应用 Buff 倍率（由 SupportBuffAttack 设置）
                 var effectiveStats = GetEffectiveStats(currentStats);
@@ -186,7 +202,7 @@ namespace TowerDefense.Tower
             {
                 Quaternion lookRotation = Quaternion.LookRotation(direction);
                 transform.rotation = Quaternion.Slerp(
-                    transform.rotation, lookRotation, Time.deltaTime * 10f
+                    transform.rotation, lookRotation, Time.deltaTime * 20f
                 );
             }
         }

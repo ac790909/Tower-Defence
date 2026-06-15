@@ -25,7 +25,6 @@ MonoBehaviour:
   availableTowerTypes:
   - Arrow
   - Cannon
-  - Magic
   - Sniper
   - Ice
   difficultySettings:

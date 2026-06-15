@@ -25,9 +25,9 @@ MonoBehaviour:
   availableTowerTypes:
   - Arrow
   - Cannon
-  - Magic
   - Sniper
   - Ice
+  - Magic
   - Buff
   difficultySettings:
   - enemyHpMultiplier: 0.7

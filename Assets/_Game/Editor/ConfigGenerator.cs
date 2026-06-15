@@ -783,7 +783,7 @@ public static class ConfigGen
 
     // ─── 成就资产生成 ───
 
-    [MenuItem("塔防游戏/配置/生成成就资产")]
+    [MenuItem("Tower Defense/Config/Generate Achievement Assets")]
     public static void MenuGenerateAchievements()
     {
         GenerateAchievementAssets();

@@ -17,8 +17,11 @@ namespace TowerDefense.Projectile.Effects
         public void OnHit(HitContext context)
         {
             if (context.target == null) return;
-            float amt = context.slowAmount > 0f ? context.slowAmount : slowAmount;
-            float dur = context.slowDuration > 0f ? context.slowDuration : duration;
+            // 炮塔升级属性说了算：context.slowAmount=0 表示无减速，不再回退到组件字段
+            float amt = context.slowAmount;
+            float dur = context.slowDuration;
+            if (amt <= 0f || dur <= 0f) return;
+
             var enemy = context.target.GetComponent<Enemy.EnemyBase>();
             if (enemy != null)
             {

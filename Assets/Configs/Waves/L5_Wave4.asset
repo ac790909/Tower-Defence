@@ -12,27 +12,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d53d220628332e47aae6d44fd90d658, type: 3}
   m_Name: L5_Wave4
   m_EditorClassIdentifier: 
-  waveName: Wave 4
-  waveBonus: 125
+  waveName: "\u6CBB\u7597\u7F51\u7EDC"
+  waveBonus: 100
   enemyGroups:
-  - enemyConfig: {fileID: 11400000, guid: 35aa7f2fce7047141a682498f2ed7bb7, type: 2}
-    count: 12
+  - enemyConfig: {fileID: 11400000, guid: 4f69eabfc85791f4fbc5b0af63616d2c, type: 2}
+    count: 4
     spawnInterval: 0.5
     delayBeforeGroup: 1
     spawnPointIndex: 0
-  - enemyConfig: {fileID: 11400000, guid: 1cc05747b71ae5a419f534745b15cd9d, type: 2}
-    count: 12
-    spawnInterval: 0.5
-    delayBeforeGroup: 1
-    spawnPointIndex: 0
-  - enemyConfig: {fileID: 11400000, guid: 6f7d66475b6ff074c8388698f29260de, type: 2}
-    count: 12
-    spawnInterval: 0.5
-    delayBeforeGroup: 1
-    spawnPointIndex: 0
+  - enemyConfig: {fileID: 11400000, guid: 4222f209778048e44a8df5bd59c053df, type: 2}
+    count: 4
+    spawnInterval: 0.4
+    delayBeforeGroup: 0.5
+    spawnPointIndex: 1
+  - enemyConfig: {fileID: 11400000, guid: 9472174bbc9a5db4785b970d30d5ef6e, type: 2}
+    count: 4
+    spawnInterval: 0.4
+    delayBeforeGroup: 0.5
+    spawnPointIndex: 2
   - enemyConfig: {fileID: 11400000, guid: fbe80d3a0e65b3f429e8109dc4cd5e3f, type: 2}
-    count: 12
-    spawnInterval: 0.5
-    delayBeforeGroup: 1
-    spawnPointIndex: 0
+    count: 6
+    spawnInterval: 0.4
+    delayBeforeGroup: 0.5
+    spawnPointIndex: 2
   events: []

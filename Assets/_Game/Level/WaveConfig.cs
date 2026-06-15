@@ -3,7 +3,7 @@ using TowerDefense.Enemy;
 
 namespace TowerDefense.Level
 {
-    [CreateAssetMenu(fileName = "WaveConfig", menuName = "塔防游戏/配置/波次配置")]
+    [CreateAssetMenu(fileName = "WaveConfig", menuName = "Tower Defense/Config/Wave Config")]
     public class WaveConfig : ScriptableObject
     {
         [Header("波次信息")]

@@ -5,7 +5,7 @@ using UnityEngine.TextCore.LowLevel;
 
 public class FontSetup
 {
-    [MenuItem("塔防游戏/字体/一键生成并设置中文字体")]
+    [MenuItem("Tower Defense/Font/Generate Chinese Font")]
     public static void GenerateChineseFont()
     {
         var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/NotoSansSC-Regular.ttf");

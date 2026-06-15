@@ -5,7 +5,7 @@ namespace TowerDefense.Core
     /// <summary>
     /// 成就配置 — 定义可解锁的成就及条件。
     /// </summary>
-    [CreateAssetMenu(fileName = "Achievement", menuName = "塔防游戏/配置/成就")]
+    [CreateAssetMenu(fileName = "Achievement", menuName = "Tower Defense/Config/Achievement")]
     public class AchievementConfig : ScriptableObject
     {
         [Header("基本信息")]
