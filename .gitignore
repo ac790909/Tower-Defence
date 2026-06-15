@@ -23,6 +23,9 @@ Dinosaur*.zip
 Assets/TENKOKU*/_DEMO/
 Assets/Polytope*/Lowpoly_Demos/
 
+# Oversized assets (exceed GitHub 100MB limit)
+Assets/Proxy Games/
+
 # ─── Design Documents (local only) ─────────────────
 /Docs/
 
