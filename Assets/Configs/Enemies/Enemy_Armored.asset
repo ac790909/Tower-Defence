@@ -20,7 +20,7 @@ MonoBehaviour:
   baseMaxHealth: 200
   goldReward: 30
   damageToBase: 1
-  modelPrefab: {fileID: 6612769410684768771, guid: 9a8c62f20d8ad6c43b6df14da3880944, type: 3}
+  modelPrefab: {fileID: 565379211405816608, guid: 9a8c62f20d8ad6c43b6df14da3880944, type: 3}
   deathEffectPrefab: {fileID: 1901902437216624, guid: 3bdca15d736d48f409ccf70e68bf79de, type: 3}
   modelScale: {x: 1, y: 1, z: 1}
   materialOverride: {fileID: 2100000, guid: 39165591524cae145b060f60a8207572, type: 2}

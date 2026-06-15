@@ -50,9 +50,9 @@ MonoBehaviour:
     startGoldModifier: -50
     extraLivesModifier: -5
   waves:
-  - {fileID: 11400000, guid: 237bbff5c7e1d614587ce408b7547620, type: 2}
-  - {fileID: 11400000, guid: 5bf7a4c2b1d339742992013f84df80f4, type: 2}
-  - {fileID: 11400000, guid: 32bf1b32afb99d84cb6b88c50161b6bb, type: 2}
+  - {fileID: 11400000, guid: 9210a71d9bed260449d4c43bcc7ae23d, type: 2}
+  - {fileID: 11400000, guid: 13be6daed3668714b8ea8f4673d927a7, type: 2}
+  - {fileID: 11400000, guid: 4920a69150f2b0f4dbfef62cb20a007e, type: 2}
   waveCompletionBonus: 50
   passiveIncomePerWave: 0
   interestRate: 0

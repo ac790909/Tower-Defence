@@ -164,7 +164,7 @@ public static class CreateAllTestWaves
         CreateBuffWaves();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("=== Done! 18 wave assets created. Use Tower Defense/Waves/Link to Level 6 to link. ===");
+        Debug.Log("=== Done! 18 wave assets created. Use Tower Defense/Waves/Link [Tower] to Level 6 to link. ===");
     }
 
     [MenuItem("Tower Defense/Waves/Create Cannon Test Waves")]
@@ -207,16 +207,24 @@ public static class CreateAllTestWaves
         Debug.Log($"Linked {list.Count} waves ({tower}) to Level_6");
     }
 
-    [MenuItem("Tower Defense/Waves/Link to Level 6")]
-    public static void LinkAllToLevel6()
-    {
-        LinkTowerToLevel6("Cannon", new[] { "L6_CannonWave1", "L6_CannonWave2", "L6_CannonWave3" });
-        LinkTowerToLevel6("Arrow",  new[] { "L6_ArrowWave1",  "L6_ArrowWave2",  "L6_ArrowWave3" });
-        LinkTowerToLevel6("Ice",    new[] { "L6_IceWave1",    "L6_IceWave2",    "L6_IceWave3" });
-        LinkTowerToLevel6("Magic",  new[] { "L6_MagicWave1",  "L6_MagicWave2",  "L6_MagicWave3" });
-        LinkTowerToLevel6("Sniper", new[] { "L6_SniperWave1", "L6_SniperWave2", "L6_SniperWave3" });
-        LinkTowerToLevel6("Tesla",  new[] { "L6_TeslaWave1",  "L6_TeslaWave2",  "L6_TeslaWave3" });
-        LinkTowerToLevel6("Buff",   new[] { "L6_BuffWave1",   "L6_BuffWave2",   "L6_BuffWave3" });
-        Debug.Log("All 7 tower wave sets linked to Level_6!");
-    }
+    [MenuItem("Tower Defense/Waves/Link Cannon to Level 6")]
+    public static void LinkCannon() => LinkTowerToLevel6("Cannon", new[] { "L6_CannonWave1", "L6_CannonWave2", "L6_CannonWave3" });
+
+    [MenuItem("Tower Defense/Waves/Link Arrow to Level 6")]
+    public static void LinkArrow() => LinkTowerToLevel6("Arrow", new[] { "L6_ArrowWave1", "L6_ArrowWave2", "L6_ArrowWave3" });
+
+    [MenuItem("Tower Defense/Waves/Link Ice to Level 6")]
+    public static void LinkIce() => LinkTowerToLevel6("Ice", new[] { "L6_IceWave1", "L6_IceWave2", "L6_IceWave3" });
+
+    [MenuItem("Tower Defense/Waves/Link Magic to Level 6")]
+    public static void LinkMagic() => LinkTowerToLevel6("Magic", new[] { "L6_MagicWave1", "L6_MagicWave2", "L6_MagicWave3" });
+
+    [MenuItem("Tower Defense/Waves/Link Sniper to Level 6")]
+    public static void LinkSniper() => LinkTowerToLevel6("Sniper", new[] { "L6_SniperWave1", "L6_SniperWave2", "L6_SniperWave3" });
+
+    [MenuItem("Tower Defense/Waves/Link Tesla to Level 6")]
+    public static void LinkTesla() => LinkTowerToLevel6("Tesla", new[] { "L6_TeslaWave1", "L6_TeslaWave2", "L6_TeslaWave3" });
+
+    [MenuItem("Tower Defense/Waves/Link Buff to Level 6")]
+    public static void LinkBuff() => LinkTowerToLevel6("Buff", new[] { "L6_BuffWave1", "L6_BuffWave2", "L6_BuffWave3" });
 }
