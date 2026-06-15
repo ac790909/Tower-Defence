@@ -1,6 +1,4 @@
-﻿# Unity Project - Tower Defense
-# Standard Unity .gitignore
-
+# ─── Unity ───────────────────────────────────────
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
@@ -8,13 +6,36 @@
 /[Bb]uilds/
 /[Ll]ogs/
 /[Mm]emoryCaptures/
-
-# Asset meta files should be ignored, but feel free to remove if desired
-/[Aa]ssets/*.meta
-
-# Unity generated
 /[Uu]ser[Ss]ettings/
+/[Pp]rojectSettings/[Pp]rojectVersion.txt
 
+# Asset Store / packages / archives
+Assets/AssetStoreTools*
+*.unitypackage
+KayKit_*.zip
+Dinosaur*.zip
+
+# Crash / Analytics
+/crashlytics/
+/[Aa]nalytics/
+
+# Vendor demo content (not used in game)
+Assets/TENKOKU*/_DEMO/
+Assets/Polytope*/Lowpoly_Demos/
+
+# ─── Design Documents (local only) ─────────────────
+/Docs/
+
+# ─── Screenshots ────────────────────────────────
+Assets/Screenshots/
+
+# ─── Claude Code (local AI config) ───────────────
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+Assets/.claude/
+
+# ─── IDE ─────────────────────────────────────────
 # Visual Studio
 *.csproj
 *.sln
@@ -24,14 +45,16 @@
 *.userprefs
 .vs/
 
-# Rider
-.idea/
-
-# macOS
-.DS_Store
-
-# Windows
-Thumbs.db
-
 # JetBrains Rider
+.idea/
 *.sln.DotSettings.user
+
+# VS Code
+.vscode/
+
+# ─── OS ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
