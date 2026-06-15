@@ -1,98 +1,166 @@
-﻿# Tower Defense 3D
+# Tower Defense 3D
 
-Unity 2022.3.62f1 塔防游戏完整项目骨架。
+Unity 2022.3.62f1 3D 塔防游戏，基于迷宫地形的 BFS 路径寻路 + 7 种炮塔 + 9 种敌人。
+
+---
 
 ## 快速开始
 
-### 1. 打开项目
-- 启动 Unity Hub → "Open" → 选择 `D:\Desktop\gitee\my_tower_defense`
-- Unity 会自动导入所有脚本和材质
+打开 Unity → 打开任意关卡场景（`Assets/Scenes/Level_1.unity` ~ `Level_6.unity`）→ 点击 ▶ 运行。
 
-### 2. 一键生成配置和场景
-- 打开 Unity 后，顶部菜单栏出现 **Tower Defense** 选项
-- 点击 **Tower Defense → Setup Wizard**（快捷键 Ctrl+Shift+T）
-- 在弹出窗口中点击 **⚡ FULL AUTO SETUP**（绿色按钮）
-- 等待控制台输出 "Full setup complete!"
+主菜单场景：`Assets/Scenes/MainMenu.unity`
 
-### 3. 将场景加入 Build Settings
-- 在 Setup Wizard 的 "Scenes" 标签页中点击 **"Add All Scenes to Build Settings"**
-- 或者手动打开 File → Build Settings，把 `Assets/Scenes/` 下的场景拖进去
-
-### 4. （可选）导入 3D 美术资源
-从 [Kenney.nl Tower Defense Kit](https://kenney.nl/assets/tower-defense-kit) 下载免费模型
-- 解压后将 `.fbx` 文件拖入 `Assets/Art/Models/`
-- 或直接使用项目自带的 **Primitive 预制体**（已创建圆柱/球体/方块作为占位）
+> 所有场景已配置好 Build Settings，直接 Play 即可。
 
 ---
 
 ## 项目架构
 
 ```
-Assets/_Game/
-├── Core/           → 游戏状态机、事件总线、对象池、存档
-├── Economy/        → 金币/水晶/生命管理、成本配置
-├── Level/          → 关卡管理器、关卡配置、波次配置
-├── Tower/          → 塔基类、建塔、攻击、升级、射程指示
-├── Enemy/          → 敌人移动、生成、对象池
-├── Projectile/     → 子弹追踪、溅射、穿透、特效
-├── Tutorial/       → 教学引导、步骤驱动、UI 遮罩
-├── Camera/         → 3D 相机控制
-├── Audio/          → 音频管理（BGM/SFX 播放、音量控制）
-├── UI/             → HUD、建塔菜单、塔面板、结算、选关、设置
-└── Editor/         → 自动生成配置、场景、预制体的工具
+Assets/
+├── _Game/                  → 核心游戏逻辑
+│   ├── Core/               → 状态机、事件总线、存档、成就
+│   ├── Economy/            → 金币/生命/成本管理
+│   ├── Level/              → 关卡管理、迷宫生成、BFS 寻路、波次
+│   ├── Tower/              → 炮塔基类/控制器、攻击策略、升级、目标选择
+│   ├── Enemy/              → 敌人移动/生成/能力/对象池
+│   ├── Projectile/         → 投射物追踪/溅射/穿透/效果
+│   ├── Camera/             → 3D 相机控制
+│   ├── Audio/              → BGM/SFX 播放
+│   ├── UI/                 → HUD/建造/选关/图鉴/结算
+│   └── Editor/             → 生成工具、场景生成、修复工具
+├── Configs/                → ScriptableObject 配置资产
+│   ├── Towers/             → 7 种炮塔配置（升级树/分支/技能）
+│   ├── Enemies/            → 9 种敌人配置
+│   ├── Levels/             → 关卡配置（可用塔/波次/经济）
+│   ├── Waves/              → 波次配置（敌人组/间隔/出生点）
+│   └── Mazes/              → 迷宫配置（网格/出生点/终点）
+├── Art/                    → 预制体/材质/VFX
+├── Scenes/                 → 6 个关卡 + 主菜单 + 选关 + 图鉴
+└── Editor/                 → 工具脚本（波次创建/关卡设计）
 ```
 
 ---
 
-## 首次运行步骤
+## 炮塔设计（7 种）
 
-### Step 1 - 运行 Setup Wizard
-菜单 **Tower Defense → Setup Wizard** → **⚡ FULL AUTO SETUP**
-完成后你将看到：
-- `Assets/Configs/` → CostConfig, 4个TowerConfig, 5个LevelConfig, 多个WaveConfig
-- `Assets/Scenes/` → MainMenu, LevelSelect, Level_1 ~ Level_5
-- `Assets/Art/Prefabs/` → 所有占位预制体
-- `Assets/Art/Materials/` → 11个带颜色的材质
+| 塔 | 攻击类型 | 特点 |
+|---|---|---|
+| **Arrow** (箭塔) | Physical | Lv.2 反隐 Lv.3 穿透 |
+| **Cannon** (加农炮) | Explosive | Lv.2 破甲 Lv.3 对空 + AOE 溅射 |
+| **Magic** (魔法塔) | Magic | Lv.1 自带反隐 Lv.2 禁疗 Lv.3 弹射 |
+| **Sniper** (狙击塔) | Physical | 高伤害 + 穿透 + 破甲 |
+| **Ice** (冰霜塔) | Frost | 减速敌人 |
+| **Buff** (增益塔) | — | 范围增益友方攻击力 + 攻速 |
+| **Tesla** (特斯拉) | Magic | 高弹射链式闪电 |
 
-### Step 2 - 打开主菜单场景
-双击 `Assets/Scenes/MainMenu.unity`，点击运行按钮 ▶
-你应该看到：**"TOWER DEFENSE"** 标题 + 三个按钮
+### CounterAbility 系统
 
-### Step 3 - 打开游戏场景测试
-双击 `Assets/Scenes/Level_1.unity`
-- 查看地面、路径点、生成点和基地是否正常
-- 在场景中确认 CameraController 的旋转/平移
+炮塔通过升级获得反制能力，组合标志位：
+- `RevealStealth`（反隐）— 可攻击隐身敌人
+- `ArmorPierce`（破甲）— 无视护甲减伤
+- `AntiHeal`（禁疗）— 禁止敌人回复
+- `EnableAir`（对空）— 可攻击飞行单位
 
 ---
 
-## 塔设计
+## 敌人设计（9 种）
 
-| 塔 | 颜色 | 特点 |
+| 敌人 | 护甲 | 特性 |
 |---|---|---|
-| **Arrow Tower** (箭塔) | 蓝色 | 快速单体射击，高攻速 |
-| **Cannon Tower** (炮塔) | 橙色 | AOE 溅射，低攻速 |
-| **Magic Tower** (魔法塔) | 紫色 | 减速效果 + 持续伤害 |
-| **Sniper Tower** (狙击塔) | 绿色 | 超远射程 + 穿透 |
+| Basic | Light | 标准 |
+| Fast | Light | 2× 速度，半血 |
+| Heavy | Heavy | 高血量 |
+| Stealth | Light | 隐身，需反隐可见 |
+| Flying | Light+Air | 飞行路线 |
+| Armored | Heavy+Shield | 50% 减伤 |
+| Healer | Light | 范围治疗友军 |
+| Regen | Heavy | 持续自动回血 |
+| Boss | Heavy+Fortified | 高血量高赏金 |
 
-## 敌人设计
+### 护甲克制
 
-| 敌人 | 颜色 | 特点 |
-|---|---|---|
-| Basic | 红色 | 标准属性 |
-| Fast | 黄色 | 2倍速，半血 |
-| Heavy | 棕色 | 半速，3倍血 |
-| Flying | 青色 | 飞行路线 |
-| Boss | 紫色 | 10倍血，高奖励 |
+| 攻击类型 | Light | Heavy | Fortified | Shield | Air |
+|---|---|---|---|---|---|
+| Physical | 1.5× | 0.5× | 0.75× | 0.75× | 1.0× |
+| Magic | 1.0× | 1.5× | 1.0× | 2.0× | 1.0× |
+| Explosive | 2.0× | 0.75× | 0.5× | 1.0× | 1.0× |
+| Frost | — | 0.5× | 0.5× | — | — |
 
-## 关卡设计
+---
 
-| 关卡 | 场景 | 波次 | 可建塔 | 教学 |
+## 关卡设计（6 关）
+
+| 关卡 | 主题 | 波次 | 可用炮塔 | 经济设定 |
 |---|---|---|---|---|
-| Level 1 - 草地 | 直线路径 | 3 | 箭塔、炮塔 | ✅(框架) |
-| Level 2 - 沙漠 | S 形路径 | 5 | 箭塔、炮塔、魔法塔 | ❌ |
-| Level 3 - 森林 | 分岔路径 | 7 | 全部 | ❌ |
-| Level 4 - 雪山 | 回旋路径 + Boss | 8 | 全部 | ❌ |
-| Level 5 - 火山 | 迷宫路径 + Boss | 10 | 全部 | ❌ |
+| 1. 新兵训练营 | 教学 | 3 | Arrow, Cannon | 200G 无利息 |
+| 2. 空中威胁 | 空军 | 5 | Arrow, Cannon, Magic | 250G 被动+5 |
+| 3. 钢铁防线 | 装甲 | 7 | + Sniper, Ice | 300G 利息1% |
+| 4. 暗夜侵袭 | 隐身+治疗 | 8 | + Buff | 350G 利息1% |
+| 5. 终极试炼 | 全兵种 | 10 | 全部 7 种 | 400G 利息2% |
+| 6. 炮塔测试场 | 单塔测试 | 3 | 单塔（按配置） | — |
+
+---
+
+## 菜单和工具
+
+所有自定义菜单已统一归入 **Tower Defense/**：
+
+```
+Tower Defense/
+├── Setup Wizard              (快捷键 Ctrl+Alt+T)
+├── Assets/
+│   ├── Import Kenney Model Pack
+│   └── Cleanup Temp Models
+├── Codex/
+│   ├── 1. Generate Database
+│   ├── 2. Generate Scene
+│   └── 3. Generate All
+├── Config/
+│   └── Generate Achievement Assets
+├── Fix/
+│   ├── Range Indicator Materials
+│   ├── MainMenu Buttons
+│   ├── Input System
+│   └── Chinese Font
+├── Font/
+│   └── Generate Chinese Font
+└── Waves/
+    ├── Create All Test Waves
+    ├── Create Cannon Test Waves
+    └── Link to Level 6
+```
+
+---
+
+## 核心系统
+
+### 迷宫与寻路
+- 所有关卡使用网格化迷宫地形（15×13），运行时由 `BlockTerrainGenerator` 生成
+- `MazePathfinder` 使用 BFS 距离图进行路径寻路，O(1) 每个敌人每帧
+- 每关有多个出生点 + 每走廊独立终点，BFS 连接性自动验证
+
+### 攻击策略（ScriptableObject）
+| 策略 | 适用塔 | 描述 |
+|---|---|---|
+| `SingleShotAttack` | Arrow, Cannon, Sniper, Ice | 追踪投射物，支持穿透 |
+| `ChainAttack` | Magic, Tesla | 弹射攻击，伤害递减 |
+| `AoeAttack` | Cannon (Lv.3) | 范围溅射 |
+| `SupportBuffAttack` | Buff | 范围增益友方 |
+
+### 投射物效果组件
+- `DamageEffect` — 基础伤害
+- `SplashEffect` — 范围溅射
+- `SlowEffect` — 减速
+- `PierceEffect` — 穿透计数
+
+---
+
+## 存档系统
+
+- `SaveManager` → `save.json`（`Application.persistentDataPath`）
+- 记录：星星数、最后完成关卡、音量、画质
+- 关卡解锁：上一关获得 ≥1 星后解锁下一关
 
 ---
 
@@ -102,185 +170,21 @@ Assets/_Game/
 |---|---|
 | WASD / 方向键 | 平移相机 |
 | 滚轮 | 缩放 |
-| Q / E | 旋转视角（需 CameraController 开启） |
+| Q / E | 旋转视角 |
 | 右键拖拽 | 平移相机 |
-| B | 打开建塔菜单 |
+| B | 打开建造菜单 |
 | Space | 开始下一波次 |
-| Tab | 1x / 2x 速度切换 |
-| 1 / 2 / 3 / 4 | 快速选择箭塔/炮塔/魔法塔/狙击塔 |
-| Esc | 取消放置模式 |
-| 左键点击塔 | 选中炮塔（显示信息面板） |
+| Tab | 1× / 2× / 4× 速度切换 |
+| 1~7 | 快速选择炮塔 |
+| Esc | 取消放置 / 关闭面板 |
 
 ---
 
-## 已知限制（首次打开后）
+## 技术要点
 
-| 问题 | 原因 | 解决 |
-|---|---|---|
-| Console 报 `CS0619` 等警告 | 包版本小差异 | 不影响运行，可以忽略 |
-| 场景中塔/敌人没有 3D 模型 | 预制体用了 Primitive 占位 | 导入 Kenney 模型后替换即可 |
-| BuildMenu 不显示塔选项 | 需要在 Inspector 中配 TowerOption 数组 | 打开 BuildMenuPanel 挂载的 GameObject，在数组里添加 4 种塔 |
-| TextMeshPro 缺少字体 | TMP 需要导入 Essentials | Window → TextMeshPro → Import TMP Essentials |
-| **敌人波次无法生成敌人** | ConfigGenerator 未给 EnemyGroup 分配 enemyPrefab | 需手动或修改生成器以绑定预制体 |
-| **暂停按钮绕过状态机** | 直接设置 timeScale 而非调用 GameManager.PauseGame() | 需统一暂停逻辑 |
-
----
-
-## 自定义和扩展
-
-- **添加新塔**: 创建新的 TowerConfig + 预制体 + 加到 BuildMenuPanel.TowerOptions
-- **添加新敌人类型**: 在 WaveConfig EnemyGroup 中选择不同 Type
-- **添加新关卡**: 新建 LevelConfig + 场景 + 加到 LevelSelectUI 的 levels 数组
-- **调整平衡**: 直接修改 CostConfig / TowerConfig 的数值
-
----
-
-# 📊 系统完整性分析报告
-
-> 分析日期: 2026-06-03（更新） | 代码版本: Unity 2022.3.62f1
-
-## 总体评估
-
-| 系统 | 完整度 | 核心实现 | 关键缺失 |
-|------|--------|----------|----------|
-| 🔧 交互系统 | **80%** ↑ | 摄像机控制、炮塔选择、键盘快捷键、暂停菜单、UI穿透防护 | 波次触发冲突、无小地图 |
-| 💰 货币系统 | **70%** | 金币/水晶/生命值、经济事件、成本配置 | 水晶（Crystal）无任何消费渠道 |
-| 👾 敌人系统 | **65%** ↑ | 5种类型、路径移动、对象池、减速、波次多样性 | 无血量条、无特殊能力、**enemyPrefab未绑定** |
-| 🗺️ 地图建模 | **50%** | 5张关卡场景、路径点、建造区域 | 无高度变化、无装饰、无环境特效 |
-| 🗼 炮塔系统 | **75%** | 4种炮塔、3级升级、独特机制、弹射物系统 | 无攻击动画、无多目标、无特殊技能 |
-| 🔨 建造系统 | **80%** ↑ | 网格吸附、区域验证、快捷键建造、UI防穿透 | 无建造动画、无旋转、未过滤可用炮塔 |
-| 🎯 关卡设计 | **65%** ↑ | 5个关卡、波浪配置、星级评定、混编敌人 | 无特殊目标、无无尽模式 |
-| 📖 教程引导 | **40%** | 步骤系统、触发器、覆盖层UI | **无实际教程步骤内容** |
-| 🔊 音频系统 | **80%** ↑ | AudioManager单例、BGM/SFX播放、音量控制 | 缺少音频资源文件 |
-
-> ↑ 标记相比首次评估有提升的系统
-
-## ✅ 近期已修复/已实现的内容
-
-以下问题在此前的报告中列为未实现，已被另一轮修改解决：
-
-| 原 # | 问题 | 修复方式 |
-|------|------|----------|
-| 1 | **AudioManager 缺失** | `_Game/Audio/AudioManager.cs` 完整实现，GameBootstrap 自动创建 |
-| 2 | **无从打开建造菜单** | HUD 增加 "BUILD (B)" 按钮 + B 键快捷键 + 1/2/3/4 快速选塔 |
-| 4 | **UI 点击穿透** | `TowerPlacer` 增加 `EventSystem.IsPointerOverGameObject()` 检测 |
-| 8 | **无暂停菜单** | SceneGenerator 创建暂停面板（继续/重开/主菜单/设置） |
-| 9 | **敌人波次无多样性** | ConfigGenerator 混编 Basic/Fast/Heavy/Flying/Boss 五种类型 |
-| 16 | **升级/出售无确认弹窗** | 暂停菜单中的确认逻辑 |
-| 21 | **无键盘快捷键** | Esc取消、Space波次、Tab速度、B建造、1/2/3/4快速选塔 |
-
-## ⚠️ 不完整修复与新发现的问题
-
-| 问题 | 说明 |
-|------|------|
-| **敌人波次缺少 enemyPrefab 引用** | ConfigGenerator 只设了 `enemyType` 但未分配 `enemyPrefab`（GameObject）→ 运行时无法生成敌人 |
-| **暂停按钮绕过状态机** | 暂停按钮直接 `Time.timeScale=0` 而非调用 `GameManager.PauseGame()`，GameManager 仍认为 Playing |
-| **波次自动触发与按钮冲突** | LevelManager 自动启动波次1，HUD 又有 "START WAVE" 按钮，可重复触发 |
-| **建造菜单未过滤可用炮塔** | BuildMenuPanel 显示所有4种塔，未使用 `LevelConfig.availableTowerTypes` |
-
-## ❌ 未实现清单
-
-### 🟠 中等缺失（功能不完整或体验断裂）
-
-| # | 问题 | 说明 |
-|---|------|------|
-| 1 | **水晶（Crystal）无任何消费渠道** | `EarnCrystal`/`SpendCrystal` 已定义，但无任何游戏逻辑调用它 |
-| 2 | **炮塔布局存档未实现** | `TowerSaveData` 结构已定义，但从未被保存或读取 |
-| 3 | **GameSceneLoader 未被使用** | LevelSelectUI 仍直接调用 `SceneManager.LoadScene`，跳过加载画面 |
-| 4 | **教程无实际步骤内容** | Level 1 标记了 `hasTutorial=true`，但 `tutorialSteps` 数组为空 |
-| 5 | **炮塔无地面/飞行目标过滤** | 所有炮塔攻击所有敌人类型，无兵种克制设计 |
-| 6 | **无小地图** | 俯视缩略图完全缺失 |
-| 7 | **无敌人血量条** | 无法看到敌人剩余血量 |
-| 8 | **炮塔目标优先级不可设置** | 自动选择最近敌人，不可选最远/最弱/最强/第一个 |
-| 9 | **建造无动画** | 炮塔点击后瞬间出现 |
-| 10 | **只支持点击放置** | 不支持拖拽放置 |
-| 11 | **地图无高度起伏和装饰** | 5 张地图全平面，无树木/岩石/建筑等装饰 |
-| 12 | **不同关卡视觉无区隔** | 草原/沙漠/森林/雪山/火山使用相同地面材质 |
-
-### 🟡 轻微缺失（建议打磨）
-
-| # | 问题 |
-|---|------|
-| 13 | 建造菜单未过滤当前关卡不可用的炮塔类型（`LevelConfig.availableTowerTypes` 已配置但未使用） |
-| 14 | 无 Shift/Modifier 批量操作 |
-| 15 | 放置前不能旋转炮塔 |
-| 16 | 教程不能跳过、不能重播 |
-| 17 | 无无尽模式/生存模式 |
-| 18 | 无难度选择（简单/普通/困难） |
-| 19 | 关卡无额外挑战目标（如：3座塔通关、0漏敌） |
-| 20 | 无成就系统 |
-| 21 | 场景加载无进度条 |
-| 22 | 全屏切换未存档 |
-| 23 | MainMenu 依赖运行时 `FindAndWireButton` 自动绑定按钮，设计脆弱 |
-| 24 | 暂停按钮与 GameManager 状态机不一致 |
-| 25 | 敌人波次 Generated 配置文件缺少 prefab 绑定（需手动在编辑器配） |
-
-## 🔮 未来迭代建议
-
-### 第一阶段：修复运行阻塞（优先级 🔥）
-
-| 优先级 | 建议 | 预期工作量 |
-|--------|------|-----------|
-| P0 | **绑定敌人波次的 enemyPrefab**：ConfigGenerator 需为 EnemyGroup 分配预制体引用，或运行时自动匹配 | 0.5天 |
-| P0 | **修复暂停按钮状态机不一致**：暂停按钮应调用 `GameManager.PauseGame()` 而非直接设 timeScale | 0.5天 |
-| P0 | **修复波次自动启动与按钮冲突**：移除自动启动，由 START WAVE 按钮完全控制 | 0.5天 |
-
-### 第二阶段：补齐核心玩法循环（优先级 ⭐）
-
-| 优先级 | 建议 | 预期工作量 |
-|--------|------|-----------|
-| P1 | **添加水晶消耗渠道**：特殊炮塔升级、全局增益、技能解锁 | 2天 |
-| P1 | **实现 Tutorial 第1关完整引导**：逐步引导建造→开战→升级→胜利 | 2天 |
-| P1 | **建造菜单过滤可用炮塔**：根据 LevelConfig.availableTowerTypes 隐藏不可用的塔 | 0.5天 |
-| P1 | **添加敌人血量条**：世界空间 Canvas 跟随，血量变色 | 1天 |
-
-### 第三阶段：打磨游戏体验（优先级 📈）
-
-| 优先级 | 建议 | 预期工作量 |
-|--------|------|-----------|
-| P2 | **炮塔目标优先级选择**：UI 切换（最近/最远/最强/最弱/第一个） | 1.5天 |
-| P2 | **关卡视觉差异化**：不同地面色/装饰物/天空盒 | 2天 |
-| P2 | **实现简单小地图**：俯视缩略图显示炮塔和敌人位置 | 2-3天 |
-| P2 | **波次预告**：每波前提示敌人构成 | 1天 |
-| P2 | **升级/出售确认弹窗** | 0.5天 |
-| P2 | **建造动画**：粒子效果或升起动画 | 1天 |
-
-### 第四阶段：扩展内容（优先级 🚀）
-
-| 优先级 | 建议 | 预期工作量 |
-|--------|------|-----------|
-| P3 | **无尽/生存模式**：无限波次，逐步增加难度 | 3天 |
-| P3 | **难度选择**：简单/普通/困难 | 2天 |
-| P3 | **炮塔特殊技能**：Lv3解锁——箭塔暴击、炮塔灼烧、魔法塔连锁、狙击塔眩晕 | 3天 |
-| P3 | **新炮塔类型**：电塔（链式）、毒塔（DOT）、支援塔（增强相邻） | 2-3天/座 |
-| P3 | **关卡挑战目标**：额外星星条件（无漏敌、只用3座塔等） | 2天 |
-| P3 | **敌人特殊能力**：治疗光环、加速光环、自爆、分裂 | 3天 |
-| P3 | **成就系统** | 2天 |
-
-### 第五阶段：工程健壮性（优先级 🔧）
-
-| 优先级 | 建议 | 预期工作量 |
-|--------|------|-----------|
-| P2 | **使用正式 Input System Package** 替换旧 Input API | 2天 |
-| P2 | **添加完整调试面板** | 1天 |
-| P2 | **统一异常处理**：完善空引用守卫 | 1天 |
-| P3 | **单元测试**（Unity Test Framework）：经济系统、伤害计算、路径寻路 | 3天 |
-| P3 | **性能优化**：对象池预热、LOD、遮挡剔除 | 2天 |
-
-## 📋 总体结论
-
-**核心架构完整度：约 67%**（较首次评估 ↑ +7%）
-
-该项目拥有**扎实的代码架构**——命名空间清晰、事件系统完备、ScriptableObject 驱动的配置体系、MVC 分层合理。所有核心系统骨架都已搭建完毕。
-
-经过一轮修改，以下关键短板已被补齐：
-- ✅ AudioManager 完整实现
-- ✅ 建造菜单入口（按钮 + 快捷键） 
-- ✅ 键盘快捷键体系
-- ✅ 暂停菜单
-- ✅ 敌人波次混编多样类型
-
-**当前最需要优先处理的 3 件事：**
-1. **绑定敌人波次的 enemyPrefab 引用**（ConfigGenerator 未分配，运行时无法生成）
-2. **统一暂停逻辑与 GameManager 状态机**（避免状态不一致）
-3. **填充第1关教程步骤内容**（框架已就位，缺实际教学内容）
+- **Unity 2022.3 LTS**，内置渲染管线（Built-in RP）
+- 使用 `UnityEngine.InputSystem` 和旧输入双兼容
+- `ScriptableObject` 驱动的配置体系（塔/敌人/波次/关卡）
+- `EventBus` 事件总线解耦系统通信
+- 对象池（`EnemyPool` / `ProjectilePool`）减少运行时 GC
+- 动态天空（Tenkoku）+ 关卡天气氛围
